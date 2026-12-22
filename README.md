@@ -646,7 +646,11 @@ Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**,
 | Minecraft | À déposer à la main, après avoir activé Fabric |
 | Rust | Pas sur CurseForge : [plugins uMod](#mods-rust), automatiques par leur nom |
 | Valheim | Pas sur CurseForge : [mods Thunderstore](#mods-valheim), automatiques par leur nom |
-| Autres jeux | Pas gérés par ce programme |
+| Conan Exiles, Euro Truck Simulator 2 | Sur le Workshop Steam : [Conan](#mods-conan-exiles), [Euro Truck](#mods-euro-truck-simulator-2) |
+| FiveM | Ressources sur GitHub : [liste](#mods-fivem) |
+| 7 Days to Die, Icarus, Windrose | À déposer à la main : [7 Days](#mods-7-days-to-die), [Icarus](#mods-icarus), [Windrose](#mods-windrose) |
+| Sons of the Forest, The Forest, Nightingale | Peu de mods pour serveur : [Sons](#mods-sons-of-the-forest), [The Forest](#mods-the-forest), [Nightingale](#mods-nightingale) |
+| Enshrouded, Farming Simulator 25 | Pas gérés par ce programme |
 
 ### Mods ARK
 
@@ -1069,6 +1073,423 @@ Le programme installe BepInEx (qui charge les mods), les mods et ceux dont ils d
 
 Les noms et les ID ont été vérifiés le 22 décembre 2026.
 
+### Mods Conan Exiles
+
+⚠️ Prenez seulement des mods pour la version **Enhanced** : les anciens (« Legacy ») ne marchent pas. Chaque joueur doit avoir les mêmes mods.
+
+1. Sur votre PC, abonnez-vous au mod sur sa page Steam et laissez Steam le télécharger.
+2. Ouvrez `steamapps/workshop/content/440900/ID_DU_MOD` dans votre dossier Steam et copiez le fichier `.pak`.
+3. Déposez-le sur le serveur, dans `/opt/luncher/servers/conan/ConanSandbox/Mods` (Linux) ou `C:\LuncherServeur\servers\conan\ConanSandbox\Mods` (Windows). Créez le dossier s'il n'existe pas.
+4. Redémarrez le serveur. Le programme remplit `modlist.txt` tout seul ; pour changer l'ordre de chargement, déplacez ses lignes.
+
+<details><summary><b>Voir les 29 mods Conan Exiles</b></summary>
+
+**Administration**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `3725018456` | [Pippi](https://steamcommunity.com/sharedfiles/filedetails/?id=3725018456) | Gestion des joueurs, kits, téléportations |
+| `3722388367` | [ModControlPanel](https://steamcommunity.com/sharedfiles/filedetails/?id=3722388367) | Panneau de réglages des autres mods |
+| `3721090132` | [Tot ! Enhanced Sudo](https://steamcommunity.com/sharedfiles/filedetails/?id=3721090132) | Outils et droits pour les administrateurs |
+
+**Confort**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `3720915336` | [Stacksize Plus](https://steamcommunity.com/sharedfiles/filedetails/?id=3720915336) | Piles d'objets plus grandes |
+| `3720948133` | [Unlock Plus](https://steamcommunity.com/sharedfiles/filedetails/?id=3720948133) | Plus de recettes et de savoirs débloqués |
+| `3719513784` | [Simple Minimap](https://steamcommunity.com/sharedfiles/filedetails/?id=3719513784) | Mini-carte avec repères |
+| `3718655125` | [Lore & Loot Highlight](https://steamcommunity.com/sharedfiles/filedetails/?id=3718655125) | Met en valeur les objets à ramasser |
+| `3719621216` | [Twin-Bar](https://steamcommunity.com/sharedfiles/filedetails/?id=3719621216) | Deux objets par case de raccourci |
+| `3719642461` | [Xevyr's Hearthstone](https://steamcommunity.com/sharedfiles/filedetails/?id=3719642461) | Retour au lit une fois par heure |
+| `3718614759` | [Inventory Compactor](https://steamcommunity.com/sharedfiles/filedetails/?id=3718614759) | Range et regroupe l'inventaire |
+| `3721568940` | [Full Body Loot](https://steamcommunity.com/sharedfiles/filedetails/?id=3721568940) | Récupère l'équipement des vaincus |
+
+**Compagnons**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `3720904511` | [Better Thralls](https://steamcommunity.com/sharedfiles/filedetails/?id=3720904511) | Thralls améliorés |
+| `3720276614` | [+5 Followers](https://steamcommunity.com/sharedfiles/filedetails/?id=3720276614) | Cinq compagnons de plus |
+| `3718523921` | [Follower Remote](https://steamcommunity.com/sharedfiles/filedetails/?id=3718523921) | Ordres aux compagnons par raccourcis |
+| `3720737911` | [Extended Thrall Stats](https://steamcommunity.com/sharedfiles/filedetails/?id=3720737911) | Statistiques détaillées des thralls |
+| `3718878457` | [Proximity Party](https://steamcommunity.com/sharedfiles/filedetails/?id=3718878457) | Barres de vie des thralls proches |
+| `3720753923` | [Player Ignores Follower Collision](https://steamcommunity.com/sharedfiles/filedetails/?id=3720753923) | Vos thralls ne vous bloquent plus |
+| `3721273439` | [Heroic Thralls](https://steamcommunity.com/sharedfiles/filedetails/?id=3721273439) | Huit thralls uniques à trouver |
+
+**Niveaux**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `3725469752` | [Level 300 - Enhanced](https://steamcommunity.com/sharedfiles/filedetails/?id=3725469752) | Niveau maximum 300 |
+| `3720326124` | [EAA - Enhanced Perks & Level](https://steamcommunity.com/sharedfiles/filedetails/?id=3720326124) | Niveau 300 et bonus (un seul des deux) |
+
+**Construction et objets**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `3720921242` | [Fashionist](https://steamcommunity.com/sharedfiles/filedetails/?id=3720921242) | Changer l'apparence des armures |
+| `3755091710` | [Less Building Restrictions](https://steamcommunity.com/sharedfiles/filedetails/?id=3755091710) | Moins de limites de pose (+ ModControlPanel) |
+| `3720763208` | [Enhanced Builder](https://steamcommunity.com/sharedfiles/filedetails/?id=3720763208) | Trois séries de construction |
+| `3721019326` | [Desert Town](https://steamcommunity.com/sharedfiles/filedetails/?id=3721019326) | Construire une ville du désert |
+| `3721991191` | [Shani's Spoils](https://steamcommunity.com/sharedfiles/filedetails/?id=3721991191) | Objets décoratifs variés |
+| `3718199031` | [Armory and Arsenal](https://steamcommunity.com/sharedfiles/filedetails/?id=3718199031) | Nouvelles armes et armures |
+| `3721926604` | [Highmane's Arsenal](https://steamcommunity.com/sharedfiles/filedetails/?id=3721926604) | Plus de 2 000 objets |
+| `3718368769` | [Exiles Fishing](https://steamcommunity.com/sharedfiles/filedetails/?id=3718368769) | Pêche |
+| `2859352199` | [WR-Critters: Horses & More](https://steamcommunity.com/sharedfiles/filedetails/?id=2859352199) | Chevaux et montures |
+
+</details>
+
+### Mods Sons of the Forest
+
+⚠️ Prévu surtout pour **Windows Server**. Sous Linux, les versions récentes de RedLoader peuvent bloquer le démarrage du serveur.
+
+1. Arrêtez le serveur et faites une sauvegarde.
+2. Décompressez [RedLoader](https://github.com/ToniMacaroni/RedLoader/releases) dans `C:\LuncherServeur\servers\sonsforest`, à côté de `SonsOfTheForestDS.exe`.
+3. Décompressez le mod dans le sous-dossier `Mods`, puis démarrez le serveur.
+4. « Serveur et chaque joueur » : les joueurs installent aussi RedLoader et les mêmes versions.
+
+Pour tout couper, retirez `version.dll` du dossier du serveur.
+
+<details><summary><b>Voir les 19 mods Sons of the Forest</b></summary>
+
+**Serveur seulement**
+
+| Mod | Utilité |
+|---|---|
+| [Kelvin Fireproof](https://sotf-mods.com/mods/gasbandit/kelvin-fireproof) | Kelvin ne brûle plus |
+
+**Serveur et administrateur**
+
+| Mod | Utilité |
+|---|---|
+| [DedicatedSuperuser](https://sotf-mods.com/mods/glad0s/dedicatedsuperuser) | Commandes d'administrateur en jeu |
+
+**Serveur ; lisez la page pour les joueurs**
+
+| Mod | Utilité |
+|---|---|
+| [Multiplayer Anti-Cheat](https://sotf-mods.com/mods/mpac/multiplayer-anti-cheat) | Anti-triche, protection des bases |
+| [VailSpawnControl](https://sotf-mods.com/mods/glad0s/vailspawncontrol) | Retire ou remplace des ennemis |
+| [TreeRegrowChanger](https://sotf-mods.com/mods/glad0s/treeregrowchanger) | Pourcentage d'arbres qui repoussent |
+| [EarlyLegacyMutants](https://sotf-mods.com/mods/ananasloll3/earlylegacymutants) | Anciens mutants dès le début |
+| [Helikopter Mod](https://sotf-mods.com/mods/eisbrecher18/helikopter-mod) | Hélicoptère |
+
+**Serveur et chaque joueur**
+
+| Mod | Utilité |
+|---|---|
+| [LRC Loot Respawn Control](https://sotf-mods.com/mods/glad0s/lootrespawncontrol) | Contrôle la réapparition des objets |
+| [Chronos](https://sotf-mods.com/mods/cyace84/chronos) | Durée des jours et des saisons |
+| [Freshwater is Drinkable](https://sotf-mods.com/mods/brutechiefton/freshwaterisdrinkable) | Eau courante potable |
+| [Knight V on Golf Carts](https://sotf-mods.com/mods/brutechiefton/knight-v-on-golf-cart) | Range les Knight V sur la voiturette |
+| [Bring the Printer](https://sotf-mods.com/mods/shokocc/bring-the-printer) | Imprimante 3D à la base |
+| [Captives](https://sotf-mods.com/mods/shokocc/captives) | Capturer des cannibales |
+| [Joyride](https://sotf-mods.com/mods/shokocc/joyride) | Conduire les engins de l'île |
+| [Gone Fishing](https://sotf-mods.com/mods/shokocc/gone-fishing) | Pêche |
+| [Garden Beds](https://sotf-mods.com/mods/shokocc/garden-beds) | Potagers |
+| [Water Wells](https://sotf-mods.com/mods/shokocc/water-wells) | Puits |
+| [Companion Medic](https://sotf-mods.com/mods/gasbandit/companion-medic) | Soigner Kelvin et Virginia |
+| [Modern Minimap](https://sotf-mods.com/mods/shokocc/minimap) | Mini-carte |
+
+</details>
+
+### Mods The Forest
+
+⚠️ **Windows Server seulement**, et à réserver aux habitués : ModAPI est un programme à fenêtre qui modifie les fichiers du jeu. Une mise à jour du serveur peut effacer cette modification.
+
+1. Arrêtez le serveur et faites une sauvegarde.
+2. Téléchargez ModAPI et les mods sur [la page du serveur dédié](https://modapi.survivetheforest.net/game/TheForestDedicatedServer/).
+3. Dans ModAPI, choisissez le dossier `C:\LuncherServeur\servers\forest`, cochez les mods et lancez l'installation.
+4. Démarrez le serveur depuis `luncher`.
+
+<details><summary><b>Voir les 9 mods The Forest</b></summary>
+
+**Serveur (ModAPI)**
+
+| Mod | Utilité |
+|---|---|
+| [DS Command Console](https://modapi.survivetheforest.net/mod/95/ds-command-console) | Console de commandes |
+| [DS Players List](https://modapi.survivetheforest.net/mod/92/ds-players-list) | Liste des joueurs, expulser et bannir |
+| [DS Ban List](https://modapi.survivetheforest.net/mod/93/ds-ban-list) | Liste des bannis |
+| [DS WhiteList](https://modapi.survivetheforest.net/mod/99/ds-whitelist) | Liste des joueurs autorisés |
+| [DS Log Viewer](https://modapi.survivetheforest.net/mod/94/ds-log-viewer) | Journal dans la fenêtre du serveur |
+| [DS Discord Webhook Info](https://modapi.survivetheforest.net/mod/131/ds-discord-webhook-info) | Arrivées et départs sur Discord |
+| [DS Live Web Map](https://modapi.survivetheforest.net/mod/134/ds-live-web-map-extern-webserver) | Carte des joueurs (site web à part) |
+| [DS Kill instead of despawn](https://modapi.survivetheforest.net/mod/130/ds-kill-instead-of-despawn) | Les ennemis meurent au lever du jour |
+| [Respawning Enemies DS](https://modapi.survivetheforest.net/mod/168/respawning-enemies-ds) | Réapparition des ennemis |
+
+</details>
+
+### Mods Icarus
+
+Le serveur et tous les joueurs doivent avoir le même fichier.
+
+1. Installez [Icarus Mod Manager](https://github.com/Jimk72/Icarus_Software) sur votre PC et ajoutez-y les mods.
+2. Le programme les réunit dans un fichier `.pak`, dans le dossier `Icarus\Content\Paks\mods` de votre jeu.
+3. Copiez ce fichier sur le serveur, dans `/opt/luncher/servers/icarus/Icarus/Content/Paks/mods` (Linux) ou `C:\LuncherServeur\servers\icarus\Icarus\Content\Paks\mods` (Windows). Le dossier s'écrit en minuscules.
+4. Redémarrez le serveur.
+
+Prenez un seul mod de vitesse de fabrication.
+
+<details><summary><b>Voir les 18 mods Icarus</b></summary>
+
+**Fichier .pak : serveur et chaque joueur**
+
+| Mod | Utilité |
+|---|---|
+| [Turret Variants](https://github.com/AgentKush/Icarus-mods/tree/main/Turret_Variants) | 15 tourelles automatiques |
+| [Hardcore Rebalance Pack](https://github.com/AgentKush/Icarus-mods/tree/main/Hardcore_Rebalance_Pack) | Survie bien plus difficile |
+| [Performance Optimizer](https://github.com/AgentKush/Icarus-mods/tree/main/Performance_Optimizer) | Monde allégé, moins de créatures |
+| [Extended Wire and Pipe Tool](https://github.com/AgentKush/Icarus-mods/tree/main/Extended_Wire_and_Pipe_Tool) | Câbles et tuyaux 10 fois plus longs |
+| [Linked Storage](https://github.com/AgentKush/Icarus-mods/tree/main/Linked_Storage) | Range et fabrique depuis les coffres |
+
+**À assembler avec Icarus Mod Manager**
+
+| Mod | Utilité |
+|---|---|
+| [Stack Size Overhaul](https://github.com/AgentKush/Icarus-mods/tree/main/Stack_Size_Overhaul) | Piles 3 à 5 fois plus grandes |
+| [Lightweight Hauling](https://github.com/AgentKush/Icarus-mods/tree/main/Lightweight_Hauling) | Ressources deux fois moins lourdes |
+| [No Food Spoilage](https://github.com/AgentKush/Icarus-mods/tree/main/No_Food_Spoilage) | La nourriture ne pourrit plus |
+| [Faster Harvest Tools](https://github.com/AgentKush/Icarus-mods/tree/main/Faster_Harvest_Tools) | Récolte doublée |
+| [Faster Crafting](https://github.com/AgentKush/Icarus-mods/tree/main/Faster_Crafting) | Fabrication 2 fois plus rapide |
+| [Better Mission Rewards](https://github.com/AgentKush/Icarus-mods/tree/main/Better_Mission_Rewards) | Récompenses de mission doublées |
+| [Taming & Tames Overhaul](https://github.com/AgentKush/Icarus-mods/tree/main/Taming_Tames_Overhaul) | Apprivoisement 3 fois plus rapide |
+| [Fish and Farming Boost](https://github.com/AgentKush/Icarus-mods/tree/main/Fish_Farming_Boost) | Cultures et pêche améliorées |
+| [Easier Corpse Runs](https://github.com/AgentKush/Icarus-mods/tree/main/Easier_Corpse_Runs) | Retour au corps plus facile |
+| [Passive Ore Extractor Drills](https://github.com/AgentKush/Icarus-mods/tree/main/Passive_Ore_Extractor_Drills) | 23 foreuses automatiques |
+| [Hidden Building Pieces](https://github.com/AgentKush/Icarus-mods/tree/main/Hidden_Building_Pieces) | 20 pièces de construction en plus |
+| [Workshop Recyclers](https://github.com/AgentKush/Icarus-mods/tree/main/Workshop_Recyclers) | Recycle les objets |
+| [Exotic Economy Overhaul](https://github.com/AgentKush/Icarus-mods/tree/main/Exotic_Economy_Overhaul) | Conversion des monnaies et matériaux |
+
+</details>
+
+### Mods 7 Days to Die
+
+Ces mods s'installent **sur le serveur seulement** : les joueurs n'ont rien à faire. Prenez la version V3.
+
+1. Faites une sauvegarde, arrêtez le serveur, puis téléchargez le mod sur sa page et décompressez-le.
+2. Déposez son dossier (celui qui contient `ModInfo.xml`) dans `/opt/luncher/servers/7days/Mods` (Linux) ou `C:\LuncherServeur\servers\7days\Mods` (Windows).
+3. Démarrez le serveur.
+
+Ne supprimez pas les dossiers `TFP_` déjà présents dans `Mods` : ils viennent du jeu.
+
+<details><summary><b>Voir les 25 mods 7 Days to Die</b></summary>
+
+**Serveur seulement : confort**
+
+| Mod | Utilité |
+|---|---|
+| [The Mountain Backpack](https://7daystodiemods.com/mods/nika-the-mountain-backpack-128-slots-server-sided-and-eac-friendly) | Sac de 128 cases à fabriquer |
+| [AGF - Backpack 120](https://7daystodiemods.com/mods/agf-backpack-120-v35) | Sac de 120 cases (un seul sac) |
+| [Chaotic's Big Stacks](https://7daystodiemods.com/mods/chaotics-big-stacks) | Piles de 20 000 |
+| [AGF - Simplified Stacks](https://7daystodiemods.com/mods/agf-simplified-stacks-v35) | Piles simplifiées (un seul des deux) |
+| [AGF - Larger Storage Option](https://7daystodiemods.com/mods/agf-larger-storage-option-v35) | Coffres plus grands |
+| [AGF - Vehicle Storage Plus](https://7daystodiemods.com/mods/agf-vehicle-storage-plus-v35) | Coffre des véhicules plus grand |
+| [AGF - Fuel Auto Shut Off](https://7daystodiemods.com/mods/agf-fuel-auto-shut-off-v35) | Coupe le feu quand la fabrication finit |
+| [AGF - Smelting Plus](https://7daystodiemods.com/mods/agf-smelting-plus-v35) | Troisième case de forge |
+| [AGF - Lockable Stations](https://7daystodiemods.com/mods/agf-lockable-stations-v35) | Verrouiller les établis |
+| [AGF - Purple Book](https://7daystodiemods.com/mods/agf-purple-book-v35) | Suivi des livres et magazines |
+
+**Serveur seulement : jeu et construction**
+
+| Mod | Utilité |
+|---|---|
+| [tehAon's Turret Resupply](https://7daystodiemods.com/mods/tehaons-turret-resupply-turrets-reload-from-your-ammo-boxes) | Tourelles rechargées par les coffres |
+| [Craftable Working Dog House](https://7daystodiemods.com/mods/craftable-working-dog-house) | Niche avec un loup de garde |
+| [Infinite Mining](https://7daystodiemods.com/mods/infinite-mining) | Blocs à miner sans fin |
+| [Mining & Farming Blocks](https://7daystodiemods.com/mods/mining-farming-blocks-by-kaar) | Mines et cultures sans fin |
+| [Indoor Farming](https://7daystodiemods.com/mods/jakmeister999s-indoor-farming) | Cultures en intérieur |
+| [Craftable Workstation Tools](https://7daystodiemods.com/mods/pandas-craftable-workstation-tools) | Outils de forge et de cuisine |
+| [Auto-Repairing Claim Doors](https://7daystodiemods.com/mods/auto-repairing-claim-doors) | Portes réparées dans votre zone |
+
+**Serveur seulement : ennemis et événements**
+
+| Mod | Utilité |
+|---|---|
+| [Mutant Monsters](https://7daystodiemods.com/mods/mutant-monsters) | Nouveaux monstres |
+| [TLL Marauders](https://7daystodiemods.com/mods/tll-marauders-tactical-ai-bandits) | Bandits armés |
+| [tehAon's Horde Reservoir](https://7daystodiemods.com/mods/tehaons-horde-reservoir-far-bigger-blood-moon-hordes-server-side) | Lunes de sang bien plus grosses |
+| [Biome Hunters](https://7daystodiemods.com/mods/biome-hunters) | Chasseurs dans chaque biome |
+| [Chaotic's World Events](https://7daystodiemods.com/mods/chaotics-world-events) | Événements réguliers sur la carte |
+| [Chaotic's Cleared POIs](https://7daystodiemods.com/mods/chaotics-cleared-pois) | Marque les lieux nettoyés |
+| [TLL Undercity](https://7daystodiemods.com/mods/tll-undercity-tunnels-and-caves) | Tunnels et grottes sous la carte |
+
+**Serveur seulement : protection**
+
+| Mod | Utilité |
+|---|---|
+| [Mod Removal Guard](https://7daystodiemods.com/mods/mod-removal-guard) | Protège le monde si un mod casse |
+
+</details>
+
+### Mods FiveM
+
+Les joueurs n'ont rien à installer : ils reçoivent les ressources en se connectant.
+
+1. Téléchargez la dernière version (**Releases**) sur la page GitHub et décompressez-la.
+2. Déposez son dossier dans `/opt/luncher/servers/fivem/donnees/resources` (Linux) ou `C:\LuncherServeur\servers\fivem\donnees\resources` (Windows).
+3. Ajoutez `ensure nom-du-dossier` à la fin de `donnees/server.cfg`. Mettez les bibliothèques avant les autres.
+4. Redémarrez le serveur.
+
+⚠️ ESX, QBCore et Qbox demandent aussi une base de données MySQL ou MariaDB, que ce programme n'installe pas. Suivez la documentation de la base choisie. vMenu et EasyAdmin marchent sans elle.
+
+<details><summary><b>Voir les 16 mods FiveM</b></summary>
+
+**Base (à choisir, une seule)**
+
+| Mod | Utilité |
+|---|---|
+| [esx_core](https://github.com/esx-framework/esx_core) | ESX : serveur RP |
+| [qb-core](https://github.com/qbcore-framework/qb-core) | QBCore : serveur RP |
+| [qbx_core](https://github.com/Qbox-project/qbx_core) | Qbox : serveur RP, dérivé de QBCore |
+
+**Bibliothèques**
+
+| Mod | Utilité |
+|---|---|
+| [oxmysql](https://github.com/communityox/oxmysql) | Lien avec la base de données MySQL |
+| [ox_lib](https://github.com/communityox/ox_lib) | Demandée par beaucoup de ressources |
+
+**Administration**
+
+| Mod | Utilité |
+|---|---|
+| [vMenu](https://github.com/TomGrobbe/vMenu) | Menu : véhicules, joueurs, météo |
+| [EasyAdmin](https://github.com/Blumlaut/EasyAdmin) | Expulser, bannir, surveiller |
+
+**Jeu**
+
+| Mod | Utilité |
+|---|---|
+| [pma-voice](https://github.com/AvarianKnight/pma-voice) | Voix de proximité et radio |
+| [ox_inventory](https://github.com/communityox/ox_inventory) | Inventaire |
+| [ox_target](https://github.com/communityox/ox_target) | Interagir en visant |
+| [ox_doorlock](https://github.com/communityox/ox_doorlock) | Portes verrouillées |
+| [ox_fuel](https://github.com/communityox/ox_fuel) | Essence |
+| [illenium-appearance](https://github.com/iLLeniumStudios/illenium-appearance) | Apparence et vêtements |
+| [ps-dispatch](https://github.com/Project-Sloth/ps-dispatch) | Alertes de police |
+| [ps-mdt](https://github.com/Project-Sloth/ps-mdt) | Ordinateur de police |
+| [bob74_ipl](https://github.com/Bob74/bob74_ipl) | Intérieurs et bâtiments du jeu |
+
+</details>
+
+### Mods Euro Truck Simulator 2
+
+Le serveur ne télécharge pas de mods : il lit la liste exportée par votre jeu.
+
+1. Abonnez-vous aux mods sur Steam et activez-les dans votre profil.
+2. Chargez votre partie, puis refaites `export_server_packages` ([étapes 1 et 2](#15-euro-truck-simulator-2)).
+3. Redémarrez le serveur.
+
+Prenez des mods du Workshop : le jeu peut alors les proposer aux joueurs qui ne les ont pas. Commencez avec un ou deux mods.
+
+<details><summary><b>Voir les 18 mods Euro Truck Simulator 2</b></summary>
+
+**Conduite**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `713338424` | [Realistic Truck Physics](https://steamcommunity.com/sharedfiles/filedetails/?id=713338424) | Physique plus réaliste |
+| `645501409` | [Real Tyres Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=645501409) | Pneus réalistes |
+| `2432906295` | [Super Engine & Transmission](https://steamcommunity.com/sharedfiles/filedetails/?id=2432906295) | Moteurs et boîtes plus puissants |
+| `1254665283` | [No Damage](https://steamcommunity.com/sharedfiles/filedetails/?id=1254665283) | Aucun dégât |
+
+**Trafic, lumière et météo**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `1236032431` | [Real Traffic Density](https://steamcommunity.com/sharedfiles/filedetails/?id=1236032431) | Trafic plus réaliste |
+| `3103116974` | [Brutal Traffic](https://steamcommunity.com/sharedfiles/filedetails/?id=3103116974) | Autre trafic (un seul des deux) |
+| `774384307` | [Realistic Vehicle Lights](https://steamcommunity.com/sharedfiles/filedetails/?id=774384307) | Phares réalistes |
+| `1787041596` | [Realistic Rain](https://steamcommunity.com/sharedfiles/filedetails/?id=1787041596) | Pluie réaliste |
+| `1061306287` | [Actual Day-/Nighttime](https://steamcommunity.com/sharedfiles/filedetails/?id=1061306287) | Jour et nuit réalistes |
+| `699670870` | [Realistic Graphics Mod Lite](https://steamcommunity.com/sharedfiles/filedetails/?id=699670870) | Image plus réaliste |
+
+**Sons et monde**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `648591060` | [Sound Fixes Pack](https://steamcommunity.com/sharedfiles/filedetails/?id=648591060) | Meilleurs sons |
+| `2933731468` | [Real companies & gas stations](https://steamcommunity.com/sharedfiles/filedetails/?id=2933731468) | Vraies marques |
+| `912998906` | [Real Fuel Prices](https://steamcommunity.com/sharedfiles/filedetails/?id=912998906) | Vrais prix du carburant |
+
+**Camions et accessoires**
+
+| ID Steam | Mod | Utilité |
+|---|---|---|
+| `1915802227` | [Ford Trucks F-MAX](https://steamcommunity.com/sharedfiles/filedetails/?id=1915802227) | Camion Ford F-MAX |
+| `3355663140` | [Scania PGR-Series 2004-2018](https://steamcommunity.com/sharedfiles/filedetails/?id=3355663140) | Camions Scania |
+| `620915774` | [Devil BDF Tandem Truck Pack](https://steamcommunity.com/sharedfiles/filedetails/?id=620915774) | Camions tandem |
+| `645553604` | [SiSL's Mega Pack](https://steamcommunity.com/sharedfiles/filedetails/?id=645553604) | Plus de 400 accessoires de cabine |
+| `2624828551` | [Interior Light & Emblems](https://steamcommunity.com/sharedfiles/filedetails/?id=2624828551) | Éclairage de cabine |
+
+</details>
+
+### Mods Nightingale
+
+⚠️ Le studio ne prend pas les mods en charge, et il en existe très peu pour serveur. Téléchargez-les sur [Nexus Mods](https://www.nexusmods.com/games/nightingale/mods) et suivez l'installation indiquée sur leur page. Faites une sauvegarde avant.
+
+<details><summary><b>Voir les 2 mods Nightingale</b></summary>
+
+**Serveur seulement**
+
+| Mod | Utilité |
+|---|---|
+| [Realm Split](https://www.nexusmods.com/games/nightingale/mods) | Chaque joueur explore un royaume différent |
+
+**Outil**
+
+| Mod | Utilité |
+|---|---|
+| [UE4SS Patched](https://www.nexusmods.com/games/nightingale/mods) | Demandé par certains mods |
+
+</details>
+
+### Mods Windrose
+
+1. Faites une sauvegarde, puis arrêtez le serveur.
+2. Téléchargez le mod sur sa page et décompressez-le.
+3. Déposez les fichiers `.pak` (avec les `.ucas` et `.utoc` s'il y en a) dans `/opt/luncher/servers/windrose/R5/Content/Paks/~mods` (Linux) ou `C:\LuncherServeur\servers\windrose\R5\Content\Paks\~mods` (Windows). Créez le dossier `~mods`.
+4. Démarrez le serveur. « Serveur et chaque joueur » : les joueurs déposent les mêmes fichiers dans leur jeu.
+
+WindrosePlus s'installe à part, sous Windows : suivez sa page, et refaites son étape de préparation après chaque changement de réglage. Une mise à jour du jeu peut casser un mod.
+
+<details><summary><b>Voir les 11 mods Windrose</b></summary>
+
+**Serveur et chaque joueur**
+
+| Mod | Utilité |
+|---|---|
+| [Fast Travel Plus](https://www.nexusmods.com/windrose/mods/54) | 20, 30 ou 50 points de voyage rapide |
+| [Extended Bonfire Radius](https://www.nexusmods.com/windrose/mods/62) | Zone du feu de camp agrandie |
+
+**Serveur seulement**
+
+| Mod | Utilité |
+|---|---|
+| [2x 3x 5x 10x All loot](https://www.nexusmods.com/windrose/mods/50) | Multiplie le butin (x3 ou x5 conseillé) |
+
+**Serveur ; lisez la page pour les joueurs**
+
+| Mod | Utilité |
+|---|---|
+| [More Mineral Resources](https://www.nexusmods.com/windrose/mods/53) | Plus de minerai, qui revient plus vite |
+| [More Tree Resources](https://www.nexusmods.com/windrose/mods/59) | Plus de bois |
+| [Stack and Resource Multiplier](https://www.nexusmods.com/windrose/mods/536) | Piles et récolte réunies en un seul mod |
+| [MoreStacks](https://www.nexusmods.com/windrose/mods/28) | Piles plus grandes |
+| [More Backpack Slots](https://www.nexusmods.com/windrose/mods/99) | Sac plus grand (ne plus le retirer) |
+| [BetterLantern](https://www.nexusmods.com/windrose/mods/92) | Lanterne : lumière et durée |
+| [Living World](https://www.nexusmods.com/windrose/mods/108) | Jour, nuit, vent, vagues et ennemis |
+
+**Serveur seulement, Windows seulement**
+
+| Mod | Utilité |
+|---|---|
+| [WindrosePlus](https://github.com/HumanGenome/WindrosePlus) | Butin, expérience, carte et panneau web |
+
+</details>
+
 ## Toutes les commandes
 
 Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur.exe`.
@@ -1085,7 +1506,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher journal palworld` | Journal en direct |
 | `sudo luncher infos palworld` | Adresse et mots de passe |
 | `sudo luncher commande minecraft "op Pseudo"` | Envoie une commande au jeu |
-| `sudo luncher mods ark` | Liste des mods et de leur ID |
+| `sudo luncher mods ark` | Liste des mods (remplacez `ark` par le nom court du jeu) |
 | `sudo luncher mods minecraft activer` ou `desactiver` | Fabric, pour les mods Minecraft |
 | `sudo luncher mods rust ajouter` ou `retirer` + nom | Plugins Rust |
 | `sudo luncher mods valheim ajouter` ou `retirer` + nom | Mods Valheim |

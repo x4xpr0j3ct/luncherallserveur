@@ -16,7 +16,7 @@ import (
 // Mods CurseForge. ARK télécharge lui-même les mods à partir de leur numéro.
 // Pour Hytale et Palworld, les fichiers se téléchargent sur CurseForge : la liste
 // donne les numéros et le dossier où les déposer. Rust : voir rust.go,
-// Valheim : voir valheim.go.
+// Valheim : voir valheim.go, jeux 9 à 17 : voir mods_jeux.go.
 
 //go:embed mods.tsv
 var modsTSV string
@@ -56,6 +56,9 @@ func modsHelp(g *Game) []string {
 	}
 	if g.ID == "valheim" {
 		return valheimModsHelp()
+	}
+	if g.Num > 8 {
+		return moreModsHelp(g)
 	}
 	if g.ID == "hytale" {
 		return []string{
@@ -111,6 +114,10 @@ func printMods(g *Game, c *GameConfig) {
 		mark := "   "
 		if slices.Contains(c.Mods, m.ID) {
 			mark = col(cOK, " ✔ ")
+		}
+		if m.ID == 0 { // site sans numéros
+			fmt.Printf("  %s%s %s\n", mark, pad(m.Name, 31), col(cDim, m.Desc))
+			continue
 		}
 		name := m.Name
 		if r := []rune(name); len(r) > 28 {
@@ -288,6 +295,9 @@ func modsMenu(g *Game) error {
 	} else if g.ID == "valheim" {
 		title = " · Mods Thunderstore"
 	}
+	if g.Num > 8 {
+		title = " · Mods"
+	}
 	for {
 		header(g.Name + title)
 		c, err := loadConfig(g)
@@ -348,6 +358,9 @@ func modsLabel(g *Game) string {
 		return "Plugins (uMod)"
 	case "valheim":
 		return "Mods (Thunderstore)"
+	}
+	if g.Num > 8 {
+		return "Mods"
 	}
 	return "Mods CurseForge"
 }

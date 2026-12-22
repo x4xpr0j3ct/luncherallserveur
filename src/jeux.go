@@ -58,6 +58,9 @@ func (g *Game) launchMore(c *GameConfig, s *startSpec) {
 	case "sonsforest":
 		s.Path = filepath.Join(d, "SonsOfTheForestDS.exe")
 		s.Args = []string{"-userdatapath", gamePath(g.data())}
+		if !win && fileExists(filepath.Join(d, "version.dll")) { // RedLoader, chargeur de mods
+			s.Env = append(s.Env, "WINEDLLOVERRIDES=version=n,b")
+		}
 	case "forest":
 		s.Path = filepath.Join(d, "TheForestDedicatedServer.exe")
 		s.Args = []string{"-batchmode", "-nographics", "-dedicated", "-nosteamclient",
@@ -125,6 +128,15 @@ func writeMoreFiles(g *Game, c *GameConfig) error {
 			sys = "WindowsServer"
 		}
 		dir := filepath.Join(d, "ConanSandbox", "Saved", "Config", sys)
+		mods, err := conanMods(g)
+		if err != nil {
+			return err
+		}
+		if mods {
+			if err := iniFile(filepath.Join(dir, "ServerSettings.ini"), "", "ServerSettings", "ServerModList", "modlist.txt"); err != nil {
+				return err
+			}
+		}
 		return errors.Join(
 			iniFile(filepath.Join(dir, "Engine.ini"), "", "OnlineSubsystem", "ServerName", c.Name, "ServerPassword", c.Password),
 			iniFile(filepath.Join(dir, "ServerSettings.ini"), "", "ServerSettings", "AdminPassword", c.AdminPassword),

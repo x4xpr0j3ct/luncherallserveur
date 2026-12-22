@@ -168,3 +168,150 @@ valheim	Serveur et chaque joueur : contenu	0	Marlthon-SeaAnimals	Animaux marins
 valheim	Serveur et chaque joueur : contenu	0	RockerKitten-BoneAppetit	Nouveaux plats
 valheim	Serveur et chaque joueur : contenu	0	shudnal-Seasons	Quatre saisons
 valheim	Serveur et chaque joueur : contenu	0	warpalicious-More_World_Locations_AIO	Nouveaux lieux et donjons
+conan	Administration	3725018456	Pippi	Gestion des joueurs, kits, téléportations
+conan	Administration	3722388367	ModControlPanel	Panneau de réglages des autres mods
+conan	Administration	3721090132	Tot ! Enhanced Sudo	Outils et droits pour les administrateurs
+conan	Confort	3720915336	Stacksize Plus	Piles d'objets plus grandes
+conan	Confort	3720948133	Unlock Plus	Plus de recettes et de savoirs débloqués
+conan	Confort	3719513784	Simple Minimap	Mini-carte avec repères
+conan	Confort	3718655125	Lore & Loot Highlight	Met en valeur les objets à ramasser
+conan	Confort	3719621216	Twin-Bar	Deux objets par case de raccourci
+conan	Confort	3719642461	Xevyr's Hearthstone	Retour au lit une fois par heure
+conan	Confort	3718614759	Inventory Compactor	Range et regroupe l'inventaire
+conan	Confort	3721568940	Full Body Loot	Récupère l'équipement des vaincus
+conan	Compagnons	3720904511	Better Thralls	Thralls améliorés
+conan	Compagnons	3720276614	+5 Followers	Cinq compagnons de plus
+conan	Compagnons	3718523921	Follower Remote	Ordres aux compagnons par raccourcis
+conan	Compagnons	3720737911	Extended Thrall Stats	Statistiques détaillées des thralls
+conan	Compagnons	3718878457	Proximity Party	Barres de vie des thralls proches
+conan	Compagnons	3720753923	Player Ignores Follower Collision	Vos thralls ne vous bloquent plus
+conan	Compagnons	3721273439	Heroic Thralls	Huit thralls uniques à trouver
+conan	Niveaux	3725469752	Level 300 - Enhanced	Niveau maximum 300
+conan	Niveaux	3720326124	EAA - Enhanced Perks & Level	Niveau 300 et bonus (un seul des deux)
+conan	Construction et objets	3720921242	Fashionist	Changer l'apparence des armures
+conan	Construction et objets	3755091710	Less Building Restrictions	Moins de limites de pose (+ ModControlPanel)
+conan	Construction et objets	3720763208	Enhanced Builder	Trois séries de construction
+conan	Construction et objets	3721019326	Desert Town	Construire une ville du désert
+conan	Construction et objets	3721991191	Shani's Spoils	Objets décoratifs variés
+conan	Construction et objets	3718199031	Armory and Arsenal	Nouvelles armes et armures
+conan	Construction et objets	3721926604	Highmane's Arsenal	Plus de 2 000 objets
+conan	Construction et objets	3718368769	Exiles Fishing	Pêche
+conan	Construction et objets	2859352199	WR-Critters: Horses & More	Chevaux et montures
+sonsforest	Serveur seulement	0	Kelvin Fireproof	Kelvin ne brûle plus
+sonsforest	Serveur et administrateur	0	DedicatedSuperuser	Commandes d'administrateur en jeu
+sonsforest	Serveur ; lisez la page pour les joueurs	0	Multiplayer Anti-Cheat	Anti-triche, protection des bases
+sonsforest	Serveur ; lisez la page pour les joueurs	0	VailSpawnControl	Retire ou remplace des ennemis
+sonsforest	Serveur ; lisez la page pour les joueurs	0	TreeRegrowChanger	Pourcentage d'arbres qui repoussent
+sonsforest	Serveur ; lisez la page pour les joueurs	0	EarlyLegacyMutants	Anciens mutants dès le début
+sonsforest	Serveur ; lisez la page pour les joueurs	0	Helikopter Mod	Hélicoptère
+sonsforest	Serveur et chaque joueur	0	LRC Loot Respawn Control	Contrôle la réapparition des objets
+sonsforest	Serveur et chaque joueur	0	Chronos	Durée des jours et des saisons
+sonsforest	Serveur et chaque joueur	0	Freshwater is Drinkable	Eau courante potable
+sonsforest	Serveur et chaque joueur	0	Knight V on Golf Carts	Range les Knight V sur la voiturette
+sonsforest	Serveur et chaque joueur	0	Bring the Printer	Imprimante 3D à la base
+sonsforest	Serveur et chaque joueur	0	Captives	Capturer des cannibales
+sonsforest	Serveur et chaque joueur	0	Joyride	Conduire les engins de l'île
+sonsforest	Serveur et chaque joueur	0	Gone Fishing	Pêche
+sonsforest	Serveur et chaque joueur	0	Garden Beds	Potagers
+sonsforest	Serveur et chaque joueur	0	Water Wells	Puits
+sonsforest	Serveur et chaque joueur	0	Companion Medic	Soigner Kelvin et Virginia
+sonsforest	Serveur et chaque joueur	0	Modern Minimap	Mini-carte
+forest	Serveur (ModAPI)	95	[DS] Command Console	Console de commandes
+forest	Serveur (ModAPI)	92	[DS] Players List	Liste des joueurs, expulser et bannir
+forest	Serveur (ModAPI)	93	[DS] Ban List	Liste des bannis
+forest	Serveur (ModAPI)	99	[DS] WhiteList	Liste des joueurs autorisés
+forest	Serveur (ModAPI)	94	[DS] Log Viewer	Journal dans la fenêtre du serveur
+forest	Serveur (ModAPI)	131	[DS] Discord Webhook Info	Arrivées et départs sur Discord
+forest	Serveur (ModAPI)	134	[DS] Live Web Map	Carte des joueurs (site web à part)
+forest	Serveur (ModAPI)	130	[DS] Kill instead of despawn	Les ennemis meurent au lever du jour
+forest	Serveur (ModAPI)	168	Respawning Enemies DS	Réapparition des ennemis
+icarus	Fichier .pak : serveur et chaque joueur	0	Turret Variants	15 tourelles automatiques
+icarus	Fichier .pak : serveur et chaque joueur	0	Hardcore Rebalance Pack	Survie bien plus difficile
+icarus	Fichier .pak : serveur et chaque joueur	0	Performance Optimizer	Monde allégé, moins de créatures
+icarus	Fichier .pak : serveur et chaque joueur	0	Extended Wire and Pipe Tool	Câbles et tuyaux 10 fois plus longs
+icarus	Fichier .pak : serveur et chaque joueur	0	Linked Storage	Range et fabrique depuis les coffres
+icarus	À assembler avec Icarus Mod Manager	0	Stack Size Overhaul	Piles 3 à 5 fois plus grandes
+icarus	À assembler avec Icarus Mod Manager	0	Lightweight Hauling	Ressources deux fois moins lourdes
+icarus	À assembler avec Icarus Mod Manager	0	No Food Spoilage	La nourriture ne pourrit plus
+icarus	À assembler avec Icarus Mod Manager	0	Faster Harvest Tools	Récolte doublée
+icarus	À assembler avec Icarus Mod Manager	0	Faster Crafting	Fabrication 2 fois plus rapide
+icarus	À assembler avec Icarus Mod Manager	0	Better Mission Rewards	Récompenses de mission doublées
+icarus	À assembler avec Icarus Mod Manager	0	Taming & Tames Overhaul	Apprivoisement 3 fois plus rapide
+icarus	À assembler avec Icarus Mod Manager	0	Fish and Farming Boost	Cultures et pêche améliorées
+icarus	À assembler avec Icarus Mod Manager	0	Easier Corpse Runs	Retour au corps plus facile
+icarus	À assembler avec Icarus Mod Manager	0	Passive Ore Extractor Drills	23 foreuses automatiques
+icarus	À assembler avec Icarus Mod Manager	0	Hidden Building Pieces	20 pièces de construction en plus
+icarus	À assembler avec Icarus Mod Manager	0	Workshop Recyclers	Recycle les objets
+icarus	À assembler avec Icarus Mod Manager	0	Exotic Economy Overhaul	Conversion des monnaies et matériaux
+7days	Serveur seulement : confort	0	The Mountain Backpack	Sac de 128 cases à fabriquer
+7days	Serveur seulement : confort	0	AGF - Backpack 120	Sac de 120 cases (un seul sac)
+7days	Serveur seulement : confort	0	Chaotic's Big Stacks	Piles de 20 000
+7days	Serveur seulement : confort	0	AGF - Simplified Stacks	Piles simplifiées (un seul des deux)
+7days	Serveur seulement : confort	0	AGF - Larger Storage Option	Coffres plus grands
+7days	Serveur seulement : confort	0	AGF - Vehicle Storage Plus	Coffre des véhicules plus grand
+7days	Serveur seulement : confort	0	AGF - Fuel Auto Shut Off	Coupe le feu quand la fabrication finit
+7days	Serveur seulement : confort	0	AGF - Smelting Plus	Troisième case de forge
+7days	Serveur seulement : confort	0	AGF - Lockable Stations	Verrouiller les établis
+7days	Serveur seulement : confort	0	AGF - Purple Book	Suivi des livres et magazines
+7days	Serveur seulement : jeu et construction	0	tehAon's Turret Resupply	Tourelles rechargées par les coffres
+7days	Serveur seulement : jeu et construction	0	Craftable Working Dog House	Niche avec un loup de garde
+7days	Serveur seulement : jeu et construction	0	Infinite Mining	Blocs à miner sans fin
+7days	Serveur seulement : jeu et construction	0	Mining & Farming Blocks	Mines et cultures sans fin
+7days	Serveur seulement : jeu et construction	0	Indoor Farming	Cultures en intérieur
+7days	Serveur seulement : jeu et construction	0	Craftable Workstation Tools	Outils de forge et de cuisine
+7days	Serveur seulement : jeu et construction	0	Auto-Repairing Claim Doors	Portes réparées dans votre zone
+7days	Serveur seulement : ennemis et événements	0	Mutant Monsters	Nouveaux monstres
+7days	Serveur seulement : ennemis et événements	0	TLL Marauders	Bandits armés
+7days	Serveur seulement : ennemis et événements	0	tehAon's Horde Reservoir	Lunes de sang bien plus grosses
+7days	Serveur seulement : ennemis et événements	0	Biome Hunters	Chasseurs dans chaque biome
+7days	Serveur seulement : ennemis et événements	0	Chaotic's World Events	Événements réguliers sur la carte
+7days	Serveur seulement : ennemis et événements	0	Chaotic's Cleared POIs	Marque les lieux nettoyés
+7days	Serveur seulement : ennemis et événements	0	TLL Undercity	Tunnels et grottes sous la carte
+7days	Serveur seulement : protection	0	Mod Removal Guard	Protège le monde si un mod casse
+fivem	Base (à choisir, une seule)	0	esx_core	ESX : serveur RP
+fivem	Base (à choisir, une seule)	0	qb-core	QBCore : serveur RP
+fivem	Base (à choisir, une seule)	0	qbx_core	Qbox : serveur RP, dérivé de QBCore
+fivem	Bibliothèques	0	oxmysql	Lien avec la base de données MySQL
+fivem	Bibliothèques	0	ox_lib	Demandée par beaucoup de ressources
+fivem	Administration	0	vMenu	Menu : véhicules, joueurs, météo
+fivem	Administration	0	EasyAdmin	Expulser, bannir, surveiller
+fivem	Jeu	0	pma-voice	Voix de proximité et radio
+fivem	Jeu	0	ox_inventory	Inventaire
+fivem	Jeu	0	ox_target	Interagir en visant
+fivem	Jeu	0	ox_doorlock	Portes verrouillées
+fivem	Jeu	0	ox_fuel	Essence
+fivem	Jeu	0	illenium-appearance	Apparence et vêtements
+fivem	Jeu	0	ps-dispatch	Alertes de police
+fivem	Jeu	0	ps-mdt	Ordinateur de police
+fivem	Jeu	0	bob74_ipl	Intérieurs et bâtiments du jeu
+ets2	Conduite	713338424	Realistic Truck Physics	Physique plus réaliste
+ets2	Conduite	645501409	Real Tyres Mod	Pneus réalistes
+ets2	Conduite	2432906295	Super Engine & Transmission	Moteurs et boîtes plus puissants
+ets2	Conduite	1254665283	No Damage	Aucun dégât
+ets2	Trafic, lumière et météo	1236032431	Real Traffic Density	Trafic plus réaliste
+ets2	Trafic, lumière et météo	3103116974	Brutal Traffic	Autre trafic (un seul des deux)
+ets2	Trafic, lumière et météo	774384307	Realistic Vehicle Lights	Phares réalistes
+ets2	Trafic, lumière et météo	1787041596	Realistic Rain	Pluie réaliste
+ets2	Trafic, lumière et météo	1061306287	Actual Day-/Nighttime	Jour et nuit réalistes
+ets2	Trafic, lumière et météo	699670870	Realistic Graphics Mod Lite	Image plus réaliste
+ets2	Sons et monde	648591060	Sound Fixes Pack	Meilleurs sons
+ets2	Sons et monde	2933731468	Real companies & gas stations	Vraies marques
+ets2	Sons et monde	912998906	Real Fuel Prices	Vrais prix du carburant
+ets2	Camions et accessoires	1915802227	Ford Trucks F-MAX	Camion Ford F-MAX
+ets2	Camions et accessoires	3355663140	Scania PGR-Series 2004-2018	Camions Scania
+ets2	Camions et accessoires	620915774	Devil BDF Tandem Truck Pack	Camions tandem
+ets2	Camions et accessoires	645553604	SiSL's Mega Pack	Plus de 400 accessoires de cabine
+ets2	Camions et accessoires	2624828551	Interior Light & Emblems	Éclairage de cabine
+nightingale	Serveur seulement	0	Realm Split	Chaque joueur explore un royaume différent
+nightingale	Outil	0	UE4SS Patched	Demandé par certains mods
+windrose	Serveur et chaque joueur	54	Fast Travel Plus	20, 30 ou 50 points de voyage rapide
+windrose	Serveur et chaque joueur	62	Extended Bonfire Radius	Zone du feu de camp agrandie
+windrose	Serveur seulement	50	2x 3x 5x 10x All loot	Multiplie le butin (x3 ou x5 conseillé)
+windrose	Serveur ; lisez la page pour les joueurs	53	More Mineral Resources	Plus de minerai, qui revient plus vite
+windrose	Serveur ; lisez la page pour les joueurs	59	More Tree Resources	Plus de bois
+windrose	Serveur ; lisez la page pour les joueurs	536	Stack and Resource Multiplier	Piles et récolte réunies en un seul mod
+windrose	Serveur ; lisez la page pour les joueurs	28	MoreStacks	Piles plus grandes
+windrose	Serveur ; lisez la page pour les joueurs	99	More Backpack Slots	Sac plus grand (ne plus le retirer)
+windrose	Serveur ; lisez la page pour les joueurs	92	BetterLantern	Lanterne : lumière et durée
+windrose	Serveur ; lisez la page pour les joueurs	108	Living World	Jour, nuit, vent, vagues et ennemis
+windrose	Serveur seulement, Windows seulement	0	WindrosePlus	Butin, expérience, carte et panneau web

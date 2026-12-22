@@ -245,3 +245,60 @@ func TestSpecsFitTerminal(t *testing.T) {
 		t.Error(s)
 	}
 }
+
+func TestConanModList(t *testing.T) {
+	useTemp(t)
+	g := findGame("conan")
+	c := defaultConfig(g)
+	dir := filepath.Join(g.dir(), "ConanSandbox", "Mods")
+	list := filepath.Join(dir, "modlist.txt")
+	write := func() {
+		t.Helper()
+		if err := writeGameFiles(g, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write()
+	if fileExists(list) {
+		t.Error("modlist.txt créé sans mod")
+	}
+	for _, f := range []string{"B.pak", "A.pak", "lisezmoi.txt"} {
+		_ = writeFile(filepath.Join(dir, f), []byte("x"))
+	}
+	write()
+	if s := read(t, list); s != "*A.pak\n*B.pak\n" {
+		t.Errorf("%q", s)
+	}
+	_ = os.WriteFile(list, []byte("*B.pak\r\n*Parti.pak\r\n*A.pak\r\n"), 0o600)
+	_ = writeFile(filepath.Join(dir, "C.pak"), []byte("x"))
+	write()
+	if s := read(t, list); s != "*B.pak\n*A.pak\n*C.pak\n" { // ordre gardé
+		t.Errorf("%q", s)
+	}
+	for _, f := range []string{"A.pak", "B.pak", "C.pak"} {
+		_ = os.Remove(filepath.Join(dir, f))
+	}
+	write()
+	if s := read(t, list); s != "" {
+		t.Errorf("%q", s)
+	}
+}
+
+func TestNewModLists(t *testing.T) {
+	for _, g := range games[8:] {
+		seen := map[string]bool{}
+		l := modList(g)
+		if len(l) == 0 || len(moreModsHelp(g)) < 3 {
+			t.Error(g.ID, "sans liste ou sans mode d'emploi")
+		}
+		for _, m := range l {
+			if m.Name == "" || m.Desc == "" || seen[m.Name] {
+				t.Errorf("%s : ligne invalide %+v", g.ID, m)
+			}
+			if n := len([]rune(m.Name)); m.ID == 0 && n > 30 {
+				t.Errorf("%s : nom trop long %s", g.ID, m.Name)
+			}
+			seen[m.Name] = true
+		}
+	}
+}
