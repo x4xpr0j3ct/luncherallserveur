@@ -156,11 +156,11 @@ var botCommands = []botCommand{
 		return append([]string{"mods", g.ID}, strings.Fields(o["action"]+" "+o["mods"])...), nil
 	}, opts: []*discordgo.ApplicationCommandOption{
 		func() *discordgo.ApplicationCommandOption {
-			a := required(opt(optText, "action", "Vide = afficher la liste"), "ajouter", "retirer", "maj", "activer", "desactiver")
+			a := required(opt(optText, "action", "Vide = afficher la liste"), "chercher", "ajouter", "retirer", "maj", "activer", "desactiver")
 			a.Required = false
 			return a
 		}(),
-		opt(optText, "mods", "ID ou noms des mods, séparés par des espaces")}},
+		opt(optText, "mods", "ID ou noms des mods, séparés par des espaces ; ou le mot à chercher")}},
 	{name: "ports", desc: "Ouvre ou ferme les ports d'un jeu", game: true, args: func(g *Game, o botOpts) ([]string, error) {
 		return []string{o["action"] + "-ports", g.ID}, nil
 	}, opts: []*discordgo.ApplicationCommandOption{required(opt(optText, "action", "Ouvrir ou fermer"), "ouvrir", "fermer")}},

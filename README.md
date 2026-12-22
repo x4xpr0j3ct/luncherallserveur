@@ -729,7 +729,7 @@ curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/i
 | `/info` | Adresse et mots de passe, visibles seulement par vous |
 | `/logs` | Fin du journal, visible seulement par vous |
 | `/command` | Envoie une commande au jeu (quand le jeu le permet) |
-| `/mods` | Liste, ajoute, retire ou met à jour des mods |
+| `/mods` | Liste, cherche, ajoute, retire ou met à jour des mods |
 | `/ports` | Ouvre ou ferme les ports |
 | `/hytale-code` | Lien et code de connexion Hytale |
 | `/uninstall` | Supprime un serveur, en gardant une sauvegarde du monde |
@@ -805,9 +805,44 @@ sudo luncher redemarrer ark                       # applique les modifications
 
 **Vitesse des dinosaures** : activez `bAllowSpeedLeveling` (et `bAllowFlyerSpeedLeveling` pour les volants), puis réglez `PerLevelStatsMultiplier_DinoTamed[9]`. Des joueurs signalent que l'option des volants ne marche pas toujours.
 
-Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**, puis `-mods=123456,789012`.
+Pour ajouter des mods : voir [Mods ARK](#mods-ark).
 
 ## Mods CurseForge
+
+### Tous les mods, jeu par jeu
+
+Le **[catalogue complet](docs/mods/README.md)** donne le nom, l'identifiant et le lien de tous les mods que nous avons pu relever :
+
+| Jeu | Mods | Source |
+|---|---|---|
+| [ARK: Survival Ascended](docs/mods/ark.md) | 2033 | CurseForge |
+| [Minecraft (Fabric)](docs/mods/minecraft.md) | 34439 | Modrinth |
+| [Palworld](docs/mods/palworld.md) | 74 | CurseForge et Thunderstore |
+| [Rust](docs/mods/rust.md) | 1520 | uMod |
+| [Valheim](docs/mods/valheim.md) | 7045 | Thunderstore |
+| [Hytale](docs/mods/hytale.md) | 60 | CurseForge et Thunderstore |
+| [Conan Exiles](docs/mods/conan.md) | 6034 | Steam Workshop |
+| [Sons of the Forest](docs/mods/sonsforest.md) | 328 | sotf-mods.com et Thunderstore |
+| [The Forest](docs/mods/forest.md) | 133 | ModAPI |
+| [Euro Truck Simulator 2](docs/mods/ets2.md) | 3718 | Steam Workshop |
+| [Windrose](docs/mods/windrose.md) | 7 | Thunderstore |
+
+**Chercher un mod sans quitter PuTTY** : dans l'écran des mods d'un jeu, tapez `?` puis un mot en anglais, par exemple `? map`. Ou en commande :
+
+```bash
+sudo luncher mods ark chercher map
+sudo luncher mods ark ajouter 1081192
+```
+
+<img src="docs/captures/ark-chercher.png" alt="Recherche du mot map dans les mods ARK : ID, nom et description" width="700">
+
+Sur Discord : `/mods`, action **chercher**, puis le mot.
+
+- Pour ARK, CurseForge ne permet pas de copier sa liste entière. Un mod manque ? Son ID, écrit sur sa page, marche aussi.
+- Enshrouded, Icarus, 7 Days to Die, Nightingale et FiveM n'ont pas de catalogue ouvert : gardez les listes plus bas et leurs liens.
+- Ne mettez pas tout : 2 ou 3 mods à la fois. Trop de mods empêchent le serveur de démarrer.
+
+### Comment ils s'installent
 
 | Jeu | Mods CurseForge |
 |---|---|
@@ -1770,6 +1805,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher infos palworld` | Adresse et mots de passe |
 | `sudo luncher commande minecraft "op Pseudo"` | Envoie une commande au jeu |
 | `sudo luncher mods ark` | Liste des mods (remplacez `ark` par le nom court du jeu) |
+| `sudo luncher mods ark chercher map` | Cherche dans tous les mods connus du jeu |
 | `sudo luncher mods minecraft activer` ou `desactiver` | Fabric, pour les mods Minecraft |
 | `sudo luncher mods rust ajouter` ou `retirer` + nom | Plugins Rust |
 | `sudo luncher mods valheim ajouter` ou `retirer` + nom | Mods Valheim |
@@ -1844,3 +1880,9 @@ Dans un script, le programme se termine avec le même numéro : E30 donne le cod
 ## Code source
 
 Le programme est écrit en Go, dans `src/`. `./compiler.sh` recrée les fichiers de `dist/`, et `cd src && go test ./...` lance les tests.
+
+---
+
+© 2026 by thekewaze
+
+Les jeux, les mods et leurs noms appartiennent à leurs auteurs. Licences des composants utilisés : [LICENCES.txt](dist/LICENCES.txt).

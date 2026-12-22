@@ -109,7 +109,7 @@ func header(sub string) {
 	line := strings.Repeat("═", 72)
 	fmt.Println(col(cTitle, "  ╔"+line+"╗"))
 	fmt.Println(col(cTitle, "  ║"+pad("   LUNCHER SERVEUR  ·  "+sub, 72)+"║"))
-	fmt.Println(col(cTitle, "  ╚"+line+"╝"))
+	fmt.Println(col(cTitle, "  ╚"+strings.Repeat("═", 69-len([]rune(copyright)))+" "+copyright+" ═╝"))
 	fmt.Println(col(cDim, fmt.Sprintf("  %s · %d cœurs · %d Go de RAM · %d Go libres", osName(), runtime.NumCPU(), (totalRAMMB()+512)/1024, freeDiskGB(baseDir))))
 	fmt.Println()
 }
@@ -304,6 +304,7 @@ func gameMenu(g *Game) {
 		if n == 0 {
 			return
 		}
+		fmt.Println("\n  " + col(cNum, "▶ "+items[n-1].label) + col(cDim, "  "+copyright) + "\n")
 		if err := items[n-1].f(); err != nil {
 			bad(err)
 		}

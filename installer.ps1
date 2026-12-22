@@ -1,4 +1,5 @@
 # Luncher Serveur - installation en une commande (Windows Server 2022 / 2025)
+# Copyright 2026 by thekewaze
 #   irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1 | iex
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 3
 & {
@@ -19,7 +20,8 @@
     New-Item -ItemType Directory -Path $dir | Out-Null
     $exe = Join-Path $dir 'LuncherServeur.exe'
     $sums = Join-Path $dir 'SHA256SUMS'
-    Write-Host '  Telechargement de Luncher Serveur...'
+    Write-Host '  Luncher Serveur - Copyright 2026 by thekewaze' -ForegroundColor Cyan
+    Write-Host '  Telechargement...'
     try {
         Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/LuncherServeur.exe" -OutFile $exe
         Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/SHA256SUMS" -OutFile $sums

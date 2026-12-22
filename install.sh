@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Luncher Serveur - installation en une commande (Debian / Ubuntu)
+# © 2026 by thekewaze
 #   curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash
 #   ... | sudo bash -s -- 3        installe directement le jeu n°3 (Palworld)
 set -euo pipefail
@@ -42,7 +43,8 @@ main() {
 	else
 		command -v curl >/dev/null || { apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null; } ||
 			die E21 "curl ne s'installe pas. Tapez : sudo dpkg --configure -a && sudo apt-get update, puis relancez."
-		echo "  Téléchargement de Luncher Serveur..."
+		echo "  Luncher Serveur  ·  © 2026 by thekewaze"
+		echo "  Téléchargement..."
 		for f in "$file" SHA256SUMS; do
 			rc=0
 			curl -fsSL --retry 3 ${auth[@]+"${auth[@]}"} -o "$tmp/$f" "$url/$f" || rc=$?

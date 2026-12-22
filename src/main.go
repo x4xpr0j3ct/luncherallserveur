@@ -17,6 +17,8 @@ import (
 
 var version = "1.0.0"
 
+const copyright = "© 2026 by thekewaze"
+
 // dataDirs : dossiers modifiables par le compte de service.
 var dataDirs = []string{"servers", "config", "state", "control", "logs", "backups", "steamcmd", "java", "proton", "hytale", "tmp", "home", "installeurs"}
 
@@ -27,7 +29,7 @@ func hostName() string {
 	return h
 }
 
-const usage = `Luncher Serveur %s
+const usage = `Luncher Serveur %s  ·  ` + copyright + `
 
   luncher                              ouvre le menu
   luncher installer <n° ou nom>        installe tout automatiquement
@@ -58,6 +60,7 @@ const usage = `Luncher Serveur %s
   luncher ark-reglage OPTION VALEUR    ex. : ark-reglage TamingSpeedMultiplier 5
   luncher ark-ini utilisateur|jeu      ouvre GameUserSettings.ini ou Game.ini
   luncher mods <jeu>                   liste des mods (tous sauf fs25)
+  luncher mods <jeu> chercher MOT      cherche dans tous les mods connus
   luncher mods ark ajouter|retirer ID [ID...]
   luncher mods minecraft activer|desactiver   Fabric, nécessaire aux mods
   luncher mods rust ajouter|retirer NOM [NOM...]   plugins uMod ; « maj » les met à jour

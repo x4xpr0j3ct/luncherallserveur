@@ -1,5 +1,5 @@
 @echo off
-rem Luncher Serveur - Windows Server 2022 / 2025
+rem Luncher Serveur - Windows Server 2022 / 2025 - Copyright 2026 by thekewaze
 rem Double-cliquez pour ouvrir le menu, ou :  installer-windows.bat 3
 setlocal
 title Luncher Serveur

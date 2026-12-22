@@ -177,6 +177,9 @@ func modsCommand(g *Game, args []string) error {
 		}
 		return nil
 	}
+	if args[0] == "chercher" {
+		return printSearch(g, args[1:])
+	}
 	if g.ID == "valheim" {
 		switch {
 		case len(args) == 1 && args[0] == "maj":
@@ -310,8 +313,13 @@ func modsMenu(g *Game) error {
 			for _, l := range modsHelp(g) {
 				fmt.Println("   " + l)
 			}
+			searchHint(g)
 			if g.ID == "rust" || g.ID == "valheim" {
-				names := strings.FieldsFunc(ask("Nom à ajouter ou à retirer (0 pour finir) :"), func(r rune) bool { return r == ' ' || r == ',' })
+				answer := ask("Nom à ajouter ou à retirer (0 pour finir) :")
+				if searchAsked(g, answer) {
+					continue
+				}
+				names := strings.FieldsFunc(answer, func(r rune) bool { return r == ' ' || r == ',' })
 				if len(names) == 0 || names[0] == "0" {
 					return nil
 				}
@@ -331,11 +339,19 @@ func modsMenu(g *Game) error {
 					return setLoader(g, true)
 				}
 			}
+			if len(catalogue()[g.ID]) > 0 && searchAsked(g, ask("Recherche (Entrée pour finir) :")) {
+				continue
+			}
 			return nil
 		}
 		fmt.Println(col(cDim, "   Tapez un ou plusieurs ID pour ajouter ou retirer (même hors liste), 0 pour finir."))
 		fmt.Println(col(cDim, "   Retirer un mod supprime ses objets et créatures du monde."))
-		words := strings.FieldsFunc(ask("ID :"), func(r rune) bool { return r == ' ' || r == ',' })
+		searchHint(g)
+		answer := ask("ID :")
+		if searchAsked(g, answer) {
+			continue
+		}
+		words := strings.FieldsFunc(answer, func(r rune) bool { return r == ' ' || r == ',' })
 		if len(words) == 0 || words[0] == "0" {
 			break
 		}
