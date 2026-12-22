@@ -20,6 +20,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -57,6 +58,9 @@ func installedVersion(g *Game) string {
 	if err != nil {
 		return ""
 	}
+	if g.ID == "rust" {
+		return withOxide(g, manifestBuild(string(b)))
+	}
 	return manifestBuild(string(b))
 }
 
@@ -83,6 +87,17 @@ func publicBuild(s string) string {
 	return m[1]
 }
 
+// publicTime renvoie la date de sortie de ce build.
+func publicTime(s string) time.Time {
+	if i := strings.Index(s, `"branches"`); i >= 0 {
+		if m := regexp.MustCompile(`^"branches"\s*\{\s*"public"\s*\{[^}]*?"timeupdated"\s+"(\d+)"`).FindStringSubmatch(s[i:]); m != nil {
+			n, _ := strconv.ParseInt(m[1], 10, 64)
+			return time.Unix(n, 0)
+		}
+	}
+	return time.Time{}
+}
+
 // latestVersion interroge l'éditeur pour connaître la dernière version publiée.
 func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (string, error) {
 	switch {
@@ -101,6 +116,13 @@ func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (
 			})
 			cancel()
 			if b := publicBuild(string(out)); b != "" {
+				if g.ID == "rust" && c != nil && c.Oxide {
+					v, at, err := oxideRelease(ctx)
+					if err != nil {
+						return "", err
+					}
+					return oxideTarget(installedVersion(g), b, v, publicTime(string(out)), at, time.Now()), nil
+				}
 				return b, nil
 			}
 			if ctx.Err() != nil {
@@ -149,6 +171,9 @@ func installGame(ctx context.Context, g *Game, c *GameConfig, log io.Writer) err
 	case g.SteamApp != "":
 		if err := ensureSteamCMD(ctx, log); err != nil {
 			return err
+		}
+		if g.ID == "rust" {
+			return installRust(ctx, g, c, log)
 		}
 		if err := steamInstall(ctx, g, log); err != nil {
 			return err

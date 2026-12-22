@@ -69,7 +69,7 @@ var games = []*Game{
 			{"rcon", 28016, "TCP", "Administration WebRCON", true}},
 		Specs: Specs{12, 16, 4, 6, 20, 40}, MaxPlayers: 50, LimitSlots: 500,
 		World: "Procedural Map", WorldLabel: "Carte",
-		Saves: []string{"server/luncher"}, AptPkgs: []string{"lib32z1"}},
+		Saves: []string{"server/luncher", "oxide"}, AptPkgs: []string{"lib32z1"}},
 	{Num: 5, ID: "valheim", Name: "Valheim", SteamApp: "896660",
 		Ports: []Port{
 			{"game", 2456, "UDP", "Connexion des joueurs", false},

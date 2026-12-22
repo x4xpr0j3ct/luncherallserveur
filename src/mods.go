@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -14,7 +15,7 @@ import (
 
 // Mods CurseForge. ARK télécharge lui-même les mods à partir de leur numéro.
 // Pour Hytale et Palworld, les fichiers se téléchargent sur CurseForge : la liste
-// donne les numéros et le dossier où les déposer.
+// donne les numéros et le dossier où les déposer. Rust : voir rust.go.
 
 //go:embed mods.tsv
 var modsTSV string
@@ -49,6 +50,9 @@ func modsArg(c *GameConfig) []string {
 
 // modsHelp explique où déposer les fichiers des mods.
 func modsHelp(g *Game) []string {
+	if g.ID == "rust" {
+		return rustModsHelp()
+	}
 	if g.ID == "hytale" {
 		return []string{
 			"1. Cherchez le nom du mod sur https://www.curseforge.com/hytale",
@@ -85,6 +89,10 @@ func modsHelp(g *Game) []string {
 }
 
 func printMods(g *Game, c *GameConfig) {
+	if g.ID == "rust" {
+		printPlugins(g)
+		return
+	}
 	cat, known := "", map[int]bool{}
 	for _, m := range modList(g) {
 		known[m.ID] = true
@@ -138,7 +146,7 @@ func changeMods(g *Game, how string, words []string) error {
 
 func modsCommand(g *Game, args []string) error {
 	if len(modList(g)) == 0 {
-		return errors.New("pas de liste de mods CurseForge pour ce jeu")
+		return errors.New("pas de liste de mods pour ce jeu")
 	}
 	if len(args) == 0 {
 		c, err := loadConfig(g)
@@ -147,15 +155,30 @@ func modsCommand(g *Game, args []string) error {
 		}
 		printMods(g, c)
 		if g.ID != "ark" {
-			fabricStatus(g, c)
+			loaderStatus(g, c)
 			for _, l := range modsHelp(g) {
 				fmt.Println("   " + l)
 			}
 		}
 		return nil
 	}
-	if g.ID == "minecraft" && len(args) == 1 && (args[0] == "activer" || args[0] == "desactiver") {
-		return setFabric(g, args[0] == "activer")
+	if g.ID == "rust" {
+		switch {
+		case len(args) == 1 && args[0] == "maj":
+			if err := needInstalled(g); err != nil {
+				return err
+			}
+			updatePlugins(context.Background(), g, os.Stdout)
+			ok("Plugins vérifiés")
+			return nil
+		case len(args) > 1 && (args[0] == "ajouter" || args[0] == "retirer"):
+			return changePlugins(g, args[0], args[1:])
+		case len(args) != 1 || (args[0] != "activer" && args[0] != "desactiver"):
+			return errors.New("syntaxe : luncher mods rust ajouter|retirer NOM [NOM...], maj, activer ou desactiver")
+		}
+	}
+	if (g.ID == "minecraft" || g.ID == "rust") && len(args) == 1 && (args[0] == "activer" || args[0] == "desactiver") {
+		return setLoader(g, args[0] == "activer")
 	}
 	if g.ID != "ark" {
 		return fmt.Errorf("ajout par numéro possible pour ARK seulement ; mode d'emploi : luncher mods %s", g.ID)
@@ -173,7 +196,14 @@ func modsCommand(g *Game, args []string) error {
 	return nil
 }
 
-func fabricStatus(g *Game, c *GameConfig) {
+func loaderStatus(g *Game, c *GameConfig) {
+	if g.ID == "rust" {
+		if c.Oxide {
+			ok("Oxide activé")
+		} else {
+			fmt.Println("   Oxide n'est pas activé : il le sera au premier plugin ajouté.")
+		}
+	}
 	if g.ID != "minecraft" {
 		return
 	}
@@ -184,8 +214,8 @@ func fabricStatus(g *Game, c *GameConfig) {
 	}
 }
 
-// setFabric active ou coupe Fabric ; le superviseur réinstalle le serveur au démarrage suivant.
-func setFabric(g *Game, on bool) error {
+// setLoader active ou coupe Fabric (Minecraft) ou Oxide (Rust) ; le superviseur réinstalle le serveur au démarrage suivant.
+func setLoader(g *Game, on bool) error {
 	if err := needInstalled(g); err != nil {
 		return err
 	}
@@ -193,16 +223,22 @@ func setFabric(g *Game, on bool) error {
 	if err != nil {
 		return err
 	}
-	if on {
+	if on && g.ID == "minecraft" {
 		if err := pinMinecraft(context.Background(), g, c); err != nil {
 			return err
 		}
 	}
-	c.Fabric = on
+	c.Fabric, c.Oxide = on && g.ID == "minecraft", on && g.ID == "rust"
 	if err := saveConfig(g, c); err != nil {
 		return err
 	}
-	if on {
+	if g.ID == "rust" {
+		if on {
+			ok("Oxide activé : installation au redémarrage du serveur, comptez quelques minutes.")
+		} else {
+			ok("Oxide coupé, les plugins et leurs réglages sont gardés.")
+		}
+	} else if on {
 		ok("Fabric activé. Minecraft reste en version %s : les mods en dépendent.", c.Version)
 	} else {
 		ok("Fabric coupé, les fichiers des mods sont gardés.")
@@ -215,22 +251,37 @@ func setFabric(g *Game, on bool) error {
 
 func modsMenu(g *Game) error {
 	changed := false
+	title := " · Mods CurseForge"
+	if g.ID == "rust" {
+		title = " · Plugins uMod"
+	}
 	for {
-		header(g.Name + " · Mods CurseForge")
+		header(g.Name + title)
 		c, err := loadConfig(g)
 		if err != nil {
 			return err
 		}
 		printMods(g, c)
 		if g.ID != "ark" {
-			fabricStatus(g, c)
+			loaderStatus(g, c)
 			for _, l := range modsHelp(g) {
 				fmt.Println("   " + l)
+			}
+			if g.ID == "rust" {
+				names := strings.FieldsFunc(ask("Nom à ajouter ou à retirer (0 pour finir) :"), func(r rune) bool { return r == ' ' || r == ',' })
+				if len(names) == 0 || names[0] == "0" {
+					return nil
+				}
+				if err := changePlugins(g, "", names); err != nil {
+					bad(err)
+				}
+				pause()
+				continue
 			}
 			if g.ID == "minecraft" && !c.Fabric {
 				fmt.Println()
 				if confirm("Activer Fabric pour pouvoir mettre des mods ?") {
-					return setFabric(g, true)
+					return setLoader(g, true)
 				}
 			}
 			return nil

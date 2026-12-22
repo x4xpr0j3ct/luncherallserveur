@@ -34,7 +34,7 @@ const usage = `Luncher Serveur %s
       --eula                           accepte le contrat Minecraft (obligatoire pour Minecraft)
       --discord LIEN                   active les messages Discord
       --nom, --mdp, --joueurs, --port, --ram (Mo), --carte
-      --version, --fabric (Minecraft ; --fabric permet les mods), --redemarrage HH:MM
+      --version, --fabric (Minecraft ; --fabric permet les mods), --oxide (Rust), --redemarrage HH:MM
       --installeur LIEN                télécharge l'installeur de Farming Simulator 25
       --questions                      demande chaque réglage
       --force                          continue même si le disque est trop petit
@@ -51,9 +51,11 @@ const usage = `Luncher Serveur %s
   luncher ark-mode pvp|pve|horaires [début fin]
   luncher ark-reglage OPTION VALEUR    ex. : ark-reglage TamingSpeedMultiplier 5
   luncher ark-ini utilisateur|jeu      ouvre GameUserSettings.ini ou Game.ini
-  luncher mods <jeu>                   liste des mods CurseForge avec leur ID (ark, hytale, palworld, minecraft)
+  luncher mods <jeu>                   liste des mods (ark, hytale, palworld, minecraft, rust)
   luncher mods ark ajouter|retirer ID [ID...]
   luncher mods minecraft activer|desactiver   Fabric, nécessaire aux mods
+  luncher mods rust ajouter|retirer NOM [NOM...]   plugins uMod ; « maj » les met à jour
+  luncher mods rust activer|desactiver        Oxide, nécessaire aux plugins
   luncher desinstaller <jeu>
 
   Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25
@@ -237,7 +239,7 @@ func arkCommand(cmd string, args []string) error {
 }
 
 type installOpts struct {
-	Ask, EULA, Force, Fabric                   bool
+	Ask, EULA, Force, Fabric, Oxide            bool
 	Name, Password, Discord, World, Ver, Daily string
 	Installer                                  string
 	Players, Port, RAM                         int
@@ -250,6 +252,9 @@ func parseInstall(args []string) (o installOpts, err error) {
 		switch a {
 		case "--eula":
 			o.EULA = true
+			continue
+		case "--oxide":
+			o.Oxide = true
 			continue
 		case "--fabric":
 			o.Fabric = true
@@ -354,6 +359,7 @@ func install(g *Game, o installOpts) error {
 		}
 		c.EULA = true
 	}
+	c.Oxide = c.Oxide || (g.ID == "rust" && o.Oxide)
 	if g.ID == "minecraft" && (o.Fabric || c.Fabric) {
 		c.Fabric = true
 		if err := pinMinecraft(context.Background(), g, c); err != nil {

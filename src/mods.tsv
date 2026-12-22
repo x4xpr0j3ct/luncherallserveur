@@ -96,3 +96,39 @@ minecraft	Serveur et chaque joueur	274259	Carry On	Porte les coffres et les anim
 minecraft	Serveur et chaque joueur	252848	Nature's Compass	Boussole pour trouver un biome
 minecraft	Serveur et chaque joueur	248787	AppleSkin	Affiche la valeur de la nourriture
 minecraft	Serveur et chaque joueur	324717	Jade	Infos sur ce que vous regardez
+rust	Administration	0	Vanish|vanish.allow	Devenir invisible
+rust	Administration	0	AdminRadar|adminradar.allowed	Voir joueurs et objets à travers les murs
+rust	Administration	0	PlayerAdministration|playeradministration.access.show	Gérer les joueurs dans une fenêtre
+rust	Administration	0	InventoryViewer|inventoryviewer.allowed	Voir l'inventaire d'un joueur
+rust	Administration	0	AdminHammer|adminhammer.allow	Marteau : à qui est cette construction
+rust	Administration	0	AdminLogger|	Journal des commandes des admins
+rust	Administration	0	NoGiveNotices|	Cache les messages de don d'objets
+rust	Administration	0	BetterChat|	Titres et couleurs dans le chat
+rust	Confort des joueurs	0	NTeleportation|	Maisons et téléportation (/home, /tpr)
+rust	Confort des joueurs	0	Backpacks|backpacks.use	Sac à dos en plus
+rust	Confort des joueurs	0	RemoverTool|removertool.normal	Supprimer ses constructions (/remove)
+rust	Confort des joueurs	0	BGrade|bgrade.all	Améliore les murs dès la pose
+rust	Confort des joueurs	0	AutoDoors|autodoors.use	Ferme les portes toutes seules
+rust	Confort des joueurs	0	FurnaceSplitter|furnacesplitter.use	Répartit le minerai dans les fours
+rust	Confort des joueurs	0	SortButton|sortbutton.use	Bouton pour trier les coffres
+rust	Confort des joueurs	0	QuickSort|quicksort.use	Range l'inventaire en un clic
+rust	Confort des joueurs	0	BuildingWorkbench|buildingworkbench.use	Établi actif dans toute la base
+rust	Confort des joueurs	0	BlueprintShare|blueprintshare.use	Plans partagés avec l'équipe
+rust	Confort des joueurs	0	AutomaticAuthorization|automaticauthorization.use	Autorise l'équipe aux armoires et tourelles
+rust	Confort des joueurs	0	Skins|skins.use	Changer l'apparence des objets
+rust	Confort des joueurs	0	VehicleLicence|vehiclelicence.use	Acheter et appeler ses véhicules
+rust	Fabrication et butin	0	InstantCraft|instantcraft.use	Fabrication immédiate
+rust	Fabrication et butin	0	CraftingController|	Règle la vitesse de fabrication
+rust	Fabrication et butin	0	BetterLoot|	Change le contenu des caisses
+rust	Fabrication et butin	0	ZLevelsRemastered|	Niveaux de récolte et de fabrication
+rust	PvE et protection	0	TruePVE|	Règles PvE et PvP
+rust	PvE et protection	0	ZoneManager|	Zones avec leurs propres règles
+rust	PvE et protection	0	AntiOfflineRaid|	Moins de dégâts si le joueur est absent
+rust	PvE et protection	0	WipeProtection|	Pas de raid juste après un wipe
+rust	PvE et protection	0	NoEscape|	Pas de téléportation pendant un raid
+rust	Événements et boutique	0	RaidableBases|	Bases à attaquer avec des PNJ
+rust	Événements et boutique	0	DangerousTreasures|	Coffres au trésor gardés
+rust	Événements et boutique	0	GuardedCrate|	Caisses gardées par des scientifiques
+rust	Événements et boutique	0	HumanNPC|	Personnages non joueurs
+rust	Événements et boutique	0	ServerRewards|	Points à gagner et à dépenser
+rust	Événements et boutique	0	ImageLibrary|	Images, utilisé par d'autres plugins

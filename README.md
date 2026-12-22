@@ -118,6 +118,7 @@ Windows Server :
 
 - Le premier démarrage crée la carte : comptez plusieurs minutes de plus.
 - En jeu : appuyez sur F1, puis tapez `client.connect IP_DU_VPS:28015`.
+- Pour ajouter des mods : [plugins Rust](#mods-rust).
 
 ### 5. Valheim
 
@@ -416,6 +417,7 @@ Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**,
 | Hytale | À déposer à la main dans le dossier `Server/mods` |
 | Palworld | À déposer à la main, **Windows Server seulement** |
 | Minecraft | À déposer à la main, après avoir activé Fabric |
+| Rust | Pas sur CurseForge : [plugins uMod](#mods-rust), automatiques par leur nom |
 | Autres jeux | Pas gérés par ce programme |
 
 ### Mods ARK
@@ -657,6 +659,99 @@ Windows Server :
 
 </details>
 
+### Mods Rust
+
+Les mods Rust s'appellent des **plugins**. Ils ne sont pas sur CurseForge mais sur [uMod](https://umod.org/games/rust), et n'ont **pas d'ID** : on utilise leur nom. Les joueurs n'ont rien à installer.
+
+Dans le menu : `sudo luncher`, puis `4`, puis **Plugins (uMod)**. Tapez les noms voulus.
+
+Ou en commande :
+
+```bash
+sudo luncher mods rust ajouter Vanish NTeleportation Backpacks
+```
+
+Le programme fait le reste : il installe Oxide (qui charge les plugins) au premier ajout, redémarre le serveur, puis télécharge et vérifie chaque plugin. Les suivants se chargent sans redémarrage. Tout autre plugin gratuit d'uMod marche aussi, avec le nom de son fichier sans `.cs`.
+
+**Donner les droits.** Beaucoup de plugins ne font rien tant que vous n'avez pas donné le droit de les utiliser, serveur allumé :
+
+```bash
+sudo luncher commande rust "oxide.grant group default backpacks.use"
+sudo luncher commande rust "oxide.grant user VOTRE_STEAMID vanish.allow"
+```
+
+La première ligne vaut pour tous les joueurs, la seconde pour une seule personne. Gardez les droits d'administration pour vous.
+
+- **Réglages d'un plugin** : dans `/opt/luncher/servers/rust/oxide/config` (Windows : `C:\LuncherServeur\servers\rust\oxide\config`).
+- **Retirer** : `sudo luncher mods rust retirer Vanish`. **Tout couper** : `sudo luncher mods rust desactiver`.
+- **Mises à jour** : Oxide et les plugins se mettent à jour avec le jeu. Quand Rust sort une version, le programme attend celle d'Oxide, 24 heures au plus. Un plugin que vous avez modifié n'est jamais remplacé. Pour vérifier les plugins tout de suite : `sudo luncher mods rust maj`.
+- Avec des plugins, le serveur apparaît dans l'onglet **Modded** du jeu.
+
+<details><summary><b>Voir les 36 plugins Rust</b></summary>
+
+**Administration**
+
+| Nom à taper | Utilité | Droit à donner |
+|---|---|---|
+| [`Vanish`](https://umod.org/plugins/vanish) | Devenir invisible | `vanish.allow` |
+| [`AdminRadar`](https://umod.org/plugins/admin-radar) | Voir joueurs et objets à travers les murs | `adminradar.allowed` |
+| [`PlayerAdministration`](https://umod.org/plugins/player-administration) | Gérer les joueurs dans une fenêtre | `playeradministration.access.show` |
+| [`InventoryViewer`](https://umod.org/plugins/inventory-viewer) | Voir l'inventaire d'un joueur | `inventoryviewer.allowed` |
+| [`AdminHammer`](https://umod.org/plugins/admin-hammer) | Marteau : à qui est cette construction | `adminhammer.allow` |
+| [`AdminLogger`](https://umod.org/plugins/admin-logger) | Journal des commandes des admins | voir sa page |
+| [`NoGiveNotices`](https://umod.org/plugins/no-give-notices) | Cache les messages de don d'objets | voir sa page |
+| [`BetterChat`](https://umod.org/plugins/better-chat) | Titres et couleurs dans le chat | voir sa page |
+
+**Confort des joueurs**
+
+| Nom à taper | Utilité | Droit à donner |
+|---|---|---|
+| [`NTeleportation`](https://umod.org/plugins/nteleportation) | Maisons et téléportation (/home, /tpr) | voir sa page |
+| [`Backpacks`](https://umod.org/plugins/backpacks) | Sac à dos en plus | `backpacks.use` |
+| [`RemoverTool`](https://umod.org/plugins/remover-tool) | Supprimer ses constructions (/remove) | `removertool.normal` |
+| [`BGrade`](https://umod.org/plugins/bgrade) | Améliore les murs dès la pose | `bgrade.all` |
+| [`AutoDoors`](https://umod.org/plugins/auto-doors) | Ferme les portes toutes seules | `autodoors.use` |
+| [`FurnaceSplitter`](https://umod.org/plugins/furnace-splitter) | Répartit le minerai dans les fours | `furnacesplitter.use` |
+| [`SortButton`](https://umod.org/plugins/sort-button) | Bouton pour trier les coffres | `sortbutton.use` |
+| [`QuickSort`](https://umod.org/plugins/quick-sort) | Range l'inventaire en un clic | `quicksort.use` |
+| [`BuildingWorkbench`](https://umod.org/plugins/building-workbench) | Établi actif dans toute la base | `buildingworkbench.use` |
+| [`BlueprintShare`](https://umod.org/plugins/blueprint-share) | Plans partagés avec l'équipe | `blueprintshare.use` |
+| [`AutomaticAuthorization`](https://umod.org/plugins/automatic-authorization) | Autorise l'équipe aux armoires et tourelles | `automaticauthorization.use` |
+| [`Skins`](https://umod.org/plugins/skins) | Changer l'apparence des objets | `skins.use` |
+| [`VehicleLicence`](https://umod.org/plugins/vehicle-license) | Acheter et appeler ses véhicules | `vehiclelicence.use` |
+
+**Fabrication et butin**
+
+| Nom à taper | Utilité | Droit à donner |
+|---|---|---|
+| [`InstantCraft`](https://umod.org/plugins/instant-craft) | Fabrication immédiate | `instantcraft.use` |
+| [`CraftingController`](https://umod.org/plugins/crafting-controller) | Règle la vitesse de fabrication | voir sa page |
+| [`BetterLoot`](https://umod.org/plugins/better-loot) | Change le contenu des caisses | voir sa page |
+| [`ZLevelsRemastered`](https://umod.org/plugins/zlevels-remastered) | Niveaux de récolte et de fabrication | voir sa page |
+
+**PvE et protection**
+
+| Nom à taper | Utilité | Droit à donner |
+|---|---|---|
+| [`TruePVE`](https://umod.org/plugins/true-pve) | Règles PvE et PvP | voir sa page |
+| [`ZoneManager`](https://umod.org/plugins/zone-manager) | Zones avec leurs propres règles | voir sa page |
+| [`AntiOfflineRaid`](https://umod.org/plugins/anti-offline-raid) | Moins de dégâts si le joueur est absent | voir sa page |
+| [`WipeProtection`](https://umod.org/plugins/wipe-protection) | Pas de raid juste après un wipe | voir sa page |
+| [`NoEscape`](https://umod.org/plugins/no-escape) | Pas de téléportation pendant un raid | voir sa page |
+
+**Événements et boutique**
+
+| Nom à taper | Utilité | Droit à donner |
+|---|---|---|
+| [`RaidableBases`](https://umod.org/plugins/raidable-bases) | Bases à attaquer avec des PNJ | voir sa page |
+| [`DangerousTreasures`](https://umod.org/plugins/dangerous-treasures) | Coffres au trésor gardés | voir sa page |
+| [`GuardedCrate`](https://umod.org/plugins/guarded-crate) | Caisses gardées par des scientifiques | voir sa page |
+| [`HumanNPC`](https://umod.org/plugins/human-npc) | Personnages non joueurs | voir sa page |
+| [`ServerRewards`](https://umod.org/plugins/server-rewards) | Points à gagner et à dépenser | voir sa page |
+| [`ImageLibrary`](https://umod.org/plugins/image-library) | Images, utilisé par d'autres plugins | voir sa page |
+
+</details>
+
 Les noms et les ID ont été vérifiés le 22 décembre 2026.
 
 ## Toutes les commandes
@@ -677,6 +772,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher commande minecraft "op Pseudo"` | Envoie une commande au jeu |
 | `sudo luncher mods ark` | Liste des mods et de leur ID |
 | `sudo luncher mods minecraft activer` ou `desactiver` | Fabric, pour les mods Minecraft |
+| `sudo luncher mods rust ajouter` ou `retirer` + nom | Plugins Rust |
 | `sudo luncher maj fs25` | Farming Simulator : mise à jour ou nouvelle clé |
 | `sudo luncher desinstaller palworld` | Supprime le serveur, garde les sauvegardes |
 | `sudo luncher aide` | Toutes les options |

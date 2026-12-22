@@ -41,6 +41,7 @@ type GameConfig struct {
 	Crossplay     bool           `json:"crossplay"`
 	Version       string         `json:"version,omitempty"`
 	Fabric        bool           `json:"fabric,omitempty"` // Minecraft : charge les mods
+	Oxide         bool           `json:"oxide,omitempty"`  // Rust : charge les plugins
 	EULA          bool           `json:"eula_acceptee,omitempty"`
 	AutoUpdate    bool           `json:"mise_a_jour_auto"`
 	CheckMinutes  int            `json:"verification_minutes"`
