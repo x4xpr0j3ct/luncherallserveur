@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -136,7 +137,7 @@ func mainMenu() {
 	for {
 		header("Serveurs de jeux")
 		for _, g := range games {
-			fmt.Printf("   %s  %s %s\n", col(cNum, "["+itoa(g.Num)+"]"), pad(g.Name, 28), statusLabel(g))
+			fmt.Printf("  %s  %s %s\n", col(cNum, fmt.Sprintf("%4s", "["+itoa(g.Num)+"]")), pad(g.Name, 28), statusLabel(g))
 		}
 		hook := "non configuré"
 		if loadGlobal().Discord != "" {
@@ -162,26 +163,46 @@ func mainMenu() {
 	}
 }
 
+// portsText résume les ports à ouvrir ; trois ports de suite s'écrivent 1-3.
+func portsText(g *Game) string {
+	list := func(proto string) string {
+		var n []int
+		for _, p := range g.Ports {
+			if p.Proto == proto && !p.Admin {
+				n = append(n, p.Default)
+			}
+		}
+		var out []string
+		for i := 0; i < len(n); i++ {
+			if i+2 < len(n) && n[i+1] == n[i]+1 && n[i+2] == n[i]+2 {
+				out = append(out, itoa(n[i])+"-"+itoa(n[i+2]))
+				i += 2
+			} else {
+				out = append(out, itoa(n[i]))
+			}
+		}
+		return strings.Join(out, " ")
+	}
+	udp, tcp := list("UDP"), list("TCP")
+	switch {
+	case udp == tcp:
+		return "UDP+TCP " + udp
+	case tcp == "":
+		return "UDP " + udp
+	case udp == "":
+		return "TCP " + tcp
+	}
+	return "UDP " + udp + ", TCP " + tcp
+}
+
 func specsTable() { // 80 colonnes au plus, la largeur d'un terminal standard
 	fmt.Println(col(cDim, "  (minimum / conseillé)"))
 	fmt.Println(col(cTitle, "  "+pad("Jeu", 23)+pad("RAM (Go)", 10)+pad("Cœurs", 8)+pad("SSD (Go)", 10)+"Ports à ouvrir"))
 	for _, g := range games {
-		ports := map[string]string{}
-		for _, x := range g.Ports {
-			if !x.Admin {
-				ports[x.Proto] += " " + itoa(x.Default)
-			}
-		}
-		var p []string
-		for _, proto := range []string{"UDP", "TCP"} {
-			if ports[proto] != "" {
-				p = append(p, proto+ports[proto])
-			}
-		}
 		s := g.Specs
 		pair := func(a, b, w int) string { return pad(fmt.Sprintf("%d / %d", a, b), w) }
 		fmt.Println("  " + pad(g.Name, 23) + pair(s.RAMMin, s.RAMRec, 10) + pair(s.CPUMin, s.CPURec, 8) +
-			pair(s.DiskMin, s.DiskRec, 10) + strings.Join(p, ", "))
+			pair(s.DiskMin, s.DiskRec, 10) + portsText(g))
 	}
 	fmt.Println(col(cDim, "\n  Plusieurs jeux sur la même machine : additionnez la RAM."))
 }
@@ -422,15 +443,21 @@ func askSettings(g *Game, c *GameConfig) {
 		}
 	}
 	c.Name = askDefault("Nom du serveur", c.Name)
-	if g.ID != "minecraft" && g.ID != "rust" {
+	if g.hasPassword() {
 		c.Password = askDefault("Mot de passe des joueurs", c.Password)
 	}
-	if g.ID != "minecraft" && g.ID != "hytale" {
+	if g.hasAdmin() {
 		c.AdminPassword = askDefault("Mot de passe administrateur", c.AdminPassword)
 	}
 	num("Joueurs maximum", &c.MaxPlayers)
 	if g.WorldLabel != "" {
 		c.World = askDefault(g.WorldLabel, c.World)
+	}
+	if g.Token != "" {
+		c.Token = askDefault(g.Token, c.Token)
+	}
+	if g.ID == "7days" {
+		num("Graine de la carte aléatoire", &c.Seed)
 	}
 	if g.ID == "rust" {
 		num("Graine de la carte", &c.Seed)
@@ -449,7 +476,7 @@ func askSettings(g *Game, c *GameConfig) {
 		boolean("Crossplay Xbox / Game Pass", &c.Crossplay)
 	}
 	for _, p := range g.Ports {
-		if (g.ID == "valheim" && p.Key != "game") || p.Key == "gametcp" {
+		if _, auto := g.Follow[p.Key]; auto {
 			continue
 		}
 		n := c.Ports[p.Key]
@@ -507,16 +534,34 @@ func showInfo(g *Game) error {
 	for _, ip := range localIPs() {
 		row("Adresse", net.JoinHostPort(ip, itoa(c.Ports["game"])))
 	}
-	if g.ID != "minecraft" && g.ID != "rust" {
+	if g.hasPassword() {
 		row("Mot de passe", c.Password)
 	}
-	if g.ID != "minecraft" && g.ID != "hytale" {
+	if g.hasAdmin() {
 		row("Mot de passe admin", c.AdminPassword)
 	}
 	if g.ID == "fs25" {
 		row("Panneau web", "http://"+net.JoinHostPort(append(localIPs(), "127.0.0.1")[0], itoa(c.Ports["web"]))+"  (depuis le serveur)")
 		row("Compte du panneau", fsWebUser+" / "+c.WebPassword)
 		row("Dossier des mods", filepath.Join(fsProfile(), "mods"))
+	}
+	switch g.ID {
+	case "windrose":
+		var doc map[string]map[string]any
+		if b, err := os.ReadFile(filepath.Join(g.dir(), "R5", "ServerDescription.json")); err == nil {
+			_ = json.Unmarshal(b, &doc) // les autres champs ne sont pas des objets
+		}
+		if code, _ := doc["ServerDescription_Persistent"]["InviteCode"].(string); code != "" {
+			row("Code d'invitation", code)
+		}
+	case "sonsforest":
+		row("Administrateurs", g.data("ownerswhitelist.txt"))
+	case "fivem":
+		row("Ressources", g.data("resources"))
+		row("Réglages FiveM", g.data("server.cfg"))
+	case "ets2":
+		row("Réglages du convoi", filepath.Join(ets2Home(), "server_config.sii"))
+		row("Fichiers de la carte", ets2Drop())
 	}
 	row("Fichiers du serveur", g.dir())
 	row("Réglages", configPath(g))
@@ -610,7 +655,7 @@ func followLog(g *Game, untilOnline bool) error {
 }
 
 func console(g *Game) error {
-	if g.ID == "valheim" || g.ID == "enshrouded" || g.ID == "fs25" {
+	if !g.hasConsole() {
 		return errors.New("ce jeu n'accepte pas de commandes à distance")
 	}
 	if !serviceActive(g) {

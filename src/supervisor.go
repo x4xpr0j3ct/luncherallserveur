@@ -513,6 +513,10 @@ func (s *Supervisor) askStop() bool {
 			time.Sleep(5 * time.Second)
 			_, err = adminCommand(s.g, s.c, "DoExit")
 		}
+	case "fivem":
+		_, err = fmt.Fprintln(s.stdin, "quit")
+	case "7days":
+		_, err = adminCommand(s.g, s.c, "shutdown")
 	case "rust":
 		if _, err = adminCommand(s.g, s.c, "server.save"); err == nil {
 			_, err = adminCommand(s.g, s.c, "quit")
@@ -527,7 +531,7 @@ func (s *Supervisor) askStop() bool {
 		}
 		return false // puis Ctrl+C ferme le panneau web
 	default:
-		return false // Valheim et Enshrouded sauvegardent sur Ctrl+C
+		return false // Valheim, Enshrouded et les autres s'arrêtent proprement sur Ctrl+C
 	}
 	if err != nil {
 		s.logf("commande d'arrêt : %v", err)
@@ -536,7 +540,8 @@ func (s *Supervisor) askStop() bool {
 }
 
 func (s *Supervisor) broadcast(msg string) {
-	line := map[string]string{"minecraft": "say " + msg, "ark": "ServerChat " + msg, "rust": "say " + msg, "palworld": msg}[s.g.ID]
+	line := map[string]string{"minecraft": "say " + msg, "ark": "ServerChat " + msg, "rust": "say " + msg, "palworld": msg,
+		"conan": "broadcast " + msg, "7days": `say "` + msg + `"`}[s.g.ID]
 	if line != "" {
 		if err := s.command(line); err != nil {
 			s.logf("message aux joueurs : %v", err)
@@ -547,10 +552,10 @@ func (s *Supervisor) broadcast(msg string) {
 // command transmet une ligne à la console du jeu.
 func (s *Supervisor) command(line string) error {
 	switch s.g.ID {
-	case "minecraft", "hytale":
+	case "minecraft", "hytale", "fivem":
 		_, err := fmt.Fprintln(s.stdin, line)
 		return err
-	case "ark", "rust":
+	case "ark", "rust", "conan", "7days":
 		// en arrière-plan : un RCON muet ne doit pas bloquer la surveillance
 		c := *s.c
 		go func() {

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -59,6 +60,9 @@ func backup(g *Game, c *GameConfig) error {
 			rel, err := filepath.Rel(base, p)
 			if err != nil {
 				return err
+			}
+			if strings.Contains(filepath.ToSlash(rel), "/Saved/Logs/") {
+				return nil
 			}
 			if g.ID == "fs25" && !fsSaved(filepath.ToSlash(rel)) {
 				return nil

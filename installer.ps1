@@ -29,6 +29,6 @@
         return
     }
     $a = @($args)
-    if ($a.Count -gt 0 -and "$($a[0])" -match '^([1-8]|ark|minecraft|palworld|rust|valheim|enshrouded|hytale|fs25)$') { $a = @('installer') + $a }
+    if ($a.Count -gt 0 -and "$($a[0])" -match '^([1-9]|1[0-7]|ark|minecraft|palworld|rust|valheim|enshrouded|hytale|fs25|conan|sonsforest|forest|icarus|7days|fivem|ets2|nightingale|windrose)$') { $a = @('installer') + $a }
     & $exe @a
 } @args

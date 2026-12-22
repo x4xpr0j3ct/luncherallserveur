@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -87,4 +88,34 @@ func TestLiveHytaleCode(t *testing.T) {
 	if !ok {
 		t.Error("lien de connexion non détecté")
 	}
+}
+
+// Vrai téléchargement du serveur FiveM ; il doit démarrer jusqu'au contrôle de la clé.
+func TestLiveFiveM(t *testing.T) {
+	ctx, log := live(t, 2*time.Minute)
+	g := findGame("fivem")
+	c := defaultConfig(g)
+	c.Token = "cfxk_fausse"
+	if err := os.MkdirAll(g.data("resources"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := installFiveM(ctx, g, log); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeGameFiles(g, c); err != nil {
+		t.Fatal(err)
+	}
+	s, err := g.launch(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, s.Path, s.Args...)
+	cmd.Dir, cmd.Env = s.Dir, append(os.Environ(), s.Env...)
+	out, _ := cmd.CombinedOutput()
+	if !strings.Contains(string(out), "license key") {
+		t.Errorf("%s", out)
+	}
+	t.Logf("%s : %s", installedVersion(g), out)
 }

@@ -37,6 +37,12 @@ type Game struct {
 	Saves      []string // chemins à sauvegarder, relatifs au dossier du serveur
 	AptPkgs    []string
 	Notes      string
+
+	Follow      map[string]int // ports calculés : écart avec le port principal
+	Display     bool           // a besoin d'un écran, même virtuel (Linux)
+	OwnConsole  bool           // sous Windows, Ctrl+C doit viser la console du jeu
+	Token       string         // libellé de la clé ou du jeton demandé
+	TokenNeeded bool
 }
 
 var games = []*Game{
@@ -75,7 +81,8 @@ var games = []*Game{
 			{"game", 2456, "UDP", "Connexion des joueurs", false},
 			{"query", 2457, "UDP", "Requêtes Steam", false},
 			{"crossplay", 2458, "UDP", "Crossplay", false}},
-		Specs: Specs{4, 8, 2, 4, 5, 15}, MaxPlayers: 10, LimitSlots: 10,
+		Follow: map[string]int{"query": 1, "crossplay": 2},
+		Specs:  Specs{4, 8, 2, 4, 5, 15}, MaxPlayers: 10, LimitSlots: 10,
 		World: "Monde", WorldLabel: "Nom du monde",
 		Saves: []string{"sauvegardes", "BepInEx/config"}, AptPkgs: []string{"libatomic1", "libpulse0"},
 		Notes: "Les ports 2457 et 2458 suivent toujours le port principal (+1 et +2)."},
@@ -89,15 +96,93 @@ var games = []*Game{
 		Specs: Specs{4, 8, 2, 4, 10, 20}, MaxPlayers: 20, LimitSlots: 1000,
 		Saves: []string{"Server/universe", "Server/config.json", "Server/permissions.json", "Server/whitelist.json", "Server/bans.json", "Server/mods"},
 		Notes: "Compte Hytale possédant le jeu requis (lien affiché à l'installation)."},
-	{Num: 8, ID: "fs25", Name: "Farming Simulator 25", WindowsBin: true,
+	{Num: 8, ID: "fs25", Name: "Farming Simulator 25", WindowsBin: true, Display: true,
 		Ports: []Port{
 			{"game", 10823, "UDP", "Connexion des joueurs", false},
 			{"gametcp", 10823, "TCP", "Connexion des joueurs", false},
 			{"web", 7999, "TCP", "Panneau web d'administration", true}},
-		Specs: Specs{4, 12, 3, 4, 60, 120}, MaxPlayers: 16, LimitSlots: 16,
+		Follow: map[string]int{"gametcp": 0},
+		Specs:  Specs{4, 12, 3, 4, 60, 120}, MaxPlayers: 16, LimitSlots: 16,
 		World: "MapUS", WorldLabel: "Carte (MapUS, MapEU, MapAS)",
 		Saves: []string{"@profil"}, AptPkgs: []string{"xvfb", "xauth", "x11vnc", "p7zip-full"},
 		Notes: "Jeu payant : version PC GIANTS avec clé (Steam non garanti)."},
+	{Num: 9, ID: "conan", Name: "Conan Exiles", SteamApp: "443030", OwnConsole: true,
+		Ports: []Port{
+			{"game", 7787, "UDP", "Connexion des joueurs", false},
+			{"ping", 7788, "UDP", "Liste des serveurs (ping)", false},
+			{"query", 27025, "UDP", "Requêtes Steam", false},
+			{"rcon", 25575, "TCP", "Administration RCON", true}},
+		Follow: map[string]int{"ping": 1},
+		Specs:  Specs{8, 16, 4, 6, 15, 30}, MaxPlayers: 20, LimitSlots: 70,
+		Saves: []string{"ConanSandbox/Saved"}},
+	{Num: 10, ID: "sonsforest", Name: "Sons of the Forest", SteamApp: "2465200", WindowsBin: true, Display: true, OwnConsole: true,
+		Ports: []Port{
+			{"game", 8766, "UDP", "Connexion des joueurs", false},
+			{"query", 27016, "UDP", "Requêtes Steam", false},
+			{"blob", 9700, "UDP", "Synchronisation de la partie", false}},
+		Specs: Specs{8, 16, 4, 6, 20, 30}, MaxPlayers: 8, LimitSlots: 8,
+		Saves: []string{"donnees/Saves", "donnees/dedicatedserver.cfg", "donnees/ownerswhitelist.txt"}, AptPkgs: []string{"xvfb", "xauth"},
+		Notes: "Pas de version Linux officielle : sous Linux, le serveur tourne avec Proton."},
+	{Num: 11, ID: "forest", Name: "The Forest", SteamApp: "556450", WindowsBin: true, Display: true, OwnConsole: true,
+		Ports: []Port{
+			{"game", 27045, "UDP", "Connexion des joueurs", false},
+			{"steam", 8776, "UDP", "Communication Steam", false},
+			{"query", 27046, "UDP", "Requêtes Steam", false}},
+		Specs: Specs{4, 8, 2, 4, 8, 15}, MaxPlayers: 8, LimitSlots: 100,
+		Saves: []string{"sauvegardes", "config"}, AptPkgs: []string{"xvfb", "xauth"},
+		Token: "Jeton Steam (jeu 242760, sur steamcommunity.com/dev/managegameservers)",
+		Notes: "Sans jeton Steam gratuit, la progression des joueurs n'est pas gardée."},
+	{Num: 12, ID: "icarus", Name: "Icarus", SteamApp: "2089300", WindowsBin: true, OwnConsole: true,
+		Ports: []Port{
+			{"game", 17777, "UDP", "Connexion des joueurs", false},
+			{"query", 27035, "UDP", "Requêtes Steam", false}},
+		Specs: Specs{8, 16, 4, 6, 20, 40}, MaxPlayers: 8, LimitSlots: 8,
+		Saves: []string{"donnees/Saved/PlayerData", "donnees/Saved/Config"},
+		Notes: "Pas de version Linux officielle : sous Linux, le serveur tourne avec Proton."},
+	{Num: 13, ID: "7days", Name: "7 Days to Die", SteamApp: "294420",
+		Ports: []Port{
+			{"game", 26900, "UDP", "Connexion des joueurs", false},
+			{"gametcp", 26900, "TCP", "Connexion des joueurs", false},
+			{"game1", 26901, "UDP", "Connexion des joueurs", false},
+			{"game2", 26902, "UDP", "Connexion des joueurs", false},
+			{"telnet", 8081, "TCP", "Console d'administration", true}},
+		Follow: map[string]int{"gametcp": 0, "game1": 1, "game2": 2},
+		Specs:  Specs{8, 16, 4, 6, 20, 40}, MaxPlayers: 8, LimitSlots: 64,
+		World: "Navezgane", WorldLabel: "Carte (Navezgane, ou RWG pour une carte aléatoire)",
+		Saves: []string{"donnees", "serveur.xml"}},
+	{Num: 14, ID: "fivem", Name: "FiveM (GTA V)",
+		Ports: []Port{
+			{"game", 30120, "UDP", "Connexion des joueurs", false},
+			{"gametcp", 30120, "TCP", "Connexion des joueurs", false}},
+		Follow: map[string]int{"gametcp": 0},
+		Specs:  Specs{4, 8, 2, 4, 5, 20}, MaxPlayers: 32, LimitSlots: 48,
+		Saves: []string{"donnees/server.cfg", "donnees/resources"}, AptPkgs: []string{"xz-utils"},
+		Token: "Clé de licence FiveM (gratuite, sur portal.cfx.re)", TokenNeeded: true,
+		Notes: "Clé de licence gratuite obligatoire : https://portal.cfx.re"},
+	{Num: 15, ID: "ets2", Name: "Euro Truck Simulator 2", SteamApp: "1948160",
+		Ports: []Port{
+			{"game", 27055, "UDP", "Connexion des joueurs", false},
+			{"gametcp", 27055, "TCP", "Connexion des joueurs", false},
+			{"query", 27056, "UDP", "Requêtes Steam", false},
+			{"querytcp", 27056, "TCP", "Requêtes Steam", false}},
+		Follow: map[string]int{"gametcp": 0, "query": 1, "querytcp": 1},
+		Specs:  Specs{2, 4, 2, 2, 5, 10}, MaxPlayers: 8, LimitSlots: 8,
+		Saves: []string{"donnees/Euro Truck Simulator 2"}, AptPkgs: []string{"libatomic1"},
+		Token: "Jeton Steam facultatif (jeu 227300) : garde le même numéro de recherche",
+		Notes: "Deux fichiers à exporter depuis votre jeu : server_packages.sii et .dat"},
+	{Num: 16, ID: "nightingale", Name: "Nightingale", SteamApp: "3796810", OwnConsole: true,
+		Ports: []Port{{"game", 7797, "UDP", "Connexion des joueurs", false}},
+		Specs: Specs{8, 16, 4, 6, 20, 40}, MaxPlayers: 6, LimitSlots: 6,
+		Saves: []string{"NWX/Saved/Offline", "NWX/Saved/Config", "NWX/Config"},
+		Notes: "Le premier joueur connecté apporte ses royaumes sur le serveur."},
+	{Num: 17, ID: "windrose", Name: "Windrose", SteamApp: "4129620", WindowsBin: true, OwnConsole: true,
+		Ports: []Port{
+			{"game", 7807, "UDP", "Connexion des joueurs", false},
+			{"gametcp", 7807, "TCP", "Connexion des joueurs", false}},
+		Follow: map[string]int{"gametcp": 0},
+		Specs:  Specs{8, 16, 2, 4, 35, 50}, MaxPlayers: 4, LimitSlots: 10,
+		Saves: []string{"R5/Saved", "R5/ServerDescription.json"},
+		Notes: "Pas de version Linux officielle : sous Linux, le serveur tourne avec Proton."},
 }
 
 func findGame(s string) *Game {
@@ -221,6 +306,9 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 		s.Dir = d
 		s.Path = filepath.Join(d, "enshrouded_server.exe")
 	}
+	if g.Num > 8 {
+		g.launchMore(c, &s)
+	}
 	if g.ID == "fs25" {
 		s.Dir, s.Path = d, filepath.Join(d, fsServer)
 		if !fsLicensed() {
@@ -233,7 +321,7 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 	}
 	if g.WindowsBin && !win {
 		s, err := wrapProton(g, s)
-		if err == nil && g.ID == "fs25" { // ce serveur a besoin d'un écran, même virtuel
+		if err == nil && g.Display { // ce serveur a besoin d'un écran, même virtuel
 			s.Args = append([]string{"-a", "-s", "-screen 0 1280x800x24", s.Path}, s.Args...)
 			s.Path = "/usr/bin/xvfb-run"
 		}

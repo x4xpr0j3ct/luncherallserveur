@@ -45,7 +45,7 @@ main() {
 	if (: </dev/tty) 2>/dev/null; then exec </dev/tty; else exec </dev/null; fi
 	case "${1:-}" in
 		"") exec "$dest/luncher" ;;
-		[1-8] | ark | minecraft | palworld | rust | valheim | enshrouded | hytale | fs25) exec "$dest/luncher" installer "$@" ;;
+		[1-9] | 1[0-7] | ark | minecraft | palworld | rust | valheim | enshrouded | hytale | fs25 | conan | sonsforest | forest | icarus | 7days | fivem | ets2 | nightingale | windrose) exec "$dest/luncher" installer "$@" ;;
 		*) exec "$dest/luncher" "$@" ;;
 	esac
 }

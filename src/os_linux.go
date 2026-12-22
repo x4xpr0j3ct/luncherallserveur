@@ -235,7 +235,9 @@ func interrupt(g *Game, cmd *exec.Cmd) error {
 
 // wineProcs trouve les processus du jeu lancés par Wine (chemin avec antislashs).
 func wineProcs(g *Game) []int {
-	exe := map[string]string{"ark": `\ArkAscendedServer.exe`, "enshrouded": `\enshrouded_server.exe`, "fs25": `\dedicatedServer.exe`}[g.ID]
+	exe := map[string]string{"ark": `\ArkAscendedServer.exe`, "enshrouded": `\enshrouded_server.exe`, "fs25": `\dedicatedServer.exe`,
+		"sonsforest": `\SonsOfTheForestDS.exe`, "forest": `\TheForestDedicatedServer.exe`,
+		"icarus": `\IcarusServer-Win64-Shipping.exe`, "windrose": `\WindroseServer-Win64-Shipping.exe`}[g.ID]
 	if exe == "" {
 		return nil
 	}
@@ -252,6 +254,8 @@ func wineProcs(g *Game) []int {
 	}
 	return out
 }
+
+func ctrlC(uint32) error { return errors.New("réservé à Windows") }
 
 func killTree(g *Game, cmd *exec.Cmd) {
 	_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)

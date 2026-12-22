@@ -13,11 +13,20 @@ Vous choisissez un numéro, tout le reste est automatique : composants, ports, t
 | 6 | Enshrouded | 8 / 16 Go | 4 / 6 | 30 / 40 Go | 15637 UDP |
 | 7 | Hytale | 4 / 8 Go | 2 / 4 | 10 / 20 Go | 5520 UDP |
 | 8 | Farming Simulator 25 (payant) | 4 / 12 Go | 3 / 4 | 60 / 120 Go | 10823 UDP et TCP |
+| 9 | Conan Exiles | 8 / 16 Go | 4 / 6 | 15 / 30 Go | 7787, 7788, 27025 UDP |
+| 10 | Sons of the Forest | 8 / 16 Go | 4 / 6 | 20 / 30 Go | 8766, 27016, 9700 UDP |
+| 11 | The Forest | 4 / 8 Go | 2 / 4 | 8 / 15 Go | 27045, 8776, 27046 UDP |
+| 12 | Icarus | 8 / 16 Go | 4 / 6 | 20 / 40 Go | 17777, 27035 UDP |
+| 13 | 7 Days to Die | 8 / 16 Go | 4 / 6 | 20 / 40 Go | 26900 UDP et TCP, 26901, 26902 UDP |
+| 14 | FiveM (GTA V) | 4 / 8 Go | 2 / 4 | 5 / 20 Go | 30120 UDP et TCP |
+| 15 | Euro Truck Simulator 2 | 2 / 4 Go | 2 / 2 | 5 / 10 Go | 27055, 27056 UDP et TCP |
+| 16 | Nightingale | 8 / 16 Go | 4 / 6 | 20 / 40 Go | 7797 UDP |
+| 17 | Windrose | 8 / 16 Go | 2 / 4 | 35 / 50 Go | 7807 UDP et TCP |
 
 Ces chiffres sont des repères de départ : ils varient selon le nombre de joueurs et la taille du monde.
 Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 
-ARK, Enshrouded et Farming Simulator 25 n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces trois jeux, Windows Server reste le choix le plus sûr.
+ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et Windrose n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces jeux, Windows Server reste le choix le plus sûr.
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
 
@@ -36,6 +45,15 @@ Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 6. [Enshrouded](#6-enshrouded)
 7. [Hytale](#7-hytale)
 8. [Farming Simulator 25](#8-farming-simulator-25)
+9. [Conan Exiles](#9-conan-exiles)
+10. [Sons of the Forest](#10-sons-of-the-forest)
+11. [The Forest](#11-the-forest)
+12. [Icarus](#12-icarus)
+13. [7 Days to Die](#13-7-days-to-die)
+14. [FiveM (GTA V)](#14-fivem-gta-v)
+15. [Euro Truck Simulator 2](#15-euro-truck-simulator-2)
+16. [Nightingale](#16-nightingale)
+17. [Windrose](#17-windrose)
 
 ### 1. ARK: Survival Ascended
 
@@ -224,9 +242,214 @@ Ensuite, tout est automatique : la partie démarre seule, et repart après un pl
 - **Mods** : ils viennent du ModHub officiel, pas de CurseForge.
 - En jeu : **Multijoueur > Rejoindre une partie**, puis cherchez le nom du serveur.
 
+### 9. Conan Exiles
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 15 Go de disque. **Ports** : 7787, 7788, 27025 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 9
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 9
+```
+
+- En jeu : **Rejoindre une partie en ligne**, puis cherchez le nom du serveur.
+- Devenir administrateur : ouvrez le menu du jeu, **Réglages > Paramètres du serveur**, et saisissez le mot de passe administrateur (`sudo luncher infos conan`).
+- PvE, PvP, récolte : arrêtez le serveur, puis modifiez `ServerSettings.ini` dans `ConanSandbox/Saved/Config/`.
+
+### 10. Sons of the Forest
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 8766, 27016, 9700 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 10
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 10
+```
+
+- En jeu : **Multijoueur > Rejoindre > Serveurs dédiés**, puis cherchez le nom du serveur. 8 joueurs maximum.
+- Administrateurs : écrivez un SteamID par ligne dans `donnees/ownerswhitelist.txt`, puis redémarrez le serveur.
+- Difficulté : modifiez `GameMode` (`normal`, `hard`, `hardsurvival`, `peaceful`, `creative`) dans `donnees/dedicatedserver.cfg`. Elle ne change que pour une nouvelle partie.
+- Sous Linux, ce jeu tourne avec Proton : Windows Server est plus sûr.
+
+### 11. The Forest
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 8 Go de disque. **Ports** : 27045, 8776, 27046 UDP.
+
+**Jeton Steam conseillé** : sans lui, la progression des joueurs n'est pas gardée. Créez-le gratuitement sur https://steamcommunity.com/dev/managegameservers avec le numéro de jeu `242760`, puis ajoutez `--jeton VOTRE_JETON` à la fin de la commande.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 11
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 11
+```
+
+- En jeu : **Multijoueur > Rejoindre**, choisissez **Dédié**, puis cherchez le nom du serveur.
+- La première partie est créée toute seule. Dès qu'une sauvegarde existe, le serveur la reprend à chaque démarrage.
+- Difficulté et autres réglages : `config/config.cfg` dans le dossier du jeu.
+- Sous Linux, ce jeu tourne avec Proton : Windows Server est plus sûr.
+
+### 12. Icarus
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 17777, 27035 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 12
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 12
+```
+
+- En jeu : ouvrez la liste des serveurs dédiés et cherchez le nom. Les espaces du nom sont remplacés par `_`. 8 joueurs maximum.
+- Devenir administrateur : tapez `/AdminLogin MOT_DE_PASSE` dans le chat (`sudo luncher infos icarus`). Vous pouvez alors créer une prospection.
+- Sous Linux, ce jeu tourne avec Proton : Windows Server est plus sûr.
+
+### 13. 7 Days to Die
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 26900 UDP et TCP, 26901, 26902 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 13
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 13
+```
+
+- En jeu : **Rejoindre une partie**, puis cherchez le nom ou entrez l'adresse IP et le port 26900.
+- Carte aléatoire : ajoutez `--carte RWG` à la fin de la commande. Sa création peut prendre plusieurs minutes.
+- Devenir administrateur : `sudo luncher commande 7days "admin add Pseudo 0"` quand vous êtes connecté.
+- Difficulté, butin, lune de sang : depuis la version 3, créez un **SandboxCode** dans les options de partie du jeu, puis collez-le dans `serveur.xml` (dossier du jeu) et redémarrez. [Explications](https://wiki.7d2d.net/guides/v3-0-serverconfig-sandboxcode.html).
+
+### 14. FiveM (GTA V)
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 5 Go de disque. **Ports** : 30120 UDP et TCP.
+
+**Clé obligatoire** : créez une clé de licence gratuite sur https://portal.cfx.re, puis remplacez `VOTRE_CLE` dans la commande.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 14 --jeton "VOTRE_CLE"
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 14 --jeton "VOTRE_CLE"
+```
+
+- En jeu : ouvrez FiveM, appuyez sur `F8` et tapez `connect IP_DU_SERVEUR:30120`.
+- Ajouter une ressource : copiez son dossier dans `donnees/resources`, ajoutez `ensure nom-du-dossier` dans `donnees/server.cfg`, puis redémarrez.
+- Devenir administrateur : dans `donnees/server.cfg`, retirez le `#` devant `add_principal` et mettez votre identifiant fivem.
+- Le serveur utilise les ressources de base officielles. ESX, QBCore et txAdmin ne sont pas installés.
+- L'éditeur conseille plutôt Windows que Linux pour ce serveur.
+
+### 15. Euro Truck Simulator 2
+
+**Il faut** : 2 Go de RAM minimum (4 conseillés), 5 Go de disque. **Ports** : 27055, 27056 UDP et TCP.
+
+Le serveur a besoin de deux fichiers créés par votre jeu : ils décrivent votre carte, vos DLC et vos mods.
+
+**1. Exportez-les depuis votre PC** :
+
+- Ouvrez `Documents\Euro Truck Simulator 2\config.cfg` et mettez `uset g_console "1"`.
+- Lancez le jeu, chargez votre partie, appuyez sur la touche `²` (ou `~`), puis tapez `export_server_packages`.
+
+**2. Déposez `server_packages.sii` et `server_packages.dat`** (créés dans `Documents\Euro Truck Simulator 2`) sur le serveur, dans :
+
+- Linux : `/opt/luncher/installeurs/ets2/` (avec WinSCP ou FileZilla, par exemple)
+- Windows : `C:\LuncherServeur\installeurs\ets2\`
+
+Créez le dossier s'il n'existe pas.
+
+**3. Lancez l'installation.** Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 15
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 15
+```
+
+- En jeu : **Convoi**, puis cherchez le nom du serveur, ou collez le numéro « Session search id » affiché par `sudo luncher journal ets2`. 8 joueurs maximum.
+- Vous changez de DLC ou de mods : refaites les étapes 1 et 2, puis redémarrez le serveur.
+- Jeton Steam facultatif (numéro de jeu `227300`, sur https://steamcommunity.com/dev/managegameservers) : avec `--jeton VOTRE_JETON`, le numéro de recherche ne change plus.
+
+### 16. Nightingale
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 7797 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 16
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 16
+```
+
+- En jeu : rejoignez avec l'adresse `IP_DU_SERVEUR:7797`. 6 joueurs maximum.
+- Le premier joueur connecté apporte ses royaumes sur le serveur : connectez-vous en premier.
+- Difficulté : `StartingDifficulty` dans `NWX/Config/ServerSettings.ini`.
+
+### 17. Windrose
+
+**Il faut** : 8 Go de RAM pour 2 joueurs, 12 pour 4, 16 pour 10 ; 35 Go de disque. **Ports** : 7807 UDP et TCP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 17
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 17
+```
+
+- En jeu : rejoignez avec le code d'invitation affiché par `sudo luncher infos windrose`, ou avec l'adresse `IP_DU_SERVEUR:7807`.
+- 4 joueurs conseillés, 10 maximum (`--joueurs 10`).
+- Sous Linux, ce jeu tourne avec Proton : Windows Server est plus sûr.
+
+Pour les jeux 9 à 17, les dossiers cités se trouvent dans `/opt/luncher/servers/NOM/` (Linux) ou `C:\LuncherServeur\servers\NOM\` (Windows), où `NOM` est le nom court du jeu : `conan`, `sonsforest`, `forest`, `icarus`, `7days`, `fivem`, `ets2`, `nightingale` ou `windrose`. Arrêtez le serveur avant de modifier un fichier.
+
 ### Plusieurs jeux sur la même machine
 
-Lancez la commande de chaque jeu, l'une après l'autre. Les ports ne se gênent pas. Additionnez la RAM nécessaire.
+Lancez la commande de chaque jeu, l'une après l'autre. Les ports par défaut sont tous différents : ils ne se gênent pas. Additionnez la RAM nécessaire.
 
 ### Personnaliser l'installation
 
@@ -235,10 +458,11 @@ Ajoutez ces options à la fin de la commande :
 | Option | Exemple |
 |---|---|
 | Nom du serveur | `--nom "Mon serveur"` |
-| Mot de passe des joueurs (sauf Minecraft et Rust) | `--mdp "MotDePasse"` |
+| Mot de passe des joueurs (sauf Minecraft, Rust et FiveM) | `--mdp "MotDePasse"` |
 | Nombre de joueurs | `--joueurs 10` |
 | Minecraft avec mods | `--fabric --version 26.3` |
 | Port principal | `--port 8300` |
+| Clé FiveM, jeton Steam (The Forest, Euro Truck) | `--jeton VOTRE_CLE` |
 | Messages Discord | `--discord "LIEN_DU_WEBHOOK"` |
 | Redémarrage et sauvegarde chaque jour | `--redemarrage 05:00` |
 | Répondre à chaque question | `--questions` |
@@ -319,8 +543,10 @@ Les ports d'administration (RCON, API) ne sont pas ouverts : ils ne servent pas 
 | ARK | 27020 TCP |
 | Palworld | 8212 TCP |
 | Rust | 28016 TCP |
+| Conan Exiles | 25575 TCP |
+| 7 Days to Die | 8081 TCP (accessible seulement depuis la machine) |
 
-Si votre VPS n'a aucun pare-feu, ces ports peuvent être visibles d'Internet pour ARK et Palworld. Gardez le long mot de passe administrateur créé automatiquement.
+Si votre VPS n'a aucun pare-feu, ces ports peuvent être visibles d'Internet pour ARK, Palworld et Conan Exiles. Gardez le long mot de passe administrateur créé automatiquement.
 
 ## Redémarrages et mises à jour automatiques
 
@@ -874,6 +1100,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | Personne ne peut se connecter | Vérifiez le pare-feu de l'hébergeur et le protocole (UDP ou TCP) |
 | Le jeu redémarre en boucle | Souvent un manque de RAM : comparez avec le tableau du début, puis lisez le journal |
 | « Erreur, nouvel essai » | Lisez la raison : `sudo luncher journal` + jeu |
+| FiveM redémarre en boucle | Clé de licence refusée ou utilisée ailleurs : créez-en une autre, puis `sudo luncher` > FiveM > **Modifier les réglages** |
 | ARK n'apparaît pas dans la liste | Attendez 10 à 15 minutes, puis cherchez le nom exact avec les serveurs non officiels affichés |
 | Rust ou Minecraft change de version | Pour Minecraft, fixez la version dans les réglages au lieu de `latest` |
 

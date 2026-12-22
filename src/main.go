@@ -35,6 +35,7 @@ const usage = `Luncher Serveur %s
       --discord LIEN                   active les messages Discord
       --nom, --mdp, --joueurs, --port, --ram (Mo), --carte
       --version, --fabric (Minecraft ; --fabric permet les mods), --oxide (Rust), --redemarrage HH:MM
+      --jeton CLE                      clé FiveM (obligatoire), jeton Steam (The Forest, Euro Truck)
       --installeur LIEN                télécharge l'installeur de Farming Simulator 25
       --questions                      demande chaque réglage
       --force                          continue même si le disque est trop petit
@@ -51,7 +52,7 @@ const usage = `Luncher Serveur %s
   luncher ark-mode pvp|pve|horaires [début fin]
   luncher ark-reglage OPTION VALEUR    ex. : ark-reglage TamingSpeedMultiplier 5
   luncher ark-ini utilisateur|jeu      ouvre GameUserSettings.ini ou Game.ini
-  luncher mods <jeu>                   liste des mods (tous sauf enshrouded et fs25)
+  luncher mods <jeu>                   liste des mods (ark, minecraft, palworld, rust, valheim, hytale)
   luncher mods ark ajouter|retirer ID [ID...]
   luncher mods minecraft activer|desactiver   Fabric, nécessaire aux mods
   luncher mods rust ajouter|retirer NOM [NOM...]   plugins uMod ; « maj » les met à jour
@@ -60,7 +61,8 @@ const usage = `Luncher Serveur %s
   luncher mods rust activer|desactiver        Oxide, nécessaire aux plugins
   luncher desinstaller <jeu>
 
-  Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25
+  Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25,
+  9 conan, 10 sonsforest, 11 forest, 12 icarus, 13 7days, 14 fivem, 15 ets2, 16 nightingale, 17 windrose
 `
 
 func main() {
@@ -113,6 +115,13 @@ func dispatch(args []string) error {
 	}
 	if cmd == "fs25-preparer" && len(args) == 1 && (runtime.GOOS == "windows" || !isAdmin()) { // lancé par fsSetup
 		return fsPrepare(args[0])
+	}
+	if cmd == "interrompre" && len(args) == 1 { // lancé par interrupt, sous Windows
+		pid, err := strconv.ParseUint(args[0], 10, 32)
+		if err != nil {
+			return err
+		}
+		return ctrlC(uint32(pid))
 	}
 	if cmd != "superviser" && !isAdmin() {
 		if runtime.GOOS == "windows" {
@@ -243,7 +252,7 @@ func arkCommand(cmd string, args []string) error {
 type installOpts struct {
 	Ask, EULA, Force, Fabric, Oxide            bool
 	Name, Password, Discord, World, Ver, Daily string
-	Installer                                  string
+	Installer, Token                           string
 	Players, Port, RAM                         int
 	hasPassword                                bool
 }
@@ -289,6 +298,8 @@ func parseInstall(args []string) (o installOpts, err error) {
 			o.World = v
 		case "--version":
 			o.Ver = v
+		case "--jeton":
+			o.Token = v
 		case "--installeur":
 			o.Installer = v
 		case "--redemarrage":
@@ -337,6 +348,7 @@ func install(g *Game, o installOpts) error {
 	}
 	set(&c.Name, o.Name)
 	set(&c.World, o.World)
+	set(&c.Token, o.Token)
 	set(&c.DailyRestart, o.Daily)
 	if o.hasPassword {
 		c.Password = o.Password
@@ -368,8 +380,15 @@ func install(g *Game, o installOpts) error {
 			return err
 		}
 	}
+	if g.TokenNeeded && c.Token == "" {
+		c.Token = ask(g.Token + " :")
+	}
 	if err := c.validate(g); err != nil {
 		return err
+	}
+	if g.ID == "forest" && c.Token == "" {
+		warn("Sans jeton Steam, la progression des joueurs n'est pas gardée. Créez-en un (jeu 242760) sur")
+		fmt.Println("    https://steamcommunity.com/dev/managegameservers puis ajoutez-le dans « Modifier les réglages ».")
 	}
 	if o.Discord != "" {
 		if err := checkWebhook(o.Discord); err != nil {
@@ -394,6 +413,11 @@ func install(g *Game, o installOpts) error {
 			warn("%v", err)
 		} else {
 			ok("Discord relié")
+		}
+	}
+	if g.ID == "ets2" {
+		if err := ets2Ready(); err != nil {
+			return err
 		}
 	}
 	step("3/6 Composants nécessaires")

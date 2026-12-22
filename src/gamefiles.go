@@ -70,7 +70,7 @@ func writeGameFiles(g *Game, c *GameConfig) error {
 			return jsonSet(s, map[string]any{"ServerName": c.Name, "Password": c.Password, "MaxPlayers": c.MaxPlayers})
 		})
 	}
-	return nil
+	return writeMoreFiles(g, c)
 }
 
 func editFile(path, template string, edit func(string) (string, error)) error {

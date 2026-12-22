@@ -36,7 +36,11 @@ func TestDefaultsAreValid(t *testing.T) {
 		if g.Num != i+1 || findGame(itoa(g.Num)) != g || findGame(g.ID) != g {
 			t.Errorf("%s : numérotation", g.ID)
 		}
-		if err := defaultConfig(g).validate(g); err != nil {
+		c := defaultConfig(g)
+		if g.TokenNeeded {
+			c.Token = "cle"
+		}
+		if err := c.validate(g); err != nil {
 			t.Errorf("%s : %v", g.ID, err)
 		}
 		for _, p := range g.Ports {

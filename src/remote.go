@@ -22,7 +22,9 @@ func jsonUnmarshal(b []byte, v any) error { return json.Unmarshal(b, v) }
 func adminCommand(g *Game, c *GameConfig, line string) (string, error) {
 	addr := net.JoinHostPort("127.0.0.1", itoa(c.Ports["rcon"]))
 	switch g.ID {
-	case "ark":
+	case "7days":
+		return telnet(net.JoinHostPort("127.0.0.1", itoa(c.Ports["telnet"])), line)
+	case "ark", "conan":
 		return rcon(addr, c.AdminPassword, line)
 	case "rust":
 		return webRcon(addr, c.AdminPassword, line)

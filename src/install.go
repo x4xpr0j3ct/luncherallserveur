@@ -132,6 +132,9 @@ func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (
 		return "", errors.New("SteamCMD n'a pas renvoyé le numéro de version")
 	case g.ID == "fs25":
 		return "", errors.New("GIANTS ne publie pas le numéro de version ; " + fsNoUpdate)
+	case g.ID == "fivem":
+		v, _, err := fivemRelease(ctx)
+		return v, err
 	case g.ID == "minecraft":
 		v, _, err := minecraftVersion(ctx, c)
 		if err == nil && c.Fabric {
@@ -184,6 +187,8 @@ func installGame(ctx context.Context, g *Game, c *GameConfig, log io.Writer) err
 		return nil
 	case g.ID == "fs25":
 		return errors.New("jeu à installer avec votre clé : lancez « luncher installer 8 »")
+	case g.ID == "fivem":
+		return installFiveM(ctx, g, log)
 	case g.ID == "minecraft":
 		return installMinecraft(ctx, g, c, log)
 	default:

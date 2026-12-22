@@ -44,6 +44,7 @@ type GameConfig struct {
 	Oxide         bool           `json:"oxide,omitempty"`        // Rust : charge les plugins
 	BepInEx       bool           `json:"bepinex,omitempty"`      // Valheim : charge les mods
 	ThunderMods   []string       `json:"mods_valheim,omitempty"` // Auteur-Nom
+	Token         string         `json:"jeton,omitempty"`        // clé FiveM, jeton Steam
 	EULA          bool           `json:"eula_acceptee,omitempty"`
 	AutoUpdate    bool           `json:"mise_a_jour_auto"`
 	CheckMinutes  int            `json:"verification_minutes"`
@@ -67,9 +68,16 @@ func defaultConfig(g *Game) *GameConfig {
 	for _, p := range g.Ports {
 		c.Ports[p.Key] = p.Default
 	}
+	if g.Num > 8 {
+		c.Name, _, _ = strings.Cut("Serveur "+g.Name, " (")
+	}
 	switch g.ID {
 	case "minecraft":
 		c.Version, c.Password = "latest", ""
+	case "7days":
+		c.Seed = randomInt(2147483000) + 1
+	case "fivem":
+		c.Password = ""
 	case "rust":
 		c.Seed, c.WorldSize, c.Password = randomInt(2147483000)+1, 3500, ""
 	}
@@ -105,6 +113,7 @@ func saveConfig(g *Game, c *GameConfig) error {
 var (
 	reWorld = regexp.MustCompile(`^[A-Za-z0-9 _-]{1,64}$`)
 	reTime  = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
+	reToken = regexp.MustCompile(`^[A-Za-z0-9_-]{0,200}$`)
 	reVer   = regexp.MustCompile(`^[A-Za-z0-9._-]{1,40}$`)
 )
 
@@ -124,7 +133,7 @@ func (c *GameConfig) validate(g *Game) error {
 	if g.ID == "rust" && !regexp.MustCompile(`^[A-Za-z0-9_-]+$`).MatchString(c.AdminPassword) {
 		return errors.New("Rust : mot de passe admin en lettres et chiffres uniquement")
 	}
-	if g.ID != "minecraft" && len(c.AdminPassword) < 8 {
+	if g.hasAdmin() && len(c.AdminPassword) < 8 {
 		return errors.New("mot de passe admin : 8 caractères minimum")
 	}
 	if g.World != "" && !reWorld.MatchString(c.World) {
@@ -137,7 +146,6 @@ func (c *GameConfig) validate(g *Game) error {
 		if len(c.Password) < 5 || strings.Contains(strings.ToLower(c.Name), strings.ToLower(c.Password)) {
 			return errors.New("Valheim : mot de passe de 5 caractères minimum, absent du nom du serveur")
 		}
-		c.Ports["query"], c.Ports["crossplay"] = c.Ports["game"]+1, c.Ports["game"]+2
 	}
 	for _, m := range c.ThunderMods {
 		if !reThunder.MatchString(m) {
@@ -154,7 +162,18 @@ func (c *GameConfig) validate(g *Game) error {
 		if c.WebPassword == "" {
 			return errors.New("mot de passe du panneau web absent")
 		}
-		c.Ports["gametcp"] = c.Ports["game"]
+	}
+	if (g.ID == "ets2" || g.ID == "icarus") && len([]rune(c.Name)) > 60 {
+		return errors.New("nom de 60 caractères maximum pour ce jeu")
+	}
+	if !reToken.MatchString(c.Token) {
+		return errors.New("clé ou jeton invalide")
+	}
+	if g.TokenNeeded && c.Token == "" {
+		return errors.New("il manque : " + g.Token)
+	}
+	for k, n := range g.Follow {
+		c.Ports[k] = c.Ports["game"] + n
 	}
 	seen := map[string]bool{}
 	for _, p := range g.Ports {

@@ -29,16 +29,17 @@ const (
 )
 
 var (
-	kernel32         = windows.NewLazySystemDLL("kernel32.dll")
-	procAllocConsole = kernel32.NewProc("AllocConsole")
-	procCtrlHandler  = kernel32.NewProc("SetConsoleCtrlHandler")
-	procCtrlEvent    = kernel32.NewProc("GenerateConsoleCtrlEvent")
-	procMemStatus    = kernel32.NewProc("GlobalMemoryStatusEx")
-	procTick         = kernel32.NewProc("GetTickCount64")
-	procSetTitle     = kernel32.NewProc("SetConsoleTitleW")
-	procSetOutCP     = kernel32.NewProc("SetConsoleOutputCP")
-	procSetInCP      = kernel32.NewProc("SetConsoleCP")
-	procConsoleProcs = kernel32.NewProc("GetConsoleProcessList")
+	kernel32          = windows.NewLazySystemDLL("kernel32.dll")
+	procAllocConsole  = kernel32.NewProc("AllocConsole")
+	procAttachConsole = kernel32.NewProc("AttachConsole")
+	procCtrlHandler   = kernel32.NewProc("SetConsoleCtrlHandler")
+	procCtrlEvent     = kernel32.NewProc("GenerateConsoleCtrlEvent")
+	procMemStatus     = kernel32.NewProc("GlobalMemoryStatusEx")
+	procTick          = kernel32.NewProc("GetTickCount64")
+	procSetTitle      = kernel32.NewProc("SetConsoleTitleW")
+	procSetOutCP      = kernel32.NewProc("SetConsoleOutputCP")
+	procSetInCP       = kernel32.NewProc("SetConsoleCP")
+	procConsoleProcs  = kernel32.NewProc("GetConsoleProcessList")
 )
 
 func isAdmin() bool { return windows.GetCurrentProcessToken().IsElevated() }
@@ -121,7 +122,7 @@ func setupHost(self string) error {
 
 // installDeps installe les composants Microsoft requis par les jeux Steam.
 func installDeps(g *Game, w io.Writer) error {
-	if g.SteamApp == "" {
+	if g.SteamApp == "" && g.ID != "fivem" {
 		return nil
 	}
 	ctx := context.Background()
@@ -388,8 +389,30 @@ func adoptChild(cmd *exec.Cmd) func() {
 	return func() { _ = windows.CloseHandle(job) }
 }
 
-func interrupt(_ *Game, _ *exec.Cmd) error { // toute la console ; voir consoleForGames
+func interrupt(g *Game, cmd *exec.Cmd) error { // toute la console ; voir consoleForGames
+	if g.OwnConsole { // ces serveurs ouvrent parfois leur propre console : un autre processus s'y attache
+		if self, err := os.Executable(); err == nil {
+			c := exec.Command(self, "interrompre", itoa(cmd.Process.Pid))
+			c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.DETACHED_PROCESS}
+			if c.Run() == nil {
+				return nil
+			}
+		}
+	}
 	if r, _, err := procCtrlEvent.Call(windows.CTRL_C_EVENT, 0); r == 0 {
+		return err
+	}
+	return nil
+}
+
+// ctrlC envoie Ctrl+C à la console d'un autre programme (commande « interrompre »).
+func ctrlC(pid uint32) error {
+	if r, _, err := procAttachConsole.Call(uintptr(pid)); r == 0 {
+		return err
+	}
+	_, _, _ = procCtrlHandler.Call(0, 1) // ne pas s'arrêter soi-même
+	r, _, err := procCtrlEvent.Call(windows.CTRL_C_EVENT, 0)
+	if r == 0 {
 		return err
 	}
 	return nil
