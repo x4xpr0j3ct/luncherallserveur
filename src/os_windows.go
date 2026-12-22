@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -304,8 +305,7 @@ type winService struct{ g *Game }
 func (w winService) Execute(_ []string, req <-chan svc.ChangeRequest, st chan<- svc.Status) (bool, uint32) {
 	const accepts = svc.AcceptStop | svc.AcceptPreShutdown
 	st <- svc.Status{State: svc.StartPending}
-	// Une console cachée permet d'envoyer Ctrl+C aux jeux qui sauvegardent ainsi.
-	_, _, _ = procAllocConsole.Call()
+	consoleForGames()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	host := false
@@ -348,6 +348,7 @@ func superviseMain(g *Game) error {
 	} else if ok {
 		return svc.Run(g.serviceName(), winService{g})
 	}
+	consoleForGames()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() { // essai manuel : Entrée pour arrêter
@@ -382,9 +383,18 @@ func adoptChild(cmd *exec.Cmd) func() {
 	return func() { _ = windows.CloseHandle(job) }
 }
 
-func interrupt(_ *Game, _ *exec.Cmd) {
-	_, _, _ = procCtrlHandler.Call(0, 1) // nous ignorons notre propre Ctrl+C
-	_, _, _ = procCtrlEvent.Call(windows.CTRL_C_EVENT, 0)
+func interrupt(_ *Game, _ *exec.Cmd) error { // toute la console ; voir consoleForGames
+	if r, _, err := procCtrlEvent.Call(windows.CTRL_C_EVENT, 0); r == 0 {
+		return err
+	}
+	return nil
+}
+
+// consoleForGames crée une console cachée partagée avec le jeu : c'est le seul
+// moyen de lui envoyer Ctrl+C. Le superviseur reçoit aussi ce Ctrl+C et l'ignore.
+func consoleForGames() {
+	_, _, _ = procAllocConsole.Call()
+	signal.Notify(make(chan os.Signal, 1), os.Interrupt)
 }
 
 func killTree(_ *Game, cmd *exec.Cmd) {

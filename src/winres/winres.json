@@ -1,0 +1,40 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": {
+      "0000": "icon.png"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": {
+          "name": "LuncherServeur",
+          "version": "1.0.0.0"
+        },
+        "description": "Luncher Serveur",
+        "minimum-os": "win10",
+        "execution-level": "as invoker",
+        "long-path-aware": true
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "1.0.0.0",
+          "product_version": "1.0.0.0"
+        },
+        "info": {
+          "040C": {
+            "FileDescription": "Luncher Serveur - serveurs de jeux",
+            "ProductName": "Luncher Serveur",
+            "FileVersion": "1.0.0",
+            "ProductVersion": "1.0.0",
+            "OriginalFilename": "LuncherServeur.exe"
+          }
+        }
+      }
+    }
+  }
+}

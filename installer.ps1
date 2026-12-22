@@ -1,0 +1,34 @@
+# Luncher Serveur - installation en une commande (Windows Server 2022 / 2025)
+#   irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1 | iex
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 3
+& {
+    $ErrorActionPreference = 'Stop'
+    $ProgressPreference = 'SilentlyContinue'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+    $branch = if ($env:LUNCHER_BRANCHE) { $env:LUNCHER_BRANCHE } else { 'main' }
+    $url = "https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/$branch/dist"
+    $headers = @{}
+    if ($env:LUNCHER_TOKEN) { $headers['Authorization'] = "Bearer $env:LUNCHER_TOKEN" }
+
+    $dir = Join-Path $env:TEMP ('luncher-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    $exe = Join-Path $dir 'LuncherServeur.exe'
+    $sums = Join-Path $dir 'SHA256SUMS'
+    Write-Host '  Telechargement de Luncher Serveur...'
+    try {
+        Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/LuncherServeur.exe" -OutFile $exe
+        Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/SHA256SUMS" -OutFile $sums
+    } catch {
+        Write-Host '  Telechargement impossible. Si le depot GitHub est prive, voir le README (LUNCHER_TOKEN).' -ForegroundColor Red
+        return
+    }
+    $line = Get-Content $sums | Where-Object { $_ -match 'LuncherServeur\.exe$' } | Select-Object -First 1
+    if (-not $line -or (Get-FileHash $exe -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) {
+        Write-Host '  Fichier corrompu, relancez la commande.' -ForegroundColor Red
+        return
+    }
+    $a = @($args)
+    if ($a.Count -gt 0 -and "$($a[0])" -match '^([1-7]|ark|minecraft|palworld|rust|valheim|enshrouded|hytale)$') { $a = @('installer') + $a }
+    & $exe @a
+} @args

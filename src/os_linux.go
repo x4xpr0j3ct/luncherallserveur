@@ -220,17 +220,17 @@ func prepareChild(cmd *exec.Cmd) {
 
 func adoptChild(*exec.Cmd) func() { return func() {} }
 
-func interrupt(g *Game, cmd *exec.Cmd) {
+func interrupt(g *Game, cmd *exec.Cmd) error {
 	if g.WindowsBin { // Ctrl+C doit viser le programme Windows, pas Proton
 		found := false
 		for _, pid := range wineProcs(g) {
 			found = syscall.Kill(pid, syscall.SIGINT) == nil || found
 		}
 		if found {
-			return
+			return nil
 		}
 	}
-	_ = syscall.Kill(cmd.Process.Pid, syscall.SIGINT)
+	return syscall.Kill(cmd.Process.Pid, syscall.SIGINT)
 }
 
 // wineProcs trouve les processus du jeu lancés par Wine (chemin avec antislashs).

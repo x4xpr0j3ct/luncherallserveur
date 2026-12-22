@@ -117,6 +117,13 @@ func dispatch(args []string) error {
 		}
 		return nil
 	}
+	if cmd == "preparer" { // appelé par install.sh et installer.ps1
+		self, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		return setupHost(self)
+	}
 	if cmd == "discord" {
 		url := ""
 		if len(args) > 0 {

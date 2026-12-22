@@ -88,6 +88,14 @@ curl -fsSL -H "Authorization: Bearer $LUNCHER_TOKEN" https://raw.githubuserconte
 3. Acceptez la demande de droits administrateur.
 4. Tapez le numéro du jeu, puis `1` pour l'installation automatique.
 
+**En une seule commande**, dans PowerShell ouvert en administrateur (remplacez `3` par le numéro du jeu, ajoutez `--eula` pour Minecraft) :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 3
+```
+
+Cette commande demande un dépôt public. S'il est privé, utilisez le fichier ZIP.
+
 Le programme n'est pas signé : si SmartScreen s'affiche, cliquez sur **Informations complémentaires > Exécuter quand même**.
 
 Vous pouvez vous déconnecter du Bureau à distance ou fermer la fenêtre : les serveurs continuent de tourner. Tout est installé dans `C:\LuncherServeur`.

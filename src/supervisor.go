@@ -416,8 +416,7 @@ func (s *Supervisor) stop(cmd *exec.Cmd, exited <-chan error) {
 	s.phase("arret")
 	s.logf("arrêt propre demandé")
 	if !s.askStop() {
-		s.logf("commande d'arrêt indisponible, envoi de Ctrl+C")
-		interrupt(s.g, cmd)
+		s.sendCtrlC(cmd)
 	}
 	soft := time.After(stopTimeout / 2)
 	hard := time.After(stopTimeout)
@@ -428,8 +427,7 @@ func (s *Supervisor) stop(cmd *exec.Cmd, exited <-chan error) {
 			s.logf("serveur arrêté")
 			return
 		case <-soft:
-			s.logf("toujours actif, envoi de Ctrl+C")
-			interrupt(s.g, cmd)
+			s.sendCtrlC(cmd)
 		case <-hard:
 			s.logf("arrêt forcé")
 			killTree(s.g, cmd)
@@ -437,6 +435,13 @@ func (s *Supervisor) stop(cmd *exec.Cmd, exited <-chan error) {
 			<-exited
 			return
 		}
+	}
+}
+
+func (s *Supervisor) sendCtrlC(cmd *exec.Cmd) {
+	s.logf("envoi de Ctrl+C au jeu")
+	if err := interrupt(s.g, cmd); err != nil {
+		s.logf("Ctrl+C refusé : %v", err)
 	}
 }
 
