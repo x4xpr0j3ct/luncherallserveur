@@ -305,6 +305,11 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 	case "enshrouded":
 		s.Dir = d
 		s.Path = filepath.Join(d, "enshrouded_server.exe")
+		if !win {
+			if v := modOverrides(d); v != "" {
+				s.Env = append(s.Env, v)
+			}
+		}
 	}
 	if g.Num > 8 {
 		g.launchMore(c, &s)

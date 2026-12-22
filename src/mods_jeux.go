@@ -8,7 +8,10 @@ import (
 	"strings"
 )
 
-// Mods des jeux 9 à 17 : à déposer à la main, sauf l'ordre de chargement de
+// moreMods : jeux dont les mods viennent d'autres sites que ceux de mods.go.
+func moreMods(g *Game) bool { return g.Num > 8 || g.ID == "enshrouded" }
+
+// Mods d'Enshrouded et des jeux 9 à 17 : à déposer à la main, sauf l'ordre de chargement de
 // Conan Exiles, tenu à jour par conanMods.
 
 func moreModsHelp(g *Game) []string {
@@ -16,6 +19,12 @@ func moreModsHelp(g *Game) []string {
 	const links = "   Liens : https://github.com/x4xpr0j3ct/luncherallserveur#mods-curseforge"
 	l := []string{}
 	switch g.ID {
+	case "enshrouded":
+		l = []string{"1. Arrêtez le serveur et prenez « Kiln server pack » sur", "   https://www.nexusmods.com/enshrouded/mods/301",
+			"2. Décompressez-le à côté de enshrouded_server.exe, dans", in(),
+			"3. Déposez les mods (.kiln ou dossier) dans", in("kiln", "mods"), "4. Démarrez le serveur",
+			"Mods ShroudForge : décompressez ShroudForge au même endroit, puis", "déposez les mods dans", in("mods"),
+			"   https://github.com/bonsaibauer/shroudforge/releases/latest"}
 	case "conan":
 		l = []string{"1. Abonnez-vous au mod (version Enhanced) sur Steam, depuis votre PC",
 			"2. Copiez le fichier .pak de steamapps/workshop/content/440900/ID vers", in("ConanSandbox", "Mods"),
@@ -99,4 +108,22 @@ func conanMods(g *Game) (bool, error) {
 		return true, nil
 	}
 	return true, writeFile(list, []byte(text))
+}
+
+// modOverrides : réglage demandé par Proton pour charger les chargeurs de mods
+// d'Enshrouded (Kiln, ShroudForge, Shared XP) déposés à côté du serveur.
+func modOverrides(dir string) string {
+	entries, _ := os.ReadDir(dir)
+	var on []string
+	for _, e := range entries {
+		n := strings.ToLower(e.Name())
+		if slices.Contains([]string{"dinput8.dll", "dbghelp.dll", "powrprof.dll", "winmm.dll"}, n) {
+			on = append(on, strings.TrimSuffix(n, ".dll"))
+		}
+	}
+	if len(on) == 0 {
+		return ""
+	}
+	slices.Sort(on)
+	return "WINEDLLOVERRIDES=" + strings.Join(on, ",") + "=n,b"
 }

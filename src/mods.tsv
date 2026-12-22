@@ -315,3 +315,39 @@ windrose	Serveur ; lisez la page pour les joueurs	99	More Backpack Slots	Sac plu
 windrose	Serveur ; lisez la page pour les joueurs	92	BetterLantern	Lanterne : lumière et durée
 windrose	Serveur ; lisez la page pour les joueurs	108	Living World	Jour, nuit, vent, vagues et ennemis
 windrose	Serveur seulement, Windows seulement	0	WindrosePlus	Butin, expérience, carte et panneau web
+enshrouded	Serveur seulement	419	Kilnwarden	Panneau web d'administration (Kiln)
+enshrouded	Serveur seulement	355	Kiln Auto Loot	Ramassage automatique du butin (Kiln)
+enshrouded	Serveur seulement	178	Shared XP	Expérience partagée entre joueurs connectés
+enshrouded	Serveur seulement	209	Live Map	Carte web des joueurs (lisez sa page)
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	129	XHL-Vein-Mining	Mine tout le filon d'un coup
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	128	XHL-Planting-Assistant	Plante et récolte tout un champ
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	222	XHL-Remote Chest	Coffres ouverts à distance
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	175	XHL-Free-Climbing	Escalade libre
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	120	XHL-Grappling-Hook-Pull	Grappin deux fois plus long
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	126	XHL-Unlimited-Gifting-Range	Dons entre joueurs à toute distance
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	166	XHL-BD-Manager	Change de compétences en un clic
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	182	XHL-Creative Mode Fix	Mode créatif : langues et recherche réparées
+enshrouded	Kiln, prévu pour serveur : aussi chez les joueurs	444	FriendTp	Téléportation vers un ami
+enshrouded	Kiln : lisez la page avant	125	XHL-Unlimited-Flame-Altars	Autels de flamme illimités
+enshrouded	Kiln : lisez la page avant	353	More Flame Altars	16 autels de flamme dès le début
+enshrouded	Kiln : lisez la page avant	426	No build restrictions	Moins de limites de construction
+enshrouded	Kiln : lisez la page avant	330	Faster Crafting Stations	Fonderie, four et métier plus rapides
+enshrouded	Kiln : lisez la page avant	369	Busy Hands	Remplit les ateliers depuis vos coffres
+enshrouded	Kiln : lisez la page avant	396	Smart Chests	Range chaque objet dans le bon coffre
+enshrouded	Kiln : lisez la page avant	427	Max Chest Capacity	72 places dans tous les coffres
+enshrouded	Kiln : lisez la page avant	402	Streamlined Logistics	Tout le stockage dans une seule fenêtre
+enshrouded	Kiln : lisez la page avant	386	Furniture Stack	Meubles empilables dans le sac
+enshrouded	Kiln : lisez la page avant	311	Large Watering Can	Arrosoir de 1 000 charges
+enshrouded	Kiln : lisez la page avant	363	Tool Tuner	Règle pioches, haches et râteaux
+enshrouded	Kiln : lisez la page avant	322	Loot Leveler	Butin adapté à votre niveau
+enshrouded	Kiln : lisez la page avant	323	Enemy Leveler	Ennemis adaptés à votre niveau
+enshrouded	Kiln : lisez la page avant	464	Cost Multiplier	Règle le coût des recettes
+enshrouded	Kiln : lisez la page avant	378	Sit Skip Time	Le temps accélère quand on s'assoit
+enshrouded	Kiln : lisez la page avant	466	Time and Weather Manager	Heure et météo réglables
+enshrouded	Kiln : lisez la page avant	389	Enshrouded Guardian	Protège la progression des personnages
+enshrouded	ShroudForge, prévu pour serveur : aussi chez les joueurs	293	Forged and Found	Variantes d'armes et d'armures à trouver
+enshrouded	ShroudForge, prévu pour serveur : aussi chez les joueurs	308	Warriors' Poise	Combat au corps à corps plus stable
+enshrouded	ShroudForge, prévu pour serveur : aussi chez les joueurs	431	Gear Up	Armes visibles sur le personnage
+enshrouded	ShroudForge : lisez la page avant	185	Unified Tweaks	Grand choix de réglages du jeu
+enshrouded	ShroudForge : lisez la page avant	287	Eternal harvest	Les cultures repoussent après la récolte
+enshrouded	ShroudForge : lisez la page avant	399	Loot Rarity Leveler	Butin plus rare et de plus haut niveau

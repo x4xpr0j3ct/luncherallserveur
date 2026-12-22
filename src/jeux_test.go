@@ -285,7 +285,7 @@ func TestConanModList(t *testing.T) {
 }
 
 func TestNewModLists(t *testing.T) {
-	for _, g := range games[8:] {
+	for _, g := range append([]*Game{findGame("enshrouded")}, games[8:]...) {
 		seen := map[string]bool{}
 		l := modList(g)
 		if len(l) == 0 || len(moreModsHelp(g)) < 3 {
@@ -300,5 +300,18 @@ func TestNewModLists(t *testing.T) {
 			}
 			seen[m.Name] = true
 		}
+	}
+}
+
+func TestEnshroudedOverrides(t *testing.T) {
+	d := t.TempDir()
+	if s := modOverrides(d); s != "" {
+		t.Error(s)
+	}
+	for _, f := range []string{"POWRPROF.dll", "dinput8.dll", "autre.dll"} {
+		_ = os.WriteFile(filepath.Join(d, f), nil, 0o600)
+	}
+	if s := modOverrides(d); s != "WINEDLLOVERRIDES=dinput8,powrprof=n,b" {
+		t.Error(s)
 	}
 }

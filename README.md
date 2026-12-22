@@ -650,7 +650,8 @@ Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**,
 | FiveM | Ressources sur GitHub : [liste](#mods-fivem) |
 | 7 Days to Die, Icarus, Windrose | À déposer à la main : [7 Days](#mods-7-days-to-die), [Icarus](#mods-icarus), [Windrose](#mods-windrose) |
 | Sons of the Forest, The Forest, Nightingale | Peu de mods pour serveur : [Sons](#mods-sons-of-the-forest), [The Forest](#mods-the-forest), [Nightingale](#mods-nightingale) |
-| Enshrouded, Farming Simulator 25 | Pas gérés par ce programme |
+| Enshrouded | Avec Kiln ou ShroudForge, à déposer à la main : [liste](#mods-enshrouded) |
+| Farming Simulator 25 | Pas gérés par ce programme |
 
 ### Mods ARK
 
@@ -1487,6 +1488,94 @@ WindrosePlus s'installe à part, sous Windows : suivez sa page, et refaites son 
 | Mod | Utilité |
 |---|---|
 | [WindrosePlus](https://github.com/HumanGenome/WindrosePlus) | Butin, expérience, carte et panneau web |
+
+</details>
+
+### Mods Enshrouded
+
+Le jeu n'a pas de mods officiels. Presque tous demandent un **chargeur** : **Kiln** ou **ShroudForge**. Commencez par un seul des deux ; Kiln sait aussi lancer des mods ShroudForge.
+
+⚠️ Une mise à jour du jeu peut bloquer les mods. Faites une sauvegarde avant, et essayez les mods un par un.
+
+**Avec Kiln**
+
+1. Arrêtez le serveur : `sudo luncher stop enshrouded`.
+2. Prenez le fichier **Kiln server pack** (`kiln-server-….zip`) sur [Nexus](https://www.nexusmods.com/enshrouded/mods/301) ou [GitHub](https://github.com/frostdev-ops/kiln/releases).
+3. Décompressez-le à côté de `enshrouded_server.exe`, dans `/opt/luncher/servers/enshrouded` (Linux) ou `C:\LuncherServeur\servers\enshrouded` (Windows).
+4. Déposez les mods (`.kiln` ou dossier du mod) dans `kiln/mods`, puis démarrez le serveur.
+5. Vérifiez le fichier `kiln/logs/kiln.log`.
+
+**Avec ShroudForge**
+
+1. Arrêtez le serveur et décompressez [ShroudForge](https://github.com/bonsaibauer/shroudforge/releases/latest) à côté de `enshrouded_server.exe`.
+2. Déposez le dossier du mod dans `mods`, puis démarrez le serveur.
+
+**Shared XP** marche sans chargeur : déposez `powrprof.dll` et `xpshare.ini` à côté de `enshrouded_server.exe`.
+
+Quand un mod est « aussi chez les joueurs », chaque joueur installe le même chargeur et le même mod. Sous Linux, le programme active tout seul le chargeur dans Proton.
+
+<details><summary><b>Voir les 36 mods Enshrouded</b></summary>
+
+**Serveur seulement**
+
+| N° Nexus | Mod | Utilité |
+|---|---|---|
+| `419` | [Kilnwarden](https://www.nexusmods.com/enshrouded/mods/419) | Panneau web d'administration (Kiln) |
+| `355` | [Kiln Auto Loot](https://www.nexusmods.com/enshrouded/mods/355) | Ramassage automatique du butin (Kiln) |
+| `178` | [Shared XP](https://www.nexusmods.com/enshrouded/mods/178) | Expérience partagée entre joueurs connectés |
+| `209` | [Live Map](https://www.nexusmods.com/enshrouded/mods/209) | Carte web des joueurs (lisez sa page) |
+
+**Kiln, prévu pour serveur : aussi chez les joueurs**
+
+| N° Nexus | Mod | Utilité |
+|---|---|---|
+| `129` | [XHL-Vein-Mining](https://www.nexusmods.com/enshrouded/mods/129) | Mine tout le filon d'un coup |
+| `128` | [XHL-Planting-Assistant](https://www.nexusmods.com/enshrouded/mods/128) | Plante et récolte tout un champ |
+| `222` | [XHL-Remote Chest](https://www.nexusmods.com/enshrouded/mods/222) | Coffres ouverts à distance |
+| `175` | [XHL-Free-Climbing](https://www.nexusmods.com/enshrouded/mods/175) | Escalade libre |
+| `120` | [XHL-Grappling-Hook-Pull](https://www.nexusmods.com/enshrouded/mods/120) | Grappin deux fois plus long |
+| `126` | [XHL-Unlimited-Gifting-Range](https://www.nexusmods.com/enshrouded/mods/126) | Dons entre joueurs à toute distance |
+| `166` | [XHL-BD-Manager](https://www.nexusmods.com/enshrouded/mods/166) | Change de compétences en un clic |
+| `182` | [XHL-Creative Mode Fix](https://www.nexusmods.com/enshrouded/mods/182) | Mode créatif : langues et recherche réparées |
+| `444` | [FriendTp](https://www.nexusmods.com/enshrouded/mods/444) | Téléportation vers un ami |
+
+**Kiln : lisez la page avant**
+
+| N° Nexus | Mod | Utilité |
+|---|---|---|
+| `125` | [XHL-Unlimited-Flame-Altars](https://www.nexusmods.com/enshrouded/mods/125) | Autels de flamme illimités |
+| `353` | [More Flame Altars](https://www.nexusmods.com/enshrouded/mods/353) | 16 autels de flamme dès le début |
+| `426` | [No build restrictions](https://www.nexusmods.com/enshrouded/mods/426) | Moins de limites de construction |
+| `330` | [Faster Crafting Stations](https://www.nexusmods.com/enshrouded/mods/330) | Fonderie, four et métier plus rapides |
+| `369` | [Busy Hands](https://www.nexusmods.com/enshrouded/mods/369) | Remplit les ateliers depuis vos coffres |
+| `396` | [Smart Chests](https://www.nexusmods.com/enshrouded/mods/396) | Range chaque objet dans le bon coffre |
+| `427` | [Max Chest Capacity](https://www.nexusmods.com/enshrouded/mods/427) | 72 places dans tous les coffres |
+| `402` | [Streamlined Logistics](https://www.nexusmods.com/enshrouded/mods/402) | Tout le stockage dans une seule fenêtre |
+| `386` | [Furniture Stack](https://www.nexusmods.com/enshrouded/mods/386) | Meubles empilables dans le sac |
+| `311` | [Large Watering Can](https://www.nexusmods.com/enshrouded/mods/311) | Arrosoir de 1 000 charges |
+| `363` | [Tool Tuner](https://www.nexusmods.com/enshrouded/mods/363) | Règle pioches, haches et râteaux |
+| `322` | [Loot Leveler](https://www.nexusmods.com/enshrouded/mods/322) | Butin adapté à votre niveau |
+| `323` | [Enemy Leveler](https://www.nexusmods.com/enshrouded/mods/323) | Ennemis adaptés à votre niveau |
+| `464` | [Cost Multiplier](https://www.nexusmods.com/enshrouded/mods/464) | Règle le coût des recettes |
+| `378` | [Sit Skip Time](https://www.nexusmods.com/enshrouded/mods/378) | Le temps accélère quand on s'assoit |
+| `466` | [Time and Weather Manager](https://www.nexusmods.com/enshrouded/mods/466) | Heure et météo réglables |
+| `389` | [Enshrouded Guardian](https://www.nexusmods.com/enshrouded/mods/389) | Protège la progression des personnages |
+
+**ShroudForge, prévu pour serveur : aussi chez les joueurs**
+
+| N° Nexus | Mod | Utilité |
+|---|---|---|
+| `293` | [Forged and Found](https://www.nexusmods.com/enshrouded/mods/293) | Variantes d'armes et d'armures à trouver |
+| `308` | [Warriors' Poise](https://www.nexusmods.com/enshrouded/mods/308) | Combat au corps à corps plus stable |
+| `431` | [Gear Up](https://www.nexusmods.com/enshrouded/mods/431) | Armes visibles sur le personnage |
+
+**ShroudForge : lisez la page avant**
+
+| N° Nexus | Mod | Utilité |
+|---|---|---|
+| `185` | [Unified Tweaks](https://www.nexusmods.com/enshrouded/mods/185) | Grand choix de réglages du jeu |
+| `287` | [Eternal harvest](https://www.nexusmods.com/enshrouded/mods/287) | Les cultures repoussent après la récolte |
+| `399` | [Loot Rarity Leveler](https://www.nexusmods.com/enshrouded/mods/399) | Butin plus rare et de plus haut niveau |
 
 </details>
 
