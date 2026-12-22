@@ -16,7 +16,7 @@ Mode PvE / PvP	gus	ServerSettings	PreventTribeAlliances	bool	False	Interdire les
 Mode PvE / PvP	game	/script/shootergame.shootergamemode	MaxNumberOfPlayersInTribe	nombre	0	Joueurs maximum par tribu (0 = illimité)
 Mode PvE / PvP	gus	ServerSettings	ServerHardcore	bool	False	Mode hardcore (retour niveau 1 à la mort)
 Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	bAllowSpeedLeveling	bool	False	Autoriser l'augmentation de la vitesse (joueurs et dinos au sol)
-Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	bAllowFlyerSpeedLeveling	bool	False	Autoriser l'augmentation de la vitesse des volants (activer aussi la ligne au-dessus)
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	bAllowFlyerSpeedLeveling	bool	False	Autoriser l'augmentation de la vitesse des volants (avec le n°1)
 Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[9]	nombre		Dinos apprivoisés : vitesse gagnée par niveau
 Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoWild[9]	nombre		Dinos sauvages : vitesse par niveau
 Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[0]	nombre		Dinos apprivoisés : vie par niveau

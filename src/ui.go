@@ -105,9 +105,9 @@ func pause() { ask("\n  Entrée pour continuer") }
 
 func header(sub string) {
 	clear()
-	line := strings.Repeat("═", 66)
+	line := strings.Repeat("═", 72)
 	fmt.Println(col(cTitle, "  ╔"+line+"╗"))
-	fmt.Println(col(cTitle, "  ║"+pad("   LUNCHER SERVEUR  ·  "+sub, 66)+"║"))
+	fmt.Println(col(cTitle, "  ║"+pad("   LUNCHER SERVEUR  ·  "+sub, 72)+"║"))
 	fmt.Println(col(cTitle, "  ╚"+line+"╝"))
 	fmt.Println(col(cDim, fmt.Sprintf("  %s · %d cœurs · %d Go de RAM · %d Go libres", osName(), runtime.NumCPU(), (totalRAMMB()+512)/1024, freeDiskGB(baseDir))))
 	fmt.Println()
@@ -162,18 +162,26 @@ func mainMenu() {
 	}
 }
 
-func specsTable() {
-	fmt.Println("  " + pad("Jeu", 25) + pad("RAM mini/conseillée", 21) + pad("Cœurs", 9) + pad("Disque SSD", 13) + "Ports à ouvrir")
+func specsTable() { // 80 colonnes au plus, la largeur d'un terminal standard
+	fmt.Println(col(cDim, "  (minimum / conseillé)"))
+	fmt.Println(col(cTitle, "  "+pad("Jeu", 23)+pad("RAM (Go)", 10)+pad("Cœurs", 8)+pad("SSD (Go)", 10)+"Ports à ouvrir"))
 	for _, g := range games {
-		var p []string
+		ports := map[string]string{}
 		for _, x := range g.Ports {
 			if !x.Admin {
-				p = append(p, fmt.Sprintf("%d/%s", x.Default, x.Proto))
+				ports[x.Proto] += " " + itoa(x.Default)
+			}
+		}
+		var p []string
+		for _, proto := range []string{"UDP", "TCP"} {
+			if ports[proto] != "" {
+				p = append(p, proto+ports[proto])
 			}
 		}
 		s := g.Specs
-		fmt.Println("  " + pad(g.Name, 25) + pad(fmt.Sprintf("%d / %d Go", s.RAMMin, s.RAMRec), 21) +
-			pad(fmt.Sprintf("%d / %d", s.CPUMin, s.CPURec), 9) + pad(fmt.Sprintf("%d / %d Go", s.DiskMin, s.DiskRec), 13) + strings.Join(p, ", "))
+		pair := func(a, b, w int) string { return pad(fmt.Sprintf("%d / %d", a, b), w) }
+		fmt.Println("  " + pad(g.Name, 23) + pair(s.RAMMin, s.RAMRec, 10) + pair(s.CPUMin, s.CPURec, 8) +
+			pair(s.DiskMin, s.DiskRec, 10) + strings.Join(p, ", "))
 	}
 	fmt.Println(col(cDim, "\n  Plusieurs jeux sur la même machine : additionnez la RAM."))
 }

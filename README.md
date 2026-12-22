@@ -18,6 +18,8 @@ Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 
 ARK et Enshrouded n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces deux jeux, Windows Server reste le choix le plus sûr.
 
+<img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
+
 ## Installer un jeu
 
 Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
@@ -217,6 +219,14 @@ Pour ouvrir le menu ensuite :
 sudo luncher
 ```
 
+Tapez le numéro d'un jeu installé pour le gérer :
+
+<img src="docs/captures/jeu-ark.png" alt="Menu d'un jeu : démarrer, arrêter, mettre à jour, sauvegarder, ports, réglages" width="700">
+
+Tapez `C` pour voir la configuration et les ports de chaque jeu :
+
+<img src="docs/captures/configurations.png" alt="Tableau de la RAM, des cœurs, du disque et des ports de chaque jeu" width="700">
+
 ## Pas à pas : première fois sous Windows Server 2022 / 2025
 
 Avec la commande :
@@ -278,6 +288,10 @@ Le lien est secret : toute personne qui l'a peut écrire dans votre salon.
 
 ## Hytale : valider le serveur avec votre compte
 
+<img src="docs/captures/hytale-code.png" alt="Lien et code de connexion Hytale affichés dans le menu" width="700">
+
+*Le code de cette image est un exemple : utilisez celui qui s'affiche chez vous.*
+
 Hytale demande **deux validations** : une pour télécharger le serveur, une pour qu'il accepte les joueurs. Le lien et le code s'affichent pendant l'installation. Pour les retrouver :
 
 ```bash
@@ -297,6 +311,18 @@ sudo luncher hytale-code --nouveau
 Sous Windows : menu Hytale > **Récupérer le code de connexion Hytale**. L'autorisation est ensuite enregistrée pour les prochains démarrages. Après la première validation, le serveur redémarre une fois pour appliquer son nom et son mot de passe.
 
 ## ARK : GameUserSettings.ini et Game.ini
+
+<img src="docs/captures/ark-reglages.png" alt="Onglet Réglages ARK avec les catégories d'options" width="700">
+
+PvE, PvP et horaires :
+
+<img src="docs/captures/ark-pve-pvp.png" alt="Options PvE et PvP, avec les heures de début et de fin du PvE" width="700">
+
+Vitesse et statistiques des dinosaures :
+
+<img src="docs/captures/ark-dinosaures.png" alt="Options de vitesse et de statistiques des dinosaures" width="700">
+
+*En vert, les valeurs modifiées. Celles de ces images sont des exemples.*
 
 Dans le menu ARK, choisissez **Réglages ARK**. Plus de 300 options sont classées par onglet :
 

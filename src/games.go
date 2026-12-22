@@ -87,7 +87,7 @@ var games = []*Game{
 		Ports: []Port{{"game", 5520, "UDP", "Connexion des joueurs (QUIC)", false}},
 		Specs: Specs{4, 8, 2, 4, 10, 20}, MaxPlayers: 20, LimitSlots: 1000,
 		Saves: []string{"Server/universe", "Server/config.json", "Server/permissions.json", "Server/whitelist.json", "Server/bans.json", "Server/mods"},
-		Notes: "Un compte Hytale possédant le jeu est requis : un lien de connexion s'affichera pendant l'installation."},
+		Notes: "Compte Hytale possédant le jeu requis (lien affiché à l'installation)."},
 }
 
 func findGame(s string) *Game {
