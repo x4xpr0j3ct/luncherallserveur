@@ -1,10 +1,10 @@
-# Mods Euro Truck Simulator 2 : 3718 mods
+# Mods Euro Truck Simulator 2 : 29961 mods
 
 Du plus populaire au moins populaire. Source : Steam Workshop, le 22/12/2026. [Tous les jeux](README.md)
 
 Chercher dans cette liste : `sudo luncher mods ets2 chercher MOT`
 
-Page : **1** · [2](ets2-2.md)
+Page : **1** · [2](ets2-2.md) · [3](ets2-3.md) · [4](ets2-4.md) · [5](ets2-5.md) · [6](ets2-6.md) · [7](ets2-7.md) · [8](ets2-8.md) · [9](ets2-9.md) · [10](ets2-10.md)
 
 | ID Workshop | Mod |
 |---|---|
@@ -3285,4 +3285,4 @@ Page : **1** · [2](ets2-2.md)
 | `1305288703` | [Volvo VNL670 Aris Football Club Skin](https://steamcommunity.com/sharedfiles/filedetails/?id=1305288703) |
 | `2653741501` | [Drivable AI Vehicles - SiSL's Mega Pack addon](https://steamcommunity.com/sharedfiles/filedetails/?id=2653741501) |
 
-Page : **1** · [2](ets2-2.md)
+Page : **1** · [2](ets2-2.md) · [3](ets2-3.md) · [4](ets2-4.md) · [5](ets2-5.md) · [6](ets2-6.md) · [7](ets2-7.md) · [8](ets2-8.md) · [9](ets2-9.md) · [10](ets2-10.md)

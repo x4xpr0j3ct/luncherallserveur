@@ -8,7 +8,7 @@ import (
 )
 
 func TestCatalogue(t *testing.T) {
-	for id, min := range map[string]int{"ark": 1800, "minecraft": 30000, "rust": 1400, "valheim": 6000, "conan": 5000, "sonsforest": 200, "forest": 100, "ets2": 500, "palworld": 50, "hytale": 50, "windrose": 5} {
+	for id, min := range map[string]int{"ark": 4500, "minecraft": 30000, "rust": 1400, "valheim": 6000, "conan": 5000, "sonsforest": 200, "forest": 100, "ets2": 10000, "palworld": 50, "hytale": 50, "windrose": 5} {
 		l := catalogue()[id]
 		if len(l) < min {
 			t.Errorf("%s : %d mods seulement", id, len(l))

@@ -1,4 +1,4 @@
-# Mods Hytale : 60 mods
+# Mods Hytale : 67 mods
 
 Du plus populaire au moins populaire. Source : CurseForge et Thunderstore, le 22/12/2026. [Tous les jeux](README.md)
 
@@ -51,18 +51,25 @@ Chercher dans cette liste : `sudo luncher mods hytale chercher MOT`
 | `1428619` | [Useful Sticks](https://www.curseforge.com/hytale/mods/useful-sticks) | Repurpose Sticks into Wood Logs or Planks and the other way around! |
 | `1432519` | [EasyHunger](https://www.curseforge.com/hytale/mods/easyhunger) | THE MOST COMPLETE HUNGER AND THIRST MOD. |
 | `1424022` | [Vector Runes](https://www.curseforge.com/hytale/mods/vector-runes) | Blocks that push mobs around! |
+| `1437904` | [Runic Pets](https://www.curseforge.com/hytale/mods/runic-pets) | Runic Pets brings magic to Hytale! These mystical, invulnerable, and brilliantly bright cosmetic pets will ke… |
 | `1422853` | [Not Enough Poops](https://www.curseforge.com/hytale/mods/not-enough-poops) | If the classic poop is just not enough. |
 | `1450411` | [Rubble Repurposer](https://www.curseforge.com/hytale/mods/rubble-repurposer) | Makes Mixed Rubble to then create any Cobble ! |
 | `1428937` | [Discord Integration](https://www.curseforge.com/hytale/mods/discord) | Cross chat between Hytale and Discord, Discord Link, In-Game Tags, and Playtime Tracking. |
+| `1431752` | [\[MSP\] Turkish Kebap Pack](https://www.curseforge.com/hytale/mods/turkish-kebap-pack) | This mod adds a very delicious turkish original kebab items to the game, such as food items and crafting benc… |
 | `1509716` | [Unstable Rifts](https://www.curseforge.com/hytale/mods/unstable-rifts) | A top-down roguelike shooter game mode with custom guns, armors and enemies in which your objective is to sav… |
 | `AzureDoom-LevelingCore` | [LevelingCore](https://thunderstore.io/c/hytale/p/AzureDoom/LevelingCore/) | A modern, flexible leveling system for Hytale |
 | `AzureDoom-Classescore` | [Classescore](https://thunderstore.io/c/hytale/p/AzureDoom/Classescore/) | Classes Module for the LevelingCore mod |
 | `1464769` | [mini-chat-formatter](https://www.curseforge.com/hytale/mods/mini-chat-formatter) | A simple chat formatter for Hytale, supporting the MiniMessage format, and data from LuckPerms and Placeholde… |
 | `AzureDoom-TagCore` | [TagCore](https://thunderstore.io/c/hytale/p/AzureDoom/TagCore/) | A unified tagging API for items, blocks, and entities, enabling cross-mod compatibility |
+| `1429663` | [HyVoltage](https://www.curseforge.com/hytale/mods/hyvoltage) | Library Framework for Electricity usage by Tech Mods |
 | `AzureDoom-JoinCommands` | [JoinCommands](https://thunderstore.io/c/hytale/p/AzureDoom/JoinCommands/) | Runs a configurable set of commands on a player joining |
 | `1439417` | [Shimmer Shrubs Rebalanced](https://www.curseforge.com/hytale/mods/shimmer-shrubs-rebalanced) | This is an addon to change the smelting recipes from ShimmerShrubs to something I feel is a little more reaso… |
 | `1429655` | [EasyParty](https://www.curseforge.com/hytale/mods/easyparty) | A lightweight party system that allows players to team up and prevents friendly fire damage. |
+| `1442598` | [\[T.A.C\] Mining Hammers](https://www.curseforge.com/hytale/mods/t-a-c-mining-hammers) | This Mod Adds 4 Mining Hammers to your game! Iron, Thorium, Cobalt, and Adamantite. Each hammer mines a 3x3 a… |
 | `1446801` | [FoodStats](https://www.curseforge.com/hytale/mods/foodstats) | Gain increased damage, speed, and defense by eating. |
+| `1428526` | [HyCord](https://www.curseforge.com/hytale/mods/hycord) | Discord Chat Bot Bridge for Hytale Servers |
 | `1431902` | [HyRESTAPI](https://www.curseforge.com/hytale/mods/hyrestapi) | HyRESTAPI is a Hytale server mod that provides a REST API for managing players, executing server commands and… |
 | `Takaro-Takaro_Hytale_Server_Admin` | [Takaro Hytale Server Admin](https://thunderstore.io/c/hytale/p/Takaro/Takaro_Hytale_Server_Admin/) | Server-side. Run your Hytale server from a web page: modules, shop, rewards, bans, roles, player history, Dis… |
+| `1442230` | [z project-1442230](https://www.curseforge.com/hytale/mods/project-1442230) | n/a |
 | `1458878` | [Hytale Survivors](https://www.curseforge.com/hytale/mods/hytale-survivors) | - |
+| `1432958` | [\[MSP\] Deco Pack](https://www.curseforge.com/hytale/mods/msp-deco-pack) | This pack contains many new furnishings and other decorative items for your cozy home! |

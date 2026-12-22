@@ -815,16 +815,16 @@ Le **[catalogue complet](docs/mods/README.md)** donne le nom, l'identifiant et l
 
 | Jeu | Mods | Source |
 |---|---|---|
-| [ARK: Survival Ascended](docs/mods/ark.md) | 2033 | CurseForge |
+| [ARK: Survival Ascended](docs/mods/ark.md) | 4648 | CurseForge |
 | [Minecraft (Fabric)](docs/mods/minecraft.md) | 34439 | Modrinth |
 | [Palworld](docs/mods/palworld.md) | 74 | CurseForge et Thunderstore |
 | [Rust](docs/mods/rust.md) | 1520 | uMod |
 | [Valheim](docs/mods/valheim.md) | 7045 | Thunderstore |
-| [Hytale](docs/mods/hytale.md) | 60 | CurseForge et Thunderstore |
+| [Hytale](docs/mods/hytale.md) | 67 | CurseForge et Thunderstore |
 | [Conan Exiles](docs/mods/conan.md) | 6034 | Steam Workshop |
 | [Sons of the Forest](docs/mods/sonsforest.md) | 328 | sotf-mods.com et Thunderstore |
 | [The Forest](docs/mods/forest.md) | 133 | ModAPI |
-| [Euro Truck Simulator 2](docs/mods/ets2.md) | 3718 | Steam Workshop |
+| [Euro Truck Simulator 2](docs/mods/ets2.md) | 29961 | Steam Workshop |
 | [Windrose](docs/mods/windrose.md) | 7 | Thunderstore |
 
 **Chercher un mod sans quitter PuTTY** : dans l'écran des mods d'un jeu, tapez `?` puis un mot en anglais, par exemple `? map`. Ou en commande :
