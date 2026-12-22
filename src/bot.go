@@ -361,7 +361,7 @@ func (b *bot) handle(s *discordgo.Session, i *discordgo.InteractionCreate) {
 	if err != nil {
 		color = red
 		if err != errShown {
-			text = strings.TrimSpace(text + "\n✖ " + err.Error())
+			text = strings.TrimSpace(text + "\n✖ " + codeText(err) + "\n" + fixText(err))
 		}
 	}
 	if err := show(color, text); err != nil || time.Since(began) > time.Minute || c.name == "install" {
@@ -530,7 +530,7 @@ func botText(s string, install, failed bool) string {
 	}
 	for i, line := range lines {
 		t := strings.TrimSpace(line)
-		if t == "" || (install && i < last && !regexp.MustCompile(`^[✔✖!▶] `).MatchString(t)) || strings.HasPrefix(t, "Il reste à démarrer") {
+		if t == "" || (install && i < last && !regexp.MustCompile(`^[✔✖!▶→] `).MatchString(t)) || strings.HasPrefix(t, "Il reste à démarrer") {
 			continue
 		}
 		l = append(l, t)

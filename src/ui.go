@@ -54,7 +54,7 @@ func clear() {
 
 func ok(f string, a ...any)   { fmt.Println(col(cOK, "  ✔ ") + fmt.Sprintf(f, a...)) }
 func warn(f string, a ...any) { fmt.Println(col(cWarn, "  ! ") + fmt.Sprintf(f, a...)) }
-func bad(err error)           { fmt.Println(col(cErr, "  ✖ ") + err.Error()) }
+func bad(err error)           { problem(col(cErr, "  ✖ "), err) }
 func step(f string, a ...any) { fmt.Println("\n" + col(cTitle, "▶ ") + fmt.Sprintf(f, a...)) }
 
 func pad(s string, n int) string {
@@ -249,6 +249,9 @@ func gameMenu(g *Game) {
 			fmt.Printf("   Version : %s (%s)\n", st.Installed, v)
 			if st.Error != "" {
 				fmt.Println("   Dernier incident : " + col(cErr, st.Error))
+				if t := fixText(errors.New(st.Error)); t != "" {
+					fmt.Println("   " + col(cWarn, t))
+				}
 			}
 		}
 		if g.Notes != "" {

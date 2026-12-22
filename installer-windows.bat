@@ -10,13 +10,13 @@ if not exist "%EXE%" goto telecharger
 
 set "CMDJEU="
 if "%~1"=="" goto lancer
-for %%G in (1 2 3 4 5 6 7 8 ark minecraft palworld rust valheim enshrouded hytale fs25) do if /i "%~1"=="%%G" set "CMDJEU=installer"
+for %%G in (1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 ark minecraft palworld rust valheim enshrouded hytale fs25 conan sonsforest forest icarus 7days fivem ets2 nightingale windrose) do if /i "%~1"=="%%G" set "CMDJEU=installer"
 :lancer
 "%EXE%" %CMDJEU% %*
 goto fin
 
 :telecharger
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=@{}; if($env:LUNCHER_TOKEN){$h.Authorization='Bearer '+$env:LUNCHER_TOKEN}; [Net.ServicePointManager]::SecurityProtocol='Tls12'; try { $s=Invoke-RestMethod -Headers $h 'https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1' } catch { Write-Host 'Telechargement impossible : placez LuncherServeur.exe a cote de ce fichier.' -ForegroundColor Red; exit 1 }; & ([scriptblock]::Create($s)) %*"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=@{}; if($env:LUNCHER_TOKEN){$h.Authorization='Bearer '+$env:LUNCHER_TOKEN}; [Net.ServicePointManager]::SecurityProtocol='Tls12'; try { $s=Invoke-RestMethod -Headers $h 'https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1' } catch { Write-Host '[E31] Telechargement impossible : placez LuncherServeur.exe a cote de ce fichier.' -ForegroundColor Red; exit 1 }; & ([scriptblock]::Create($s)) %*"
 
 :fin
 if errorlevel 1 pause

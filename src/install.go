@@ -271,6 +271,9 @@ func steamInstall(ctx context.Context, g *Game, log io.Writer) error {
 			fmt.Fprintf(log, "SteamCMD : essai %d/4 non abouti (%v)\n", try, err)
 			sleep(ctx, 5*time.Second)
 		}
+		if gb := freeDiskGB(baseDir); gb >= 0 && gb < 2 {
+			return errors.New("espace disque insuffisant pour terminer le téléchargement")
+		}
 		return fmt.Errorf("SteamCMD n'a pas pu installer le jeu (dernier résultat : %v)", err)
 	})
 }

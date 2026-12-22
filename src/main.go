@@ -65,6 +65,7 @@ const usage = `Luncher Serveur %s
   luncher mods valheim activer|desactiver     BepInEx, nécessaire aux mods
   luncher mods rust activer|desactiver        Oxide, nécessaire aux plugins
   luncher desinstaller <jeu>
+  luncher erreurs [code]               codes d'erreur et solutions, ex. : luncher erreurs E30
 
   Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25,
   9 conan, 10 sonsforest, 11 forest, 12 icarus, 13 7days, 14 fivem, 15 ets2, 16 nightingale, 17 windrose
@@ -79,8 +80,9 @@ func main() {
 			if r := recover(); r == errEOF {
 				fmt.Println()
 				if len(args) > 0 {
-					bad(errors.New("une réponse était attendue au clavier"))
-					code = 1
+					err := errors.New("une réponse était attendue au clavier")
+					bad(err)
+					code = exitCode(err)
 				}
 			} else if r != nil {
 				panic(r)
@@ -88,7 +90,7 @@ func main() {
 		}()
 		if err := dispatch(args); err != nil {
 			bad(err)
-			code = 1
+			code = exitCode(err)
 		}
 	}()
 	if useColor && !(len(args) > 0 && args[0] == "superviser") {
@@ -114,6 +116,8 @@ func dispatch(args []string) error {
 	case "version", "--version":
 		fmt.Println(version)
 		return nil
+	case "erreurs", "erreur", "codes":
+		return showCodes(args)
 	case "configurations":
 		specsTable()
 		return nil
@@ -152,7 +156,7 @@ func dispatch(args []string) error {
 		}
 		installScreen()
 		if err := setupHost(self); err != nil {
-			return err
+			return orCode(err, "E20")
 		}
 		if serviceActive(botUnit) { // pour qu'il utilise la nouvelle version
 			return restartBot()
@@ -377,7 +381,9 @@ func parseInstall(args []string) (o installOpts, err error) {
 }
 
 // install fait tout : vérifications, compte, dépendances, ports, service, téléchargement.
-func install(g *Game, o installOpts) error {
+func install(g *Game, o installOpts) error { return orCode(installSteps(g, o), "E99") }
+
+func installSteps(g *Game, o installOpts) error {
 	if runtime.GOARCH != "amd64" {
 		return errors.New("un processeur 64 bits Intel/AMD est nécessaire")
 	}
@@ -423,7 +429,7 @@ func install(g *Game, o installOpts) error {
 	if g.ID == "minecraft" && !c.EULA {
 		if !o.EULA {
 			fmt.Println("  Contrat Minecraft : https://aka.ms/MinecraftEULA")
-			if !confirm("Acceptez-vous ce contrat ?") {
+			if !hasKeyboard() || !confirm("Acceptez-vous ce contrat ?") {
 				return errors.New("sans cet accord, Mojang n'autorise pas l'installation")
 			}
 		}
@@ -436,7 +442,7 @@ func install(g *Game, o installOpts) error {
 			return err
 		}
 	}
-	if g.TokenNeeded && c.Token == "" {
+	if g.TokenNeeded && c.Token == "" && hasKeyboard() {
 		c.Token = ask(g.Token + " :")
 	}
 	if err := c.validate(g); err != nil {
@@ -458,10 +464,10 @@ func install(g *Game, o installOpts) error {
 		return err
 	}
 	if err := setupHost(self); err != nil {
-		return err
+		return orCode(err, "E20")
 	}
 	if err := saveConfig(g, c); err != nil {
-		return err
+		return orCode(err, "E20")
 	}
 	ok("%s", baseDir)
 	if o.Discord != "" {
@@ -482,7 +488,7 @@ func install(g *Game, o installOpts) error {
 			return err
 		}
 		if err := save.apply(g, c, work); err != nil {
-			return fmt.Errorf("mise en place de la sauvegarde : %w", err)
+			return orCode(fmt.Errorf("mise en place de la sauvegarde : %w", err), "E42")
 		}
 		ok("Sauvegarde mise en place : elle sera chargée au premier démarrage")
 		if o.File == "" {
@@ -511,17 +517,17 @@ func install(g *Game, o installOpts) error {
 	}
 	step("3/6 Composants nécessaires")
 	if err := installDeps(g, os.Stdout); err != nil {
-		return err
+		return orCode(err, "E21")
 	}
 	ok("Composants installés")
 	step("4/6 Ouverture des ports")
 	if err := applyPorts(g, c, true); err != nil {
-		warn("%v", err)
+		problem(col(cWarn, "  ! "), orCode(err, "E22"))
 	}
 	if g.ID == "fs25" && (installedVersion(g) == "" || !fsLicensed()) {
 		step("Farming Simulator 25 : installation du jeu et clé")
 		if err := fsSetup(o.Installer); err != nil {
-			return err
+			return orCode(err, "E61")
 		}
 	}
 	if g.ID == "fs25" {
@@ -531,11 +537,11 @@ func install(g *Game, o installOpts) error {
 	}
 	step("5/6 Service automatique")
 	if err := serviceInstall(g); err != nil {
-		return err
+		return orCode(err, "E23")
 	}
 	running := serviceActive(g)
 	if err := serviceStart(g); err != nil {
-		return err
+		return orCode(err, "E23")
 	}
 	ok("Relance après plantage, mise à jour ou redémarrage de la machine : activée")
 	if running {
@@ -544,7 +550,7 @@ func install(g *Game, o installOpts) error {
 	}
 	step("6/6 Téléchargement et premier démarrage (de 5 à 40 minutes selon le jeu)")
 	if err := followLog(g, true); err != nil {
-		warn("%v", err)
+		problem(col(cWarn, "  ! "), err)
 		fmt.Println("  Suivre la suite : luncher journal", g.ID)
 	} else {
 		ok("%s est EN LIGNE", g.Name)

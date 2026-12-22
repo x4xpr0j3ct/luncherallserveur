@@ -6,6 +6,10 @@
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
+    if (-not [Environment]::Is64BitOperatingSystem -or $env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
+        Write-Host '  [E02] Un processeur 64 bits Intel/AMD est necessaire.' -ForegroundColor Red
+        return
+    }
     $branch = if ($env:LUNCHER_BRANCHE) { $env:LUNCHER_BRANCHE } else { 'main' }
     $url = "https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/$branch/dist"
     $headers = @{}
@@ -20,12 +24,18 @@
         Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/LuncherServeur.exe" -OutFile $exe
         Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/SHA256SUMS" -OutFile $sums
     } catch {
-        Write-Host '  Telechargement impossible. Si le depot GitHub est prive, voir le README (LUNCHER_TOKEN).' -ForegroundColor Red
+        if ($_.Exception.Response) {
+            Write-Host '  [E06] Fichier introuvable sur GitHub. Si le depot est prive, voir le README (LUNCHER_TOKEN).' -ForegroundColor Red
+        } elseif ($_.Exception -is [IO.IOException]) {
+            Write-Host '  [E10] Ecriture impossible : disque plein ?' -ForegroundColor Red
+        } else {
+            Write-Host '  [E31] Telechargement impossible. Verifiez la connexion Internet, puis relancez.' -ForegroundColor Red
+        }
         return
     }
     $line = Get-Content $sums | Where-Object { $_ -match 'LuncherServeur\.exe$' } | Select-Object -First 1
     if (-not $line -or (Get-FileHash $exe -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) {
-        Write-Host '  Fichier corrompu, relancez la commande.' -ForegroundColor Red
+        Write-Host '  [E07] Fichier corrompu, relancez la commande.' -ForegroundColor Red
         return
     }
     $a = @($args)

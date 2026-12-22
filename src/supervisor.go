@@ -95,7 +95,7 @@ func (s *Supervisor) Run(ctx context.Context) error {
 			failures++
 			s.fail(err)
 			if failures == 1 {
-				s.notify(red, "❌ "+s.g.Name+" : problème", err.Error()+"\nNouvel essai automatique.")
+				s.notify(red, "❌ "+s.g.Name+" : problème", s.st.Error+"\n"+fixText(errors.New(s.st.Error))+"\nNouvel essai automatique.")
 			}
 			sleep(ctx, backoff(failures, 30*time.Second, 15*time.Minute))
 			continue
@@ -111,7 +111,7 @@ func (s *Supervisor) Run(ctx context.Context) error {
 			wait := backoff(crashes, 10*time.Second, 5*time.Minute)
 			s.phase("redemarrage")
 			s.notify(red, "💥 "+s.g.Name+" s'est arrêté tout seul",
-				fmt.Sprintf("%s\nRedémarrage automatique dans %s (arrêt n°%d).", s.st.Error, wait, s.st.Crashes))
+				fmt.Sprintf("%s\n%s\nRedémarrage automatique dans %s (arrêt n°%d).", s.st.Error, fixText(errors.New(s.st.Error)), wait, s.st.Crashes))
 			sleep(ctx, wait)
 		case "update":
 			force = true
@@ -130,9 +130,10 @@ func backoff(n int, base, limit time.Duration) time.Duration {
 }
 
 func (s *Supervisor) fail(err error) {
-	s.st.Error = err.Error()
+	err = orCode(err, "E99")
+	s.st.Error = codeText(err)
 	s.phase("erreur")
-	s.logf("ERREUR : %v", err)
+	s.logf("ERREUR : %s\n%s", codeText(err), fixText(err))
 }
 
 // announceBoot signale un redémarrage du VPS, une seule fois pour tous les jeux.
@@ -228,7 +229,7 @@ func (s *Supervisor) prepare(ctx context.Context, force bool) error {
 			return fmt.Errorf("mise à jour : %w", err) // fichiers incomplets : réinstallation
 		}
 		// l'éditeur est peut-être indisponible : on rouvre le serveur avec la version en place
-		s.notify(orange, "⚠️ "+s.g.Name+" : mise à jour impossible", err.Error()+"\nLe serveur repart avec la version "+s.st.Installed+". Nouvel essai dans 6 heures.")
+		s.notify(orange, "⚠️ "+s.g.Name+" : mise à jour impossible", codeText(err)+"\nLe serveur repart avec la version "+s.st.Installed+". Nouvel essai dans 6 heures.")
 		return nil
 	}
 	s.st.Installed = installedVersion(s.g)
@@ -344,6 +345,7 @@ func (s *Supervisor) play(ctx context.Context) (string, error) {
 			if err != nil && code < 0 {
 				s.st.Error = fmt.Sprintf("Le processus a été interrompu (%v)", err)
 			}
+			s.st.Error = codeText(errors.New(s.st.Error))
 			return "crash", nil
 
 		case <-ctx.Done():

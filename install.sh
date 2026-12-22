@@ -6,20 +6,27 @@ set -euo pipefail
 
 main() {
 	local url="https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/${LUNCHER_BRANCHE:-main}/dist"
-	local file=luncher-linux-amd64 dest=/opt/luncher/bin here tmp
+	local file=luncher-linux-amd64 dest=/opt/luncher/bin here tmp rc
 	local -a auth=()
-	die() { printf '\e[31m  ✖ %s\e[0m\n' "$*" >&2; exit 1; }
+	# Codes d'erreur : voir « Codes d'erreur » dans le README. E30 = code de sortie 30.
+	die() {
+		local code=$1
+		shift
+		printf '\e[31m  ✖ [%s] %s\e[0m\n' "$code" "$*" >&2
+		exit "$((10#${code#E}))"
+	}
+	trap 'die E99 "Erreur inattendue à la ligne $LINENO de install.sh. Relancez la commande."' ERR
 
-	[ "$(uname -s)" = Linux ] || die "Ce script est pour Linux. Sous Windows, lancez installer-windows.bat"
-	[ "$(uname -m)" = x86_64 ] || die "Un processeur 64 bits Intel/AMD est nécessaire."
-	[ "$(id -u)" = 0 ] || die "Relancez la commande avec sudo."
-	command -v apt-get >/dev/null || die "Seuls Debian et Ubuntu sont pris en charge."
-	[ -d /run/systemd/system ] || die "systemd est absent : utilisez un vrai VPS, pas un conteneur."
+	[ "$(uname -s)" = Linux ] || die E01 "Ce script est pour Linux. Sous Windows, lancez installer-windows.bat"
+	[ "$(uname -m)" = x86_64 ] || die E02 "Un processeur 64 bits Intel/AMD est nécessaire."
+	[ "$(id -u)" = 0 ] || die E03 "Relancez la commande avec sudo."
+	command -v apt-get >/dev/null || die E04 "Seuls Debian et Ubuntu sont pris en charge."
+	[ -d /run/systemd/system ] || die E05 "systemd est absent : utilisez un vrai VPS, pas un conteneur."
 	# Dépôt privé : LUNCHER_TOKEN contient un jeton GitHub en lecture seule.
 	[ -z "${LUNCHER_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $LUNCHER_TOKEN")
 
-	mkdir -p "$dest"
-	tmp=$(mktemp -d "$dest/.telechargement-XXXXXX")
+	mkdir -p "$dest" || die E20 "Dossier $dest impossible à créer : disque plein ou en lecture seule ?"
+	tmp=$(mktemp -d "$dest/.telechargement-XXXXXX") || die E20 "Dossier $dest impossible à écrire : disque plein ou en lecture seule ?"
 	# shellcheck disable=SC2064
 	trap "rm -rf '$tmp'" EXIT
 
@@ -27,19 +34,27 @@ main() {
 	if [ -f "${BASH_SOURCE[0]:-}" ] && [ -f "$here/dist/$file" ]; then
 		cp "$here/dist/$file" "$here/dist/SHA256SUMS" "$tmp/"
 	else
-		command -v curl >/dev/null || { apt-get update -qq; apt-get install -y -qq curl ca-certificates >/dev/null; }
+		command -v curl >/dev/null || { apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null; } ||
+			die E21 "curl ne s'installe pas. Tapez : sudo dpkg --configure -a && sudo apt-get update, puis relancez."
 		echo "  Téléchargement de Luncher Serveur..."
 		for f in "$file" SHA256SUMS; do
-			curl -fsSL --retry 3 ${auth[@]+"${auth[@]}"} -o "$tmp/$f" "$url/$f" ||
-				die "Téléchargement impossible. Si le dépôt GitHub est privé, voir le README (LUNCHER_TOKEN)."
+			rc=0
+			curl -fsSL --retry 3 ${auth[@]+"${auth[@]}"} -o "$tmp/$f" "$url/$f" || rc=$?
+			case $rc in
+				0) ;;
+				22) die E06 "Fichier introuvable sur GitHub. Si le dépôt est privé, voir le README (LUNCHER_TOKEN)." ;;
+				23) die E10 "Disque plein. Libérez de la place : df -h" ;;
+				*) die E31 "Téléchargement impossible (curl $rc). Vérifiez la connexion Internet du VPS, puis relancez." ;;
+			esac
 		done
 	fi
-	(cd "$tmp" && sha256sum --quiet --ignore-missing -c SHA256SUMS) || die "Fichier corrompu, relancez la commande."
+	(cd "$tmp" && sha256sum --quiet --ignore-missing -c SHA256SUMS) || die E07 "Fichier corrompu, relancez la commande."
 	chmod 755 "$tmp/$file"
 	mv -f "$tmp/$file" "$dest/luncher"
 	rm -rf "$tmp"
 	unset LUNCHER_TOKEN
-	"$dest/luncher" preparer
+	"$dest/luncher" preparer || exit $? # le programme a déjà affiché son code
+	trap - ERR
 
 	# Avec « curl | bash », l'entrée standard est le script : on rebranche le clavier.
 	if (: </dev/tty) 2>/dev/null; then exec </dev/tty; else exec </dev/null; fi
