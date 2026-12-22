@@ -556,7 +556,7 @@ Si votre VPS n'a aucun pare-feu, ces ports peuvent être visibles d'Internet pou
 
 ## Importer votre partie avec WinSCP
 
-Vous avez déjà un monde sur votre PC ou sur un autre serveur ? Déposez-le, le programme le décompresse, le reconnaît et le met à la bonne place. Un dossier, une archive **.rar** ou une archive **.zip** conviennent (pas de .7z, pas de mot de passe sur l'archive).
+Vous avez déjà un monde sur votre PC ou sur un autre serveur ? Déposez-le, le programme le décompresse, le reconnaît et le met à la bonne place. Un dossier, une archive **.rar** ou une archive **.zip** conviennent (pas de .7z, pas de mot de passe sur l'archive). Une archive `.rar` en plusieurs morceaux marche aussi : déposez tous les morceaux ensemble. Vous pouvez aussi l'envoyer [depuis Discord](#bot-discord--commander-vos-serveurs-depuis-discord).
 
 ### Pendant l'installation (VPS OVH ou autre)
 
@@ -718,7 +718,10 @@ curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/i
 
 **Envoyer une sauvegarde :** tapez `/import`, choisissez le jeu, puis l'option `sauvegarde` et votre archive. [Quel fichier prendre ?](#quel-fichier-prendre-pour-chaque-jeu)
 
-- **Archive trop lourde ?** Discord limite la taille des fichiers (environ 10 Mo sans Nitro). Mettez alors un lien de téléchargement direct dans l'option `lien`, ou déposez l'archive [avec WinSCP](#importer-votre-partie-avec-winscp) puis lancez `/import` sans rien joindre.
+- **Archive trop lourde ?** Discord limite chaque fichier (environ 10 Mo sans Nitro). Trois solutions :
+  1. **Couper l'archive en morceaux** (jusqu'à 10, soit environ 90 Mo). Dans WinRAR, fenêtre **Ajouter à l'archive**, écrivez `9 MB` dans la case de découpage en volumes. Dans Discord, joignez `.part1.rar` dans `sauvegarde`, `.part2.rar` dans `morceau2`, et ainsi de suite.
+  2. **Passer par WinSCP** : déposez l'archive [dans le dossier du jeu](#importer-votre-partie-avec-winscp), puis lancez `/import` sans rien joindre. Il n'y a pas de limite de taille.
+  3. **Donner un lien** de téléchargement direct dans l'option `lien`.
 - **Plusieurs parties dans l'archive ?** Le bot les affiche avec un numéro : relancez en remplissant `partie`.
 
 **Qui peut s'en servir ?** Seulement les administrateurs de votre serveur Discord. Pour autoriser un rôle : **Paramètres du serveur > Intégrations > votre bot**. Attention : ces personnes peuvent arrêter ou supprimer vos serveurs.

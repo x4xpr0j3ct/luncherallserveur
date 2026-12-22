@@ -98,11 +98,18 @@ const (
 	optFile = discordgo.ApplicationCommandOptionAttachment
 )
 
+// saveParts : Discord limite la taille d'un fichier, d'où les archives en morceaux.
+const saveParts = 10
+
 func saveOpts() []*discordgo.ApplicationCommandOption {
-	return []*discordgo.ApplicationCommandOption{
+	l := []*discordgo.ApplicationCommandOption{
 		opt(optFile, "sauvegarde", "Votre partie en .rar ou .zip"),
 		opt(optText, "lien", "Ou un lien direct https vers l'archive, si elle est trop lourde pour Discord"),
 		opt(optInt, "partie", "Numéro de la partie, si l'archive en contient plusieurs")}
+	for i := 2; i <= saveParts; i++ {
+		l = append(l, opt(optFile, "morceau"+itoa(i), "Archive coupée par WinRAR : le fichier .part"+itoa(i)+".rar"))
+	}
+	return l
 }
 
 func simple(cmd string) func(*Game, botOpts) ([]string, error) {
@@ -320,9 +327,13 @@ func (b *bot) handle(s *discordgo.Session, i *discordgo.InteractionCreate) {
 			o[v.Name] = itoa(int(f))
 		}
 	}
-	var file *discordgo.MessageAttachment
+	var files []*discordgo.MessageAttachment
 	if d.Resolved != nil {
-		file = d.Resolved.Attachments[o["sauvegarde"]]
+		for _, v := range d.Options {
+			if f := d.Resolved.Attachments[o[v.Name]]; f != nil && v.Type == optFile {
+				files = append(files, f)
+			}
+		}
 	}
 	g := findGame(o["jeu"])
 	title := "/" + c.name
@@ -341,7 +352,7 @@ func (b *bot) handle(s *discordgo.Session, i *discordgo.InteractionCreate) {
 		_, err := s.InteractionResponseEdit(i.Interaction, &discordgo.WebhookEdit{Embeds: &[]*discordgo.MessageEmbed{e}, Files: files})
 		return err
 	}
-	text, err := b.do(c, g, o, file, func(t string) {
+	text, err := b.do(c, g, o, files, func(t string) {
 		if time.Since(began) < 14*time.Minute {
 			_ = show(blue, t)
 		}
@@ -375,7 +386,7 @@ func botEmbed(color int, title, text string) (*discordgo.MessageEmbed, []*discor
 }
 
 // do exécute une commande et rend le texte à afficher.
-func (b *bot) do(c *botCommand, g *Game, o botOpts, file *discordgo.MessageAttachment, progress func(string)) (string, error) {
+func (b *bot) do(c *botCommand, g *Game, o botOpts, files []*discordgo.MessageAttachment, progress func(string)) (string, error) {
 	if c.game && g == nil {
 		return "", errors.New("jeu inconnu")
 	}
@@ -416,9 +427,9 @@ func (b *bot) do(c *botCommand, g *Game, o botOpts, file *discordgo.MessageAttac
 		}
 		defer func() { b.mu.Lock(); delete(b.busy, key); b.mu.Unlock() }()
 	}
-	if file != nil || o["lien"] != "" {
+	if len(files) > 0 || o["lien"] != "" {
 		progress("Téléchargement de la sauvegarde sur le VPS...")
-		dir, err := fetchSave(b.ctx, file, o["lien"])
+		dir, err := fetchSave(b.ctx, files, o["lien"])
 		defer os.RemoveAll(dir)
 		if err != nil {
 			return "", err
@@ -542,15 +553,8 @@ func tailText(s string, n int) string {
 
 func botDrops() string { return filepath.Join(baseDir, "importer", ".discord") }
 
-// fetchSave télécharge l'archive dans un dossier neuf, réservé à l'administrateur.
-func fetchSave(ctx context.Context, file *discordgo.MessageAttachment, link string) (string, error) {
-	name := ""
-	if file != nil {
-		link, name = file.URL, file.Filename
-	}
-	if !strings.HasPrefix(link, "https://") {
-		return "", errors.New("le lien doit commencer par https://")
-	}
+// fetchSave télécharge les fichiers dans un dossier neuf, réservé à l'administrateur.
+func fetchSave(ctx context.Context, files []*discordgo.MessageAttachment, link string) (string, error) {
 	if err := os.MkdirAll(botDrops(), 0o700); err != nil {
 		return "", err
 	}
@@ -558,25 +562,42 @@ func fetchSave(ctx context.Context, file *discordgo.MessageAttachment, link stri
 	if err != nil {
 		return "", err
 	}
-	tmp := filepath.Join(dir, "envoi.part0")
+	for _, f := range files {
+		if err := fetchFile(ctx, dir, f.URL, f.Filename); err != nil {
+			return dir, err
+		}
+	}
+	if link != "" {
+		return dir, fetchFile(ctx, dir, link, "")
+	}
+	return dir, nil
+}
+
+// fetchFile télécharge un fichier ; sans nom, c'est un lien donné par l'utilisateur.
+func fetchFile(ctx context.Context, dir, link, name string) error {
+	if !strings.HasPrefix(link, "https://") {
+		return errors.New("le lien doit commencer par https://")
+	}
+	given := name != ""
+	tmp := filepath.Join(dir, ".envoi")
 	r, err := httpGet(ctx, link)
 	if err != nil {
-		return dir, errors.New("téléchargement impossible : " + strings.ReplaceAll(err.Error(), link, "lien"))
+		return errors.New("téléchargement impossible : " + strings.ReplaceAll(err.Error(), link, "lien"))
 	}
 	defer r.Body.Close()
 	if name == "" {
-		name = r.Request.URL.Path
+		name = r.Request.URL.Path // après redirection
 	}
 	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
-		return dir, err
+		return err
 	}
 	_, err = io.Copy(f, r.Body)
 	if e := f.Close(); err == nil {
 		err = e
 	}
 	if err != nil {
-		return dir, fmt.Errorf("téléchargement impossible : %w", err)
+		return fmt.Errorf("téléchargement impossible : %w", err)
 	}
 	head := make([]byte, 512)
 	if f, err := os.Open(tmp); err == nil {
@@ -584,10 +605,14 @@ func fetchSave(ctx context.Context, file *discordgo.MessageAttachment, link stri
 		head = head[:n]
 		f.Close()
 	}
-	if file == nil && regexp.MustCompile(`(?i)^\s*<(!doctype )?html`).Match(head) {
-		return dir, errors.New("ce lien ouvre une page web, pas le fichier : il faut un lien de téléchargement direct")
+	if !given && regexp.MustCompile(`(?i)^\s*<(!doctype )?html`).Match(head) {
+		return errors.New("ce lien ouvre une page web, pas le fichier : il faut un lien de téléchargement direct")
 	}
-	return dir, os.Rename(tmp, filepath.Join(dir, dropName(name, head)))
+	dst := filepath.Join(dir, dropName(name, head))
+	if fileExists(dst) {
+		return errors.New(filepath.Base(dst) + " a été envoyé deux fois")
+	}
+	return os.Rename(tmp, dst)
 }
 
 // dropName rend un nom de fichier sûr, avec l'extension qui correspond au contenu.

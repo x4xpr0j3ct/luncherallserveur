@@ -110,7 +110,22 @@ func unpack(src, dst string) error {
 	}
 }
 
+// skipPart : la suite d'une archive est lue avec son premier morceau, qui doit être là.
+func skipPart(p string) error {
+	stem := reLaterPart.ReplaceAllString(filepath.Base(p), "")
+	l, _ := os.ReadDir(filepath.Dir(p))
+	for _, d := range l {
+		if ok, _ := regexp.MatchString(`(?i)^`+regexp.QuoteMeta(stem)+`\.part0*1\.rar$`, d.Name()); ok {
+			return nil
+		}
+	}
+	return errors.New("il manque le premier morceau : " + stem + ".part1.rar")
+}
+
 func rarError(err error) error {
+	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return errors.New("archive incomplète : il manque un morceau, ou le transfert s'est arrêté")
+	}
 	if errors.Is(err, rardecode.ErrArchiveEncrypted) || errors.Is(err, rardecode.ErrArchivedFileEncrypted) || errors.Is(err, rardecode.ErrBadPassword) {
 		return errors.New("archive protégée par un mot de passe")
 	}
@@ -148,6 +163,10 @@ func gather(src, work string) (t saveTree, err error) {
 			switch {
 			case strings.HasSuffix(name, ".filepart"):
 				return fmt.Errorf("le transfert de %s n'est pas terminé", strings.TrimSuffix(d.Name(), ".filepart"))
+			case regexp.MustCompile(`\.z\d\d$`).MatchString(name):
+				return errors.New("archive .zip en plusieurs morceaux non prise en charge : découpez-la en .rar")
+			case reLaterPart.MatchString(name):
+				return skipPart(p)
 			case other && outer:
 				return fmt.Errorf("%s : format non pris en charge, refaites l'archive en .rar ou en .zip", d.Name())
 			case isArchive(d.Name()) && depth < 2 && (outer || strings.HasSuffix(name, ".rar")):

@@ -184,6 +184,11 @@ func TestBotEndToEnd(t *testing.T) {
 	if r := until("--partie 2"); !strings.Contains(r, "fichier=Monde.rar") || !strings.Contains(r, "--oui") {
 		t.Error(r)
 	}
+	send("7", "import", game("valheim")+`,{"name":"sauvegarde","type":11,"value":"1"},{"name":"morceau2","type":11,"value":"2"}`,
+		`,"resolved":{"attachments":{"1":{"id":"1","filename":"M.part1.rar","url":"https://cdn.discordapp.com/fichier/Monde.rar"},"2":{"id":"2","filename":"M.part2.rar","url":"https://cdn.discordapp.com/fichier/Monde.rar"}}}`)
+	if r := until("fichier=M.part2.rar"); !strings.Contains(r, "fichier=M.part1.rar") {
+		t.Error(r)
+	}
 	time.Sleep(50 * time.Millisecond)
 	if l, _ := filepath.Glob(filepath.Join(botDrops(), "*")); len(l) != 0 {
 		t.Error("archive non effacée", l)
