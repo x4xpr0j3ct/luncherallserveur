@@ -1,0 +1,870 @@
+package main
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+// Interface : texte clair sur fond noir.
+const (
+	cBase  = "\x1b[0m\x1b[48;5;16m\x1b[38;5;252m"
+	cTitle = "\x1b[1;38;5;45m"
+	cNum   = "\x1b[1;38;5;220m"
+	cOK    = "\x1b[38;5;83m"
+	cWarn  = "\x1b[38;5;214m"
+	cErr   = "\x1b[38;5;203m"
+	cDim   = "\x1b[38;5;245m"
+)
+
+var (
+	stdin    = bufio.NewReader(os.Stdin)
+	useColor = os.Getenv("NO_COLOR") == "" && isTerminal(os.Stdout)
+	errEOF   = errors.New("fin de saisie")
+)
+
+func isTerminal(f *os.File) bool {
+	st, err := f.Stat()
+	return err == nil && st.Mode()&os.ModeCharDevice != 0
+}
+
+func col(c, s string) string {
+	if !useColor {
+		return s
+	}
+	return c + s + cBase
+}
+
+func clear() {
+	if useColor {
+		fmt.Print(cBase + "\x1b[2J\x1b[3J\x1b[H")
+	}
+}
+
+func ok(f string, a ...any)   { fmt.Println(col(cOK, "  ✔ ") + fmt.Sprintf(f, a...)) }
+func warn(f string, a ...any) { fmt.Println(col(cWarn, "  ! ") + fmt.Sprintf(f, a...)) }
+func bad(err error)           { fmt.Println(col(cErr, "  ✖ ") + err.Error()) }
+func step(f string, a ...any) { fmt.Println("\n" + col(cTitle, "▶ ") + fmt.Sprintf(f, a...)) }
+
+func pad(s string, n int) string {
+	if l := utf8.RuneCountInString(s); l < n {
+		return s + strings.Repeat(" ", n-l)
+	}
+	return s
+}
+
+func ask(prompt string) string {
+	fmt.Print("  " + prompt + " ")
+	l, err := stdin.ReadString('\n')
+	if err != nil && l == "" {
+		panic(errEOF) // terminal fermé : rattrapé dans main
+	}
+	return strings.TrimSpace(l)
+}
+
+func askDefault(label, def string) string {
+	show := def
+	if show == "" {
+		show = "vide"
+	}
+	if v := ask(label + col(cDim, " ["+show+"]") + " :"); v != "" {
+		if v == "-" {
+			return ""
+		}
+		return v
+	}
+	return def
+}
+
+func confirm(q string) bool {
+	switch strings.ToLower(ask(q + " (o/n) :")) {
+	case "o", "oui", "y", "yes":
+		return true
+	}
+	return false
+}
+
+func yesno(b bool) string {
+	if b {
+		return "oui"
+	}
+	return "non"
+}
+
+func pause() { ask("\n  Entrée pour continuer") }
+
+func header(sub string) {
+	clear()
+	line := strings.Repeat("═", 66)
+	fmt.Println(col(cTitle, "  ╔"+line+"╗"))
+	fmt.Println(col(cTitle, "  ║"+pad("   LUNCHER SERVEUR  ·  "+sub, 66)+"║"))
+	fmt.Println(col(cTitle, "  ╚"+line+"╝"))
+	fmt.Println(col(cDim, fmt.Sprintf("  %s · %d cœurs · %d Go de RAM · %d Go libres", osName(), runtime.NumCPU(), (totalRAMMB()+512)/1024, freeDiskGB(baseDir))))
+	fmt.Println()
+}
+
+var phaseLabels = map[string][2]string{
+	"installation": {cWarn, "installation..."}, "mise_a_jour": {cWarn, "mise à jour..."}, "sauvegarde": {cWarn, "sauvegarde..."},
+	"demarrage": {cWarn, "démarrage..."}, "en_ligne": {cOK, "EN LIGNE"}, "arret": {cWarn, "arrêt..."},
+	"redemarrage": {cWarn, "redémarrage..."}, "erreur": {cErr, "erreur, nouvel essai"}, "arrete": {cDim, "arrêté"},
+}
+
+func statusLabel(g *Game) string {
+	if !serviceInstalled(g) {
+		return col(cDim, "non installé")
+	}
+	if !serviceActive(g) {
+		return col(cDim, "arrêté")
+	}
+	if l, ok := phaseLabels[loadState(g).Phase]; ok {
+		return col(l[0], l[1])
+	}
+	return col(cWarn, "lancement...")
+}
+
+func mainMenu() {
+	for {
+		header("Serveurs de jeux")
+		for _, g := range games {
+			fmt.Printf("   %s  %s %s\n", col(cNum, "["+itoa(g.Num)+"]"), pad(g.Name, 28), statusLabel(g))
+		}
+		hook := "non configuré"
+		if loadGlobal().Discord != "" {
+			hook = "actif"
+		}
+		fmt.Printf("\n   %s  Messages Discord (%s)\n", col(cNum, "[D]"), hook)
+		fmt.Printf("   %s  Configurations et ports conseillés\n", col(cNum, "[C]"))
+		fmt.Printf("   %s  Quitter %s\n\n", col(cNum, "[Q]"), col(cDim, "(les serveurs continuent de tourner)"))
+		switch c := strings.ToLower(ask("Votre choix :")); c {
+		case "q":
+			return
+		case "d":
+			discordMenu()
+		case "c":
+			header("Configurations et ports")
+			specsTable()
+			pause()
+		default:
+			if g := findGame(c); g != nil {
+				gameMenu(g)
+			}
+		}
+	}
+}
+
+func specsTable() {
+	fmt.Println("  " + pad("Jeu", 25) + pad("RAM mini/conseillée", 21) + pad("Cœurs", 9) + pad("Disque SSD", 13) + "Ports à ouvrir")
+	for _, g := range games {
+		var p []string
+		for _, x := range g.Ports {
+			if !x.Admin {
+				p = append(p, fmt.Sprintf("%d/%s", x.Default, x.Proto))
+			}
+		}
+		s := g.Specs
+		fmt.Println("  " + pad(g.Name, 25) + pad(fmt.Sprintf("%d / %d Go", s.RAMMin, s.RAMRec), 21) +
+			pad(fmt.Sprintf("%d / %d", s.CPUMin, s.CPURec), 9) + pad(fmt.Sprintf("%d / %d Go", s.DiskMin, s.DiskRec), 13) + strings.Join(p, ", "))
+	}
+	fmt.Println(col(cDim, "\n  Plusieurs jeux sur la même machine : additionnez la RAM."))
+}
+
+// checkSpecs compare la machine aux besoins ; false si le disque est trop petit.
+func checkSpecs(g *Game) bool {
+	ram, cpu, disk, s := (totalRAMMB()+512)/1024, runtime.NumCPU(), freeDiskGB(baseDir), g.Specs
+	report := func(label string, have, low, rec int, unit string) {
+		t := fmt.Sprintf("%s : %d%s (minimum %d, conseillé %d)", label, have, unit, low, rec)
+		switch {
+		case have < low:
+			fmt.Println(col(cErr, "  ✖ ") + t)
+		case have < rec:
+			warn("%s", t)
+		default:
+			ok("%s", t)
+		}
+	}
+	report("RAM", ram, s.RAMMin, s.RAMRec, " Go")
+	report("Processeur", cpu, s.CPUMin, s.CPURec, " cœurs")
+	report("Espace libre", disk, s.DiskMin, s.DiskRec, " Go")
+	if ram < s.RAMMin {
+		warn("RAM insuffisante : le jeu risque de planter ou de ne pas démarrer.")
+	}
+	return disk >= s.DiskMin
+}
+
+func gameMenu(g *Game) {
+	for {
+		header(g.Name)
+		installed := serviceInstalled(g)
+		fmt.Println("   État : " + statusLabel(g))
+		if st := loadState(g); installed && st.Installed != "" {
+			v := "à jour"
+			if st.Latest != "" && st.Latest != st.Installed {
+				v = "mise à jour disponible : " + st.Latest
+			}
+			fmt.Printf("   Version : %s (%s)\n", st.Installed, v)
+			if st.Error != "" {
+				fmt.Println("   Dernier incident : " + col(cErr, st.Error))
+			}
+		}
+		if g.Notes != "" {
+			fmt.Println(col(cDim, "   "+g.Notes))
+		}
+		fmt.Println()
+		type item struct {
+			label string
+			f     func() error
+		}
+		items := []item{
+			{"Installer automatiquement", func() error { return install(g, installOpts{}) }},
+			{"Installer en choisissant mes réglages", func() error { return install(g, installOpts{Ask: true}) }}}
+		if installed {
+			items = []item{
+				{"Démarrer", func() error { return doStart(g) }},
+				{"Arrêter", func() error { return doStop(g) }},
+				{"Redémarrer", func() error { return doControl(g, "restart") }},
+				{"Mettre à jour maintenant", func() error { return doControl(g, "update") }},
+				{"Sauvegarder maintenant (redémarre le serveur)", func() error { return doControl(g, "backup") }},
+				{"Ouvrir les ports du jeu", func() error { return setPorts(g, true, true) }},
+				{"Fermer les ports du jeu", func() error { return setPorts(g, false, false) }},
+				{"Modifier les réglages", func() error { return editConfig(g) }},
+				{"Infos de connexion et mots de passe", func() error { return showInfo(g) }},
+				{"Voir le journal en direct", func() error { return followLog(g, false) }},
+				{"Envoyer une commande au jeu", func() error { return console(g) }},
+				{"Désinstaller", func() error { return uninstall(g) }}}
+			if g.ID == "ark" {
+				items = append(items, item{"Réglages ARK : PvE/PvP, dinos, GameUserSettings.ini, Game.ini", func() error { arkMenu(); return nil }})
+			}
+			if g.ID == "hytale" {
+				items = append(items, item{"Récupérer le code de connexion Hytale", func() error { return hytaleCode(false) }})
+			}
+		}
+		for i, it := range items {
+			fmt.Printf("   %s %s\n", col(cNum, pad("["+itoa(i+1)+"]", 5)), it.label)
+		}
+		fmt.Printf("   %s Retour\n\n", col(cNum, "[0]  "))
+		n, err := strconv.Atoi(ask("Votre choix :"))
+		if err != nil || n > len(items) || n < 0 {
+			continue
+		}
+		if n == 0 {
+			return
+		}
+		if err := items[n-1].f(); err != nil {
+			bad(err)
+		}
+		if strings.HasPrefix(items[n-1].label, "Réglages ARK") {
+			continue
+		}
+		pause()
+	}
+}
+
+// --- Actions ----------------------------------------------------------------
+
+func needInstalled(g *Game) error {
+	if !serviceInstalled(g) {
+		return fmt.Errorf("%s n'est pas installé", g.Name)
+	}
+	return nil
+}
+
+func doStart(g *Game) error {
+	if err := needInstalled(g); err != nil {
+		return err
+	}
+	if err := serviceSetBoot(g, true); err != nil {
+		return err
+	}
+	if err := serviceStart(g); err != nil {
+		return err
+	}
+	ok("%s démarre, et se relancera avec la machine.", g.Name)
+	return nil
+}
+
+func doStop(g *Game) error {
+	if err := needInstalled(g); err != nil {
+		return err
+	}
+	fmt.Println("  Arrêt propre en cours (jusqu'à 2 minutes)...")
+	if err := serviceStop(g); err != nil {
+		return err
+	}
+	if err := serviceSetBoot(g, false); err != nil {
+		return err
+	}
+	ok("%s est arrêté, et le restera même après un redémarrage de la machine.", g.Name)
+	return nil
+}
+
+func doControl(g *Game, action string) error {
+	if err := needInstalled(g); err != nil {
+		return err
+	}
+	if !serviceActive(g) {
+		if action == "restart" {
+			return doStart(g)
+		}
+		return errors.New("démarrez d'abord le serveur")
+	}
+	if p := loadState(g).Phase; p != "en_ligne" && p != "demarrage" {
+		// le superviseur ne lit les demandes que jeu lancé ; en erreur, on relance le service
+		if p != "erreur" && p != "redemarrage" {
+			return errors.New("une opération est déjà en cours, réessayez dans un instant")
+		}
+		if err := serviceStop(g); err != nil {
+			return err
+		}
+		return doStart(g)
+	}
+	if err := sendControl(g, action, ""); err != nil {
+		return err
+	}
+	ok("Demande transmise. Suivez l'avancement dans le journal.")
+	return nil
+}
+
+func setPorts(g *Game, open, askAdmin bool) error {
+	c, err := loadConfig(g)
+	if err != nil {
+		return err
+	}
+	c.PortsOpen = open
+	if !open {
+		c.RemoteAdmin = false
+	} else if askAdmin {
+		c.RemoteAdmin = hasAdminPort(g) && confirm("Ouvrir aussi le port d'administration ? Déconseillé, inutile pour jouer")
+	}
+	if c.RemoteAdmin {
+		warn("Administration accessible depuis Internet : gardez un mot de passe admin long.")
+	}
+	if err := saveConfig(g, c); err != nil {
+		return err
+	}
+	return applyPorts(g, c, true)
+}
+
+func hasAdminPort(g *Game) bool {
+	for _, p := range g.Ports {
+		if p.Admin {
+			return true
+		}
+	}
+	return false
+}
+
+func applyPorts(g *Game, c *GameConfig, verbose bool) error {
+	for _, p := range g.Ports {
+		open := c.PortsOpen && (!p.Admin || c.RemoteAdmin)
+		if err := firewallSet(g, p, c.Ports[p.Key], open); err != nil {
+			return fmt.Errorf("port %d/%s : %w", c.Ports[p.Key], p.Proto, err)
+		}
+		if verbose {
+			state := "fermé"
+			if open {
+				state = "ouvert"
+			}
+			ok("%s %s %s", pad(fmt.Sprintf("%d/%s", c.Ports[p.Key], p.Proto), 11), pad(state, 7), p.Usage)
+		}
+	}
+	if verbose {
+		fmt.Println(col(cDim, "  ("+firewallNote()+")"))
+		fmt.Println(col(cDim, "  Pensez au pare-feu de votre hébergeur ou à votre box : ouvrez-y les mêmes ports."))
+	}
+	return nil
+}
+
+func askSettings(g *Game, c *GameConfig) {
+	fmt.Println(col(cDim, "  Entrée = garder la valeur, - = vider"))
+	num := func(label string, v *int) {
+		if n, err := strconv.Atoi(askDefault(label, itoa(*v))); err == nil {
+			*v = n
+		} else {
+			warn("nombre invalide, valeur conservée")
+		}
+	}
+	boolean := func(label string, v *bool) {
+		switch strings.ToLower(askDefault(label, yesno(*v))) {
+		case "o", "oui":
+			*v = true
+		case "n", "non":
+			*v = false
+		}
+	}
+	c.Name = askDefault("Nom du serveur", c.Name)
+	if g.ID != "minecraft" && g.ID != "rust" {
+		c.Password = askDefault("Mot de passe des joueurs", c.Password)
+	}
+	if g.ID != "minecraft" && g.ID != "hytale" {
+		c.AdminPassword = askDefault("Mot de passe administrateur", c.AdminPassword)
+	}
+	num("Joueurs maximum", &c.MaxPlayers)
+	if g.WorldLabel != "" {
+		c.World = askDefault(g.WorldLabel, c.World)
+	}
+	if g.ID == "rust" {
+		num("Graine de la carte", &c.Seed)
+		num("Taille de la carte (1000 à 6000)", &c.WorldSize)
+	}
+	if g.usesJava() {
+		num("RAM pour le jeu (Mo)", &c.RAMMB)
+	}
+	if g.ID == "minecraft" {
+		c.Version = askDefault("Version (latest = toujours la dernière)", c.Version)
+	}
+	if g.ID == "palworld" || g.ID == "valheim" {
+		boolean("Visible dans la liste publique", &c.Public)
+	}
+	if g.ID == "valheim" {
+		boolean("Crossplay Xbox / Game Pass", &c.Crossplay)
+	}
+	for _, p := range g.Ports {
+		if g.ID == "valheim" && p.Key != "game" {
+			continue
+		}
+		n := c.Ports[p.Key]
+		num(fmt.Sprintf("Port %s - %s", p.Proto, p.Usage), &n)
+		c.Ports[p.Key] = n
+	}
+	boolean("Mise à jour automatique", &c.AutoUpdate)
+	c.DailyRestart = askDefault("Redémarrage + sauvegarde chaque jour à (HH:MM)", c.DailyRestart)
+	c.ExtraArgs = askDefault("Arguments de lancement supplémentaires", c.ExtraArgs)
+}
+
+func editConfig(g *Game) error {
+	c, err := loadConfig(g)
+	if err != nil {
+		return err
+	}
+	old := map[string]int{}
+	for k, v := range c.Ports {
+		old[k] = v
+	}
+	askSettings(g, c)
+	if err := c.validate(g); err != nil {
+		return err
+	}
+	for _, p := range g.Ports { // refermer les anciens ports avant d'ouvrir les nouveaux
+		if old[p.Key] != c.Ports[p.Key] {
+			if err := firewallSet(g, p, old[p.Key], false); err != nil {
+				warn("ancien port %d non refermé : %v", old[p.Key], err)
+			}
+		}
+	}
+	if err := saveConfig(g, c); err != nil {
+		return err
+	}
+	if err := applyPorts(g, c, false); err != nil {
+		warn("%v", err)
+	}
+	ok("Réglages enregistrés.")
+	if serviceActive(g) && confirm("Redémarrer le serveur pour les appliquer ?") {
+		return doControl(g, "restart")
+	}
+	return nil
+}
+
+func showInfo(g *Game) error {
+	c, err := loadConfig(g)
+	if err != nil {
+		return err
+	}
+	fmt.Println()
+	row := func(k, v string) { fmt.Println("   " + pad(k, 22) + col(cOK, v)) }
+	row("Nom", c.Name)
+	for _, ip := range localIPs() {
+		row("Adresse", net.JoinHostPort(ip, itoa(c.Ports["game"])))
+	}
+	if g.ID != "minecraft" && g.ID != "rust" {
+		row("Mot de passe", c.Password)
+	}
+	if g.ID != "minecraft" && g.ID != "hytale" {
+		row("Mot de passe admin", c.AdminPassword)
+	}
+	row("Fichiers du serveur", g.dir())
+	row("Réglages", configPath(g))
+	row("Sauvegardes", backupDir(g))
+	row("Journal", logPath(g))
+	fmt.Println(col(cDim, "   Si l'adresse est privée (10.x, 192.168.x), donnez à vos amis l'IP publique du VPS."))
+	return nil
+}
+
+func localIPs() (out []string) {
+	addrs, _ := net.InterfaceAddrs()
+	for _, a := range addrs {
+		if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && n.IP.IsGlobalUnicast() {
+			out = append(out, n.IP.String())
+		}
+	}
+	return
+}
+
+func tailLines(s string, n int) string {
+	l := strings.Split(strings.TrimRight(s, "\n"), "\n")
+	return strings.Join(l[max(0, len(l)-n):], "\n")
+}
+
+// followLog affiche le journal en direct. untilOnline : s'arrête quand le jeu est en ligne.
+func followLog(g *Game, untilOnline bool) error {
+	f, err := os.Open(logPath(g))
+	for i := 0; err != nil && i < 30 && untilOnline; i++ {
+		time.Sleep(time.Second)
+		f, err = os.Open(logPath(g))
+	}
+	if err != nil {
+		return errors.New("pas encore de journal")
+	}
+	defer func() { f.Close() }()
+	if st, err := f.Stat(); err == nil && st.Size() > 6000 && !untilOnline {
+		_, _ = f.Seek(-6000, io.SeekEnd)
+	}
+	fmt.Println(col(cDim, "  Ctrl+C pour revenir (le serveur continue de tourner)\n"))
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, os.Interrupt)
+	defer signal.Stop(sig)
+	begun, lastCode := time.Now(), ""
+	buf := make([]byte, 32<<10)
+	for {
+		for {
+			n, _ := f.Read(buf)
+			if n == 0 {
+				break
+			}
+			os.Stdout.Write(buf[:n])
+		}
+		if cur, err := os.Stat(logPath(g)); err == nil { // journal archivé : rouvrir le nouveau
+			if st, err := f.Stat(); err == nil && !os.SameFile(cur, st) {
+				if nf, err := os.Open(logPath(g)); err == nil {
+					f.Close()
+					f = nf
+				}
+			}
+		}
+		if untilOnline {
+			if g.ID == "hytale" {
+				if c, ok := pendingHytaleCode(); ok && c.Code != lastCode {
+					lastCode = c.Code
+					printHytaleCode(c)
+				}
+			}
+			st := loadState(g)
+			if st.Since.After(begun) || st.Phase == "en_ligne" {
+				switch st.Phase {
+				case "en_ligne":
+					return nil
+				case "erreur":
+					return errors.New(st.Error + " (nouvel essai automatique en arrière-plan)")
+				}
+			}
+			if !serviceActive(g) && time.Since(begun) > 15*time.Second {
+				return errors.New("le service s'est arrêté")
+			}
+		}
+		select {
+		case <-sig:
+			fmt.Println()
+			if untilOnline {
+				return errors.New("suivi interrompu : l'installation continue en arrière-plan")
+			}
+			return nil
+		case <-time.After(400 * time.Millisecond):
+		}
+	}
+}
+
+func console(g *Game) error {
+	if g.ID == "valheim" || g.ID == "enshrouded" {
+		return errors.New("ce jeu n'accepte pas de commandes à distance")
+	}
+	if !serviceActive(g) {
+		return errors.New("le serveur est arrêté")
+	}
+	if g.ID == "palworld" {
+		fmt.Println("  Palworld : le texte est affiché à tous les joueurs.")
+	}
+	line := ask("Commande :")
+	if line == "" {
+		return nil
+	}
+	if err := sendControl(g, "cmd", line); err != nil {
+		return err
+	}
+	ok("Envoyée. La réponse s'affiche dans le journal.")
+	return nil
+}
+
+func uninstall(g *Game) error {
+	if err := needInstalled(g); err != nil {
+		return err
+	}
+	warn("Le serveur %s sera supprimé. Une sauvegarde du monde est faite avant.", g.Name)
+	if ask("Tapez "+g.ID+" pour confirmer :") != g.ID {
+		return errors.New("annulé")
+	}
+	if err := serviceStop(g); err != nil {
+		return err
+	}
+	c, err := loadConfig(g)
+	if err != nil {
+		return err
+	}
+	if installedVersion(g) != "" {
+		if err := backup(g, c); err != nil {
+			return fmt.Errorf("sauvegarde impossible, rien n'a été supprimé : %w", err)
+		}
+	}
+	c.PortsOpen, c.RemoteAdmin = false, false
+	if err := applyPorts(g, c, false); err != nil {
+		warn("%v", err)
+	}
+	if err := serviceRemove(g); err != nil {
+		return err
+	}
+	for _, p := range []string{g.dir(), configPath(g), statePath(g), filepath.Join(baseDir, "proton", "prefix-"+g.ID)} {
+		if err := os.RemoveAll(p); err != nil {
+			return err
+		}
+	}
+	ok("%s supprimé. Sauvegardes conservées dans %s", g.Name, backupDir(g))
+	return nil
+}
+
+func discordMenu() {
+	header("Messages Discord")
+	fmt.Println("   Dans Discord : Paramètres du salon > Intégrations > Webhooks > Nouveau webhook")
+	fmt.Println("   puis « Copier l'URL du webhook » et collez-la ici.")
+	fmt.Println(col(cDim, "   Entrée = annuler, - = désactiver"))
+	fmt.Println()
+	v := ask("Lien du webhook :")
+	if v == "" {
+		return
+	}
+	if v == "-" {
+		v = ""
+	}
+	if err := setDiscord(v); err != nil {
+		bad(err)
+	} else if v == "" {
+		ok("Messages désactivés.")
+	} else {
+		ok("Message d'essai envoyé.")
+	}
+	pause()
+}
+
+func setDiscord(url string) error {
+	if url != "" {
+		if err := checkWebhook(url); err != nil {
+			return err
+		}
+		if err := discordSend(url, green, "✅ Luncher Serveur est relié à ce salon", "Vous recevrez ici les démarrages, arrêts, plantages et mises à jour."); err != nil {
+			return fmt.Errorf("Discord a refusé le message : %w", err)
+		}
+	}
+	return writeJSON(globalPath(), Global{Discord: url})
+}
+
+// --- Hytale -----------------------------------------------------------------
+
+func printHytaleCode(c HytaleCode) {
+	fmt.Println()
+	fmt.Println(col(cTitle, "  ┌─ CONNEXION HYTALE : "+c.Kind))
+	fmt.Println(col(cTitle, "  │ ") + "1. Ouvrez ce lien sur votre PC ou téléphone :")
+	fmt.Println(col(cTitle, "  │    ") + col(cOK, c.URL))
+	fmt.Println(col(cTitle, "  │ ") + "2. Connectez-vous avec le compte Hytale qui possède le jeu")
+	fmt.Println(col(cTitle, "  │ ") + "3. Vérifiez le code et validez : " + col(cNum, c.Code))
+	left := (hytaleCodeLife - time.Since(c.Date)).Round(time.Minute)
+	fmt.Println(col(cTitle, "  └─ ") + col(cDim, fmt.Sprintf("encore valable environ %s", strings.TrimSuffix(left.String(), "0s"))))
+	fmt.Println()
+}
+
+// hytaleCode affiche le code en attente, ou en demande un nouveau au serveur.
+func hytaleCode(renew bool) error {
+	g := findGame("hytale")
+	if err := needInstalled(g); err != nil {
+		return err
+	}
+	if !renew {
+		if c, ok := pendingHytaleCode(); ok {
+			printHytaleCode(c)
+			return nil
+		}
+	}
+	if !serviceActive(g) {
+		return errors.New("démarrez d'abord le serveur Hytale")
+	}
+	switch p := loadState(g).Phase; p {
+	case "en_ligne", "demarrage":
+		if !renew && !confirm("Aucun code en attente : le serveur est sans doute déjà connecté. Demander un nouveau code ?") {
+			return nil
+		}
+		os.Remove(hytaleCodePath())
+		if err := sendControl(g, "cmd", "/auth login device"); err != nil {
+			return err
+		}
+	case "erreur", "redemarrage": // le téléchargement attend une validation expirée : on le relance
+		if err := serviceStop(g); err != nil {
+			return err
+		}
+		if err := serviceStart(g); err != nil {
+			return err
+		}
+	}
+	fmt.Println("  Attente du code (60 secondes maximum)...")
+	for range 60 {
+		time.Sleep(time.Second)
+		if c, ok := pendingHytaleCode(); ok {
+			printHytaleCode(c)
+			return nil
+		}
+	}
+	return errors.New("aucun code reçu : consultez le journal (luncher journal hytale)")
+}
+
+// --- ARK --------------------------------------------------------------------
+
+func arkMenu() {
+	opts, cats := arkOptions()
+	for {
+		header("Réglages ARK")
+		if arkHasPending() {
+			fmt.Println(col(cWarn, "   Modifications enregistrées, pas encore appliquées : choisissez [A]") + "\n")
+		}
+		fmt.Printf("   %s Choisir le mode : PvP, PvE, ou PvE à certaines heures\n", col(cNum, "[M]  "))
+		for i, c := range cats {
+			fmt.Printf("   %s %s\n", col(cNum, pad("["+itoa(i+1)+"]", 5)), c)
+		}
+		fmt.Printf("\n   %s Ouvrir GameUserSettings.ini en entier\n", col(cNum, "[U]  "))
+		fmt.Printf("   %s Ouvrir Game.ini en entier\n", col(cNum, "[G]  "))
+		fmt.Printf("   %s Appliquer maintenant (redémarre le serveur)\n", col(cNum, "[A]  "))
+		fmt.Printf("   %s Retour\n\n", col(cNum, "[0]  "))
+		var err error
+		switch c := strings.ToLower(ask("Votre choix :")); c {
+		case "0":
+			return
+		case "m":
+			err = arkModeMenu()
+		case "u":
+			err = arkEditMenu("gus")
+		case "g":
+			err = arkEditMenu("game")
+		case "a":
+			err = doControl(findGame("ark"), "restart")
+		default:
+			if n, e := strconv.Atoi(c); e == nil && n >= 1 && n <= len(cats) {
+				arkCategory(opts, cats[n-1])
+			}
+			continue
+		}
+		if err != nil {
+			bad(err)
+		}
+		pause()
+	}
+}
+
+func arkEditMenu(kind string) error {
+	if err := arkEdit(kind); err != nil {
+		return err
+	}
+	ok("%s enregistré. Choisissez [A] pour l'appliquer.", arkFiles[kind])
+	return nil
+}
+
+func arkModeMenu() error {
+	fmt.Println("\n   1 = PvP tout le temps   2 = PvE tout le temps   3 = PvP avec PvE à certaines heures")
+	var err error
+	switch ask("Mode :") {
+	case "1":
+		err = arkMode("pvp", "", "")
+	case "2":
+		err = arkMode("pve", "", "")
+	case "3":
+		fmt.Println(col(cDim, "   Heure de la machine actuellement : "+time.Now().Format("15:04 MST")))
+		err = arkMode("horaires", ask("Début du PvE (HH:MM) :"), ask("Fin du PvE (HH:MM) :"))
+	default:
+		return errors.New("annulé")
+	}
+	if err == nil {
+		ok("Mode enregistré. Choisissez [A] pour l'appliquer.")
+	}
+	return err
+}
+
+func arkCategory(all []ArkOption, cat string) {
+	var opts []ArkOption
+	for _, o := range all {
+		if o.Cat == cat {
+			opts = append(opts, o)
+		}
+	}
+	msg := ""
+	for {
+		header("ARK · " + cat)
+		texts := map[string]string{}
+		for k := range arkFiles {
+			t, err := arkRead(k)
+			if err != nil {
+				bad(err)
+				pause()
+				return
+			}
+			texts[k] = t
+		}
+		for i, o := range opts {
+			v, set := iniGet(texts[o.File], o.Section, o.Key)
+			show := col(cOK, o.show(v))
+			if !set {
+				d := o.show(o.Default)
+				if d == "" {
+					d = "valeur du jeu"
+				}
+				show = col(cDim, d+" (défaut)")
+			}
+			label := o.Label
+			if label == "" {
+				label = o.Key
+			}
+			fmt.Printf("   %s %s : %s\n", col(cNum, pad("["+itoa(i+1)+"]", 5)), label, show)
+			if o.Label != "" {
+				fmt.Println(col(cDim, "         "+o.Key+" · "+arkFiles[o.File]))
+			}
+		}
+		if msg != "" {
+			fmt.Println("\n  " + msg)
+			msg = ""
+		}
+		fmt.Println(col(cDim, "\n   Tapez le numéro à modifier, 0 pour revenir"))
+		n, err := strconv.Atoi(ask("Votre choix :"))
+		if err != nil || n < 0 || n > len(opts) {
+			continue
+		}
+		if n == 0 {
+			return
+		}
+		o := opts[n-1]
+		hint := map[string]string{"bool": "oui/non", "nombre": "nombre", "heure": "HH:MM", "texte": "texte"}[o.Type]
+		v := ask(fmt.Sprintf("%s (%s, - = défaut) :", o.Key, hint))
+		if v == "" {
+			continue
+		}
+		if v == "-" {
+			v = ""
+		}
+		if err := arkSet([][2]string{{o.Key, v}}); err != nil {
+			msg = col(cErr, "✖ "+err.Error())
+		} else {
+			msg = col(cOK, "✔ Enregistré.") + " Pensez à [A] Appliquer dans le menu précédent."
+		}
+	}
+}

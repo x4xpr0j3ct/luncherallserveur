@@ -1,0 +1,320 @@
+Mode PvE / PvP	gus	ServerSettings	serverPVE	bool	False	Mode PvE permanent (oui = PvE, non = PvP)
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	bAutoPvETimer	bool	False	PvE automatique à certaines heures (sur un serveur PvP)
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	bAutoPvEUseSystemTime	bool	False	Utiliser l'heure réelle du serveur (non = heure du jeu)
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	AutoPvEStartTimeSeconds	heure	0.0	Heure de début du PvE (HH:MM)
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	AutoPvEStopTimeSeconds	heure	0.0	Heure de fin du PvE (HH:MM)
+Mode PvE / PvP	gus	ServerSettings	PreventOfflinePvP	bool	False	Protéger les bases des joueurs déconnectés (ORP)
+Mode PvE / PvP	gus	ServerSettings	PreventOfflinePvPInterval	nombre	0.0	Délai avant cette protection (secondes)
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	bPvEDisableFriendlyFire	bool	False	PvE : désactiver les dégâts entre membres de la tribu
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	bDisableFriendlyFire	bool	False	PvP : désactiver les dégâts entre membres de la tribu
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	bPvEAllowTribeWar	bool	True	PvE : autoriser les guerres de tribus
+Mode PvE / PvP	gus	ServerSettings	AllowCaveBuildingPvE	bool	False	PvE : construire dans les grottes
+Mode PvE / PvP	gus	ServerSettings	AllowCaveBuildingPvP	bool	True	PvP : construire dans les grottes
+Mode PvE / PvP	gus	ServerSettings	AllowFlyerCarryPvE	bool	False	PvE : les volants peuvent porter des créatures sauvages
+Mode PvE / PvP	gus	ServerSettings	PvEAllowStructuresAtSupplyDrops	bool	False	PvE : construire près des largages
+Mode PvE / PvP	gus	ServerSettings	PreventTribeAlliances	bool	False	Interdire les alliances
+Mode PvE / PvP	game	/script/shootergame.shootergamemode	MaxNumberOfPlayersInTribe	nombre	0	Joueurs maximum par tribu (0 = illimité)
+Mode PvE / PvP	gus	ServerSettings	ServerHardcore	bool	False	Mode hardcore (retour niveau 1 à la mort)
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	bAllowSpeedLeveling	bool	False	Autoriser l'augmentation de la vitesse (joueurs et dinos au sol)
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	bAllowFlyerSpeedLeveling	bool	False	Autoriser l'augmentation de la vitesse des volants (activer aussi la ligne au-dessus)
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[9]	nombre		Dinos apprivoisés : vitesse gagnée par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoWild[9]	nombre		Dinos sauvages : vitesse par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[0]	nombre		Dinos apprivoisés : vie par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[1]	nombre		Dinos apprivoisés : endurance par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[3]	nombre		Dinos apprivoisés : oxygène par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[4]	nombre		Dinos apprivoisés : nourriture par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[7]	nombre		Dinos apprivoisés : poids par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoTamed[8]	nombre		Dinos apprivoisés : dégâts de mêlée par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoWild[0]	nombre		Dinos sauvages : vie par niveau
+Vitesse et statistiques des dinosaures	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_DinoWild[8]	nombre		Dinos sauvages : dégâts de mêlée par niveau
+Vitesse et statistiques des dinosaures	gus	ServerSettings	DinoDamageMultiplier	nombre	1.0	Dégâts des dinos sauvages
+Vitesse et statistiques des dinosaures	gus	ServerSettings	DinoResistanceMultiplier	nombre	1.0	Dégâts reçus par les dinos sauvages (plus haut = plus fragiles)
+Vitesse et statistiques des dinosaures	gus	ServerSettings	DinoCharacterFoodDrainMultiplier	nombre	1.0	Vitesse de la faim des dinos
+Vitesse et statistiques des dinosaures	gus	ServerSettings	DinoCharacterStaminaDrainMultiplier	nombre	1.0	Consommation d'endurance des dinos
+Vitesse et statistiques des dinosaures	gus	ServerSettings	DinoCharacterHealthRecoveryMultiplier	nombre	1.0	Régénération de vie des dinos
+Vitesse et statistiques des dinosaures	gus	ServerSettings	DinoCountMultiplier	nombre	1.0	Nombre de dinos sauvages
+Vitesse et statistiques des dinosaures	gus	ServerSettings	MaxTamedDinos	nombre	5000.0	Dinos apprivoisés maximum sur le serveur
+Vitesse et statistiques des dinosaures	gus	ServerSettings	MaxPersonalTamedDinos	nombre	0	Dinos apprivoisés maximum par tribu (0 = pas de limite)
+Apprivoisement et élevage	gus	ServerSettings	TamingSpeedMultiplier	nombre	1.0	Vitesse d'apprivoisement
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	PassiveTameIntervalMultiplier	nombre	1.0	Intervalle de l'apprivoisement passif (plus bas = plus rapide)
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	MatingIntervalMultiplier	nombre	1.0	Délai entre deux accouplements (plus bas = plus rapide)
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	MatingSpeedMultiplier	nombre	1.0	Vitesse d'accouplement
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	LayEggIntervalMultiplier	nombre	1.0	Délai entre deux pontes (plus bas = plus rapide)
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	EggHatchSpeedMultiplier	nombre	1.0	Vitesse d'éclosion et de gestation
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	BabyMatureSpeedMultiplier	nombre	1.0	Vitesse de croissance des bébés
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	BabyFoodConsumptionSpeedMultiplier	nombre	1.0	Faim des bébés
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	BabyCuddleIntervalMultiplier	nombre	1.0	Délai entre deux câlins (plus bas = plus souvent)
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	BabyCuddleGracePeriodMultiplier	nombre	1.0	Tolérance de retard pour un câlin
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	BabyImprintAmountMultiplier	nombre	1.0	Empreinte gagnée par câlin
+Apprivoisement et élevage	game	/script/shootergame.shootergamemode	BabyImprintingStatScaleMultiplier	nombre	1.0	Bonus de statistiques de l'empreinte
+Apprivoisement et élevage	gus	ServerSettings	AllowAnyoneBabyImprintCuddle	bool	False	Tout le monde peut s'occuper des bébés
+Apprivoisement et élevage	gus	ServerSettings	DisableImprintDinoBuff	bool	False	Désactiver le bonus de l'empreinte en combat
+Apprivoisement et élevage	gus	ServerSettings	PreventMateBoost	bool	False	Désactiver le bonus d'accouplement
+Expérience, récolte et difficulté	gus	ServerSettings	XPMultiplier	nombre	1.0	Expérience générale
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	KillXPMultiplier	nombre	1.0	Expérience des combats
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	HarvestXPMultiplier	nombre	1.0	Expérience de la récolte
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	CraftXPMultiplier	nombre	1.0	Expérience de la fabrication
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	GenericXPMultiplier	nombre	1.0	Expérience passive
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	SpecialXPMultiplier	nombre	1.0	Expérience des événements spéciaux
+Expérience, récolte et difficulté	gus	ServerSettings	HarvestAmountMultiplier	nombre	1.0	Quantité récoltée
+Expérience, récolte et difficulté	gus	ServerSettings	HarvestHealthMultiplier	nombre	1.0	Résistance des ressources (plus haut = plus de coups et de butin)
+Expérience, récolte et difficulté	gus	ServerSettings	ResourcesRespawnPeriodMultiplier	nombre	1.0	Délai de réapparition des ressources (plus bas = plus rapide)
+Expérience, récolte et difficulté	gus	ServerSettings	ItemStackSizeMultiplier	nombre	1.0	Taille des piles d'objets
+Expérience, récolte et difficulté	gus	ServerSettings	DifficultyOffset	nombre	1.0	Difficulté (0 à 1)
+Expérience, récolte et difficulté	gus	ServerSettings	OverrideOfficialDifficulty	nombre	0.0	Difficulté officielle (5 = dinos jusqu'au niveau 150)
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	SupplyCrateLootQualityMultiplier	nombre	1.0	Qualité du butin des largages
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	FishingLootQualityMultiplier	nombre	1.0	Qualité du butin de pêche
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	CropGrowthSpeedMultiplier	nombre	1.0	Vitesse des cultures
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	GlobalSpoilingTimeMultiplier	nombre	1.0	Durée de conservation des aliments
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	GlobalItemDecompositionTimeMultiplier	nombre	1.0	Durée des objets au sol
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	GlobalCorpseDecompositionTimeMultiplier	nombre	1.0	Durée des cadavres
+Expérience, récolte et difficulté	game	/script/shootergame.shootergamemode	bAutoUnlockAllEngrams	bool	False	Débloquer automatiquement tous les engrammes
+Joueurs	gus	ServerSettings	PlayerDamageMultiplier	nombre	1.0	Dégâts des joueurs
+Joueurs	gus	ServerSettings	PlayerResistanceMultiplier	nombre	1.0	Dégâts reçus par les joueurs (plus haut = plus fragiles)
+Joueurs	gus	ServerSettings	PlayerCharacterFoodDrainMultiplier	nombre	1.0	Vitesse de la faim
+Joueurs	gus	ServerSettings	PlayerCharacterWaterDrainMultiplier	nombre	1.0	Vitesse de la soif
+Joueurs	gus	ServerSettings	PlayerCharacterStaminaDrainMultiplier	nombre	1.0	Consommation d'endurance
+Joueurs	gus	ServerSettings	PlayerCharacterHealthRecoveryMultiplier	nombre	1.0	Régénération de vie
+Joueurs	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_Player[0]	nombre		Vie par niveau
+Joueurs	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_Player[1]	nombre		Endurance par niveau
+Joueurs	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_Player[7]	nombre		Poids par niveau
+Joueurs	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_Player[8]	nombre		Dégâts de mêlée par niveau
+Joueurs	game	/script/shootergame.shootergamemode	PerLevelStatsMultiplier_Player[9]	nombre		Vitesse par niveau (nécessite l'option de vitesse)
+Joueurs	game	/script/shootergame.shootergamemode	bAllowUnlimitedRespecs	bool	False	Réinitialisations de points illimitées
+Joueurs	gus	ServerSettings	AllowThirdPersonPlayer	bool	True	Vue à la troisième personne
+Joueurs	gus	ServerSettings	ServerCrosshair	bool	True	Afficher le viseur
+Joueurs	gus	ServerSettings	AllowHitMarkers	bool	True	Marqueurs de touche
+Joueurs	gus	ServerSettings	ShowMapPlayerLocation	bool	True	Position du joueur sur la carte
+Joueurs	gus	ServerSettings	ShowFloatingDamageText	bool	False	Afficher les dégâts flottants
+Joueurs	gus	ServerSettings	ServerForceNoHUD	bool	False	Masquer l'interface
+Joueurs	gus	ServerSettings	globalVoiceChat	bool	False	Chat vocal global
+Joueurs	gus	ServerSettings	ProximityChat	bool	False	Chat texte de proximité
+Joueurs	gus	ServerSettings	KickIdlePlayersPeriod	nombre	3600.0	Expulsion des joueurs inactifs (secondes)
+Jour, nuit et météo	gus	ServerSettings	DayCycleSpeedScale	nombre	1.0	Vitesse du cycle jour/nuit
+Jour, nuit et météo	gus	ServerSettings	DayTimeSpeedScale	nombre	1.0	Vitesse du jour (plus bas = jours plus longs)
+Jour, nuit et météo	gus	ServerSettings	NightTimeSpeedScale	nombre	1.0	Vitesse de la nuit (plus haut = nuits plus courtes)
+Jour, nuit et météo	gus	ServerSettings	DisableWeatherFog	bool	False	Désactiver le brouillard
+Structures et tribus	gus	ServerSettings	StructureDamageMultiplier	nombre	1.0	Dégâts des structures
+Structures et tribus	gus	ServerSettings	StructureResistanceMultiplier	nombre	1.0	Dégâts reçus par les structures (plus haut = plus fragiles)
+Structures et tribus	gus	ServerSettings	TheMaxStructuresInRange	nombre	10500	Structures maximum dans une zone
+Structures et tribus	gus	ServerSettings	DisableStructureDecayPvE	bool	False	PvE : les structures ne disparaissent jamais
+Structures et tribus	gus	ServerSettings	PvEStructureDecayPeriodMultiplier	nombre	1.0	PvE : délai de disparition des structures
+Structures et tribus	gus	ServerSettings	DisableDinoDecayPvE	bool	False	PvE : les dinos abandonnés restent à leur tribu
+Structures et tribus	gus	ServerSettings	AlwaysAllowStructurePickup	bool	False	Ramasser les structures à tout moment
+Structures et tribus	gus	ServerSettings	StructurePickupTimeAfterPlacement	nombre	30.0	Délai pour ramasser une structure (secondes)
+Structures et tribus	game	/script/shootergame.shootergamemode	bDisableStructurePlacementCollision	bool	False	Construire à travers le terrain
+Structures et tribus	gus	ServerSettings	PerPlatformMaxStructuresMultiplier	nombre	1.0	Structures maximum sur les selles plateformes
+Structures et tribus	gus	ServerSettings	AllowRaidDinoFeeding	bool	False	Pouvoir nourrir les titanosaures
+Structures et tribus	gus	ServerSettings	RandomSupplyCratePoints	bool	False	Largages à des endroits aléatoires
+Transferts et sauvegarde	gus	ServerSettings	noTributeDownloads	bool	False	Bloquer tous les transferts entrants
+Transferts et sauvegarde	gus	ServerSettings	PreventDownloadSurvivors	bool	False	Bloquer l'arrivée de personnages
+Transferts et sauvegarde	gus	ServerSettings	PreventDownloadItems	bool	False	Bloquer l'arrivée d'objets
+Transferts et sauvegarde	gus	ServerSettings	PreventDownloadDinos	bool	False	Bloquer l'arrivée de dinos
+Transferts et sauvegarde	gus	ServerSettings	PreventUploadSurvivors	bool	False	Bloquer le départ de personnages
+Transferts et sauvegarde	gus	ServerSettings	PreventUploadItems	bool	False	Bloquer le départ d'objets
+Transferts et sauvegarde	gus	ServerSettings	PreventUploadDinos	bool	False	Bloquer le départ de dinos
+Transferts et sauvegarde	gus	ServerSettings	AutoSavePeriodMinutes	nombre	15.0	Sauvegarde automatique (minutes)
+Transferts et sauvegarde	gus	ServerSettings	AdminLogging	bool	False	Afficher les commandes admin dans le chat
+Transferts et sauvegarde	gus	MessageOfTheDay	Message	texte		Message de bienvenue
+Transferts et sauvegarde	gus	MessageOfTheDay	Duration	nombre	20	Durée du message de bienvenue (secondes)
+Autres options (noms d'origine)	gus	ServerSettings	ActiveMapMod	texte		
+Autres options (noms d'origine)	gus	ServerSettings	ActiveMods	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	AdjustableMutagenSpawnDelayMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	AdminListURL	texte		
+Autres options (noms d'origine)	gus	ServerSettings	AllowBunkerModulesAboveGround	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowBunkerModulesInPreventionZones	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowBunkersInPreventionZones	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowCrateSpawnsOnTopOfStructures	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowCryoFridgeOnSaddle	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowDinoAIInsideBunkers	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	AllowFlyingStaminaRecovery	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowHideDamageSourceFromLogs	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	AllowMultipleAttachedC4	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowRidingDinosInsideBunkers	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	AllowSharedConnections	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AllowTekSuitPowersInGenesis	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AlwaysNotifyPlayerLeft	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	ArmadoggoDeathCooldown	nombre	3600	
+Autres options (noms d'origine)	gus	ServerSettings	AutoDestroyDecayedDinos	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	AutoDestroyOldStructuresMultiplier	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	AutoRestartIntervalSeconds	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	BabyCuddleLoseImprintQualitySpeedMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	BadWordListURL	texte		
+Autres options (noms d'origine)	gus	ServerSettings	BadWordWhiteListURL	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bAllowCustomRecipes	bool	True	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bAllowPlatformSaddleMultiFloors	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bAllowUnclaimDinos	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	BanListURL	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	BaseHexagonRewardMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	BaseTemperatureMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableDefaultMapItemSets	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableDinoRiding	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableDinoTaming	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableGenesisMissions	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableHexagonStore	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableLootCrates	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisablePhotoMode	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableWirelessCrafting	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableWirelessCraftingForDinos	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableWirelessCraftingForPlayers	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableWirelessCraftingForStructures	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bDisableWorldBuffs	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bEnableWorldBuffScaling	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	bFilterCharacterNames	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	bFilterChat	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	bFilterTribeNames	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bFlyerPlatformAllowUnalignedDinoBasing	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	bForceCanRideFliers	bool		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bGenesisUseStructuresPreventionVolumes	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bHardLimitTurretsInRange	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bHexStoreAllowOnlyEngramTradeOption	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bIgnoreStructuresPreventionVolumes	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bIncreasePvPRespawnInterval	bool	True	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bLimitTurretsInRange	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	BloodforgeReinforceExtraDurability	nombre	0.3	
+Autres options (noms d'origine)	gus	ServerSettings	BloodforgeReinforceResourceCostMultiplier	nombre	3.0	
+Autres options (noms d'origine)	gus	ServerSettings	BloodforgeReinforceSpeedMultiplier	nombre	0.1	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bOnlyAllowSpecifiedEngrams	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bPassiveDefensesDamageRiderlessDinos	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bPvEAllowTribeWarCancel	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bShowCreativeMode	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	BunkerUnderHPThresholdDmgMultiplier	nombre	0.05	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bUseCorpseLocator	bool	True	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bUseDinoLevelUpAnimations	bool	True	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bUseSingleplayerSettings	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	bUseTameLimitForStructuresOnly	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	ChatLogFileSplitIntervalSeconds	nombre	86400	
+Autres options (noms d'origine)	gus	ServerSettings	ChatLogFlushIntervalSeconds	nombre	86400	
+Autres options (noms d'origine)	gus	ServerSettings	ChatLogMaxAgeInDays	nombre	5	
+Autres options (noms d'origine)	gus	ServerSettings	ClampItemSpoilingTimes	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	ClampResourceHarvestDamage	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	CosmeticWhitelistOverride	texte		
+Autres options (noms d'origine)	gus	ServerSettings	CosmoWeaponAmmoReloadAmount	nombre	1	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	CraftingSkillBonusMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	CropDecaySpeedMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	CrossARKAllowForeignDinoDownloads	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	CryoHospitalHoursToDrainTorpor	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	CryoHospitalHoursToRegenFood	nombre	24.0	
+Autres options (noms d'origine)	gus	ServerSettings	CryoHospitalHoursToRegenHP	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	CryoHospitalMatingCooldownReduction	nombre	2.0	
+Autres options (noms d'origine)	gus	ServerSettings	CryopodNerfDamageMult	nombre	0.0099999998	
+Autres options (noms d'origine)	gus	ServerSettings	CryopodNerfDuration	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	CryopodNerfIncomingDamageMultPercent	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	CustomDynamicConfigUrl	texte		
+Autres options (noms d'origine)	gus	ServerSettings	CustomLiveTuningUrl	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	CustomRecipeEffectivenessMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	CustomRecipeSkillMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	DestroyTamesOverLevelClamp	nombre	0	
+Autres options (noms d'origine)	gus	ServerSettings	DestroyTamesOverTheSoftTameLimit	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	DinoHarvestingDamageMultiplier	nombre	3.2	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	DinoTurretDamageMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	DisableBurrowDecayTimers	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	DisableCryopodEnemyCheck	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	DisableCryopodFridgeRequirement	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	DisablePvEGamma	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	DontAlwaysNotifyPlayerJoined	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	DontRestoreBackup	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	EnableAFKKickPlayerCountPercent	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	EnableCryopodNerf	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	EnableCryoSicknessPVE	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	EnableExtraStructurePreventionVolumes	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	EnableMeshBitingProtection	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	EnablePvPGamma	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	EnemyAccessBunkerHPThreshold	nombre	0.25	
+Autres options (noms d'origine)	gus	ServerSettings	ExtinctionEventTimeInterval	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	FastDecayInterval	nombre	43200	
+Autres options (noms d'origine)	gus	ServerSettings	FastDecayUnsnappedCoreStructures	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	ForceAllStructureLocking	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	ForceGachaUnhappyInCaves	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	FreezeReaperPregnancy	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	FuelConsumptionIntervalMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	GlobalPoweredBatteryDurabilityDecreasePerSecond	nombre	3.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	HairGrowthSpeedMultiplier	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	HexagonCostMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	IgnoreLimitMaxStructuresInRangeTypeFlag	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	IgnorePVPMountedWeaponryRestrictions	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	ImplantSuicideCD	nombre	28800	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	IncreasePvPRespawnIntervalBaseAmount	nombre	60.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	IncreasePvPRespawnIntervalCheckPeriod	nombre	300.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	IncreasePvPRespawnIntervalMultiplier	nombre	2.0	
+Autres options (noms d'origine)	gus	ServerSettings	LimitBunkersPerTribe	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	LimitBunkersPerTribeNum	nombre	3	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	LimitGeneratorsNum	nombre	3	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	LimitGeneratorsRange	nombre	15000	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	LimitNonPlayerDroppedItemsCount	nombre	0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	LimitNonPlayerDroppedItemsRange	nombre	0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	LimitTurretsNum	nombre	100	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	LimitTurretsRange	nombre	10000.0	
+Autres options (noms d'origine)	gus	ServerSettings	LogChatMessages	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	MaxActiveCityOutposts	texte		
+Autres options (noms d'origine)	gus	ServerSettings	MaxActiveOutposts	texte		
+Autres options (noms d'origine)	gus	ServerSettings	MaxActiveResourceCaches	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	MaxAlliancesPerTribe	texte		
+Autres options (noms d'origine)	gus	ServerSettings	MaxCosmoWeaponAmmo	nombre	-1	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	MaxFallSpeedMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	MaxHexagonsPerCharacter	nombre	2000000000	
+Autres options (noms d'origine)	gus	ServerSettings	MaxStructuresInSmallRadius	nombre	0	
+Autres options (noms d'origine)	gus	ServerSettings	MaxStructuresToProcess	nombre	0	
+Autres options (noms d'origine)	gus	ServerSettings	MaxTamedDinos_SoftTameLimit	nombre	5000	
+Autres options (noms d'origine)	gus	ServerSettings	MaxTamedDinos_SoftTameLimit_CountdownForDeletionDuration	nombre	604800	
+Autres options (noms d'origine)	gus	ServerSettings	MaxTrainCars	nombre	8	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	MaxTribeLogs	nombre	400	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	MaxTribesPerAlliance	texte		
+Autres options (noms d'origine)	gus	ServerSettings	MaxTributeCharacters	nombre	10	
+Autres options (noms d'origine)	gus	ServerSettings	MaxTributeDinos	nombre	20	
+Autres options (noms d'origine)	gus	ServerSettings	MaxTributeItems	nombre	50	
+Autres options (noms d'origine)	gus	ServerSettings	MinDistanceBetweenBunkers	nombre	3000.0	
+Autres options (noms d'origine)	gus	ServerSettings	MinimumDinoReuploadInterval	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	NonPermanentDiseases	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	OnlyAutoDestroyCoreStructures	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	OnlyDecayUnsnappedCoreStructures	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	OutpostSigilRewardMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	OverrideMaxExperiencePointsDino	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	OverrideMaxExperiencePointsPlayer	texte		
+Autres options (noms d'origine)	gus	ServerSettings	OverrideStructurePlatformPrevention	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	OxygenSwimSpeedStatMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	PersonalTamedDinosSaddleStructureCost	nombre	0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	PhotoModeRangeLimit	nombre	3000	
+Autres options (noms d'origine)	gus	ServerSettings	PlatformSaddleBuildAreaBoundsMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	PlayerHarvestingDamageMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	PoopIntervalMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	PreventDiseases	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	PreventOfflinePvPConnectionInvincibleInterval	nombre	5.0	
+Autres options (noms d'origine)	gus	ServerSettings	PreventOutOfTribePinCodeUse	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	PreventSpawnAnimations	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	PvEDinoDecayPeriodMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	PvPDinoDecay	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	PvPStructureDecay	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	PvPZoneStructureDamageMultiplier	nombre	6.0	
+Autres options (noms d'origine)	gus	ServerSettings	RadiusStructuresInSmallRadius	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	RaidDinoCharacterFoodDrainMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	RCONServerGameLogBuffer	nombre	600.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	ResourceNoReplenishRadiusPlayers	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	ResourceNoReplenishRadiusStructures	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	ServerAutoForceRespawnWildDinosInterval	nombre	0.0	
+Autres options (noms d'origine)	gus	ServerSettings	ServerEnableMeshChecking	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	SpectatorPassword	texte		
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	StructureDamageRepairCooldown	nombre	180	
+Autres options (noms d'origine)	gus	ServerSettings	StructurePickupHoldDuration	nombre	0.5	
+Autres options (noms d'origine)	gus	ServerSettings	StructurePreventResourceRadiusMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	TamedDinoCharacterFoodDrainMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	TamedDinoTorporDrainMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	TribeLogDestroyedEnemyStructures	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	TribeNameChangeCooldown	nombre	15.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	TribeSlotReuseCooldown	nombre	0.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	TribeTowerBonusMultiplier	nombre	2.0	
+Autres options (noms d'origine)	gus	ServerSettings	TributeCharacterExpirationSeconds	nombre	0	
+Autres options (noms d'origine)	gus	ServerSettings	TributeDinoExpirationSeconds	nombre	86400	
+Autres options (noms d'origine)	gus	ServerSettings	TributeItemExpirationSeconds	nombre	86400	
+Autres options (noms d'origine)	gus	ServerSettings	UpdateAllowedCheatersInterval	nombre	600.0	
+Autres options (noms d'origine)	gus	ServerSettings	UseAstraeosTraversalBuff	bool	True	
+Autres options (noms d'origine)	gus	ServerSettings	UseCharacterTracker	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	UseCorpseLifeSpanMultiplier	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	UseExclusiveList	bool	False	
+Autres options (noms d'origine)	gus	ServerSettings	UseOptimizedHarvestingHealth	bool	False	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	WildDinoCharacterFoodDrainMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	WildDinoTorporDrainMultiplier	nombre	1.0	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	WirelessCraftingRangeOverride	nombre	3000	
+Autres options (noms d'origine)	gus	ServerSettings	WorldBossKingKaijuSpawnTime	texte	19:00:00	
+Autres options (noms d'origine)	game	/script/shootergame.shootergamemode	WorldBuffScalingEfficacy	nombre	1.0	
+Autres options (noms d'origine)	gus	ServerSettings	YoungIceFoxDeathCooldown	nombre	3600	

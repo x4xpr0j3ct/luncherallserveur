@@ -1,0 +1,424 @@
+// Luncher Serveur : installe, surveille et met à jour des serveurs de jeux
+// sous Windows Server et Debian/Ubuntu.
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+var version = "1.0.0"
+
+// dataDirs : dossiers modifiables par le compte de service.
+var dataDirs = []string{"servers", "config", "state", "control", "logs", "backups", "steamcmd", "java", "proton", "hytale", "tmp", "home"}
+
+func binPath() string { return filepath.Join(baseDir, "bin", exeName) }
+
+func hostName() string {
+	h, _ := os.Hostname()
+	return h
+}
+
+const usage = `Luncher Serveur %s
+
+  luncher                              ouvre le menu
+  luncher installer <n° ou nom>        installe tout automatiquement
+      --eula                           accepte le contrat Minecraft (obligatoire pour Minecraft)
+      --discord LIEN                   active les messages Discord
+      --nom, --mdp, --joueurs, --port, --ram (Mo), --carte
+      --version (Minecraft), --redemarrage HH:MM
+      --questions                      demande chaque réglage
+      --force                          continue même si le disque est trop petit
+
+  luncher statut                       état de tous les serveurs
+  luncher demarrer|arreter|redemarrer|maj|sauvegarder <jeu>
+  luncher ouvrir-ports|fermer-ports <jeu>
+  luncher journal <jeu>                journal en direct
+  luncher infos <jeu>                  adresse et mots de passe
+  luncher commande <jeu> <texte>       envoie une commande au jeu
+  luncher discord LIEN                 configure Discord (vide = désactive)
+  luncher hytale-code [--nouveau]      affiche le lien et le code de connexion Hytale
+  luncher ark-mode pvp|pve|horaires [début fin]
+  luncher ark-reglage OPTION VALEUR    ex. : ark-reglage TamingSpeedMultiplier 5
+  luncher ark-ini utilisateur|jeu      ouvre GameUserSettings.ini ou Game.ini
+  luncher desinstaller <jeu>
+
+  Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale
+`
+
+func main() {
+	prepareConsole()
+	args := os.Args[1:]
+	code := 0
+	func() {
+		defer func() {
+			if r := recover(); r == errEOF {
+				fmt.Println()
+				if len(args) > 0 {
+					bad(errors.New("une réponse était attendue au clavier"))
+					code = 1
+				}
+			} else if r != nil {
+				panic(r)
+			}
+		}()
+		if err := dispatch(args); err != nil {
+			bad(err)
+			code = 1
+		}
+	}()
+	if useColor && !(len(args) > 0 && args[0] == "superviser") {
+		if ownWindow() && isAdmin() { // sinon la fenêtre Windows se fermerait avant la lecture
+			fmt.Print("\n  Entrée pour fermer")
+			_, _ = stdin.ReadString('\n')
+		}
+		fmt.Print("\x1b[0m")
+	}
+	os.Exit(code)
+}
+
+func dispatch(args []string) error {
+	cmd := ""
+	if len(args) > 0 {
+		cmd = strings.ToLower(args[0])
+		args = args[1:]
+	}
+	switch cmd {
+	case "aide", "help", "--help", "-h":
+		fmt.Printf(usage, version)
+		return nil
+	case "version", "--version":
+		fmt.Println(version)
+		return nil
+	case "configurations":
+		specsTable()
+		return nil
+	}
+	if cmd != "superviser" && !isAdmin() {
+		if runtime.GOOS == "windows" {
+			fmt.Println("  Demande des droits administrateur...")
+		}
+		return elevate(os.Args[1:])
+	}
+	if cmd == "" {
+		mainMenu()
+		return nil
+	}
+	if cmd == "statut" {
+		for _, g := range games {
+			fmt.Printf("  %s %s %s %s\n", itoa(g.Num), pad(g.Name, 25), pad(statusLabel(g), 14), loadState(g).Installed)
+		}
+		return nil
+	}
+	if cmd == "discord" {
+		url := ""
+		if len(args) > 0 {
+			url = args[0]
+		}
+		if err := setDiscord(url); err != nil {
+			return err
+		}
+		ok("Discord mis à jour.")
+		return nil
+	}
+	if cmd == "hytale-code" {
+		return hytaleCode(slices.Contains(args, "--nouveau"))
+	}
+	if strings.HasPrefix(cmd, "ark-") {
+		return arkCommand(cmd, args)
+	}
+	if len(args) == 0 {
+		return fmt.Errorf("précisez le jeu (numéro ou nom) ; aide : luncher aide")
+	}
+	g := findGame(args[0])
+	if g == nil {
+		return fmt.Errorf("jeu inconnu : %s (choisissez de 1 à %d)", args[0], len(games))
+	}
+	args = args[1:]
+	switch cmd {
+	case "superviser":
+		return superviseMain(g)
+	case "ouvrir-ports-demarrage": // appelé par systemd avant chaque démarrage
+		c, err := loadConfig(g)
+		if err != nil {
+			return err
+		}
+		if !c.PortsOpen {
+			return nil
+		}
+		return applyPorts(g, c, false)
+	case "installer", "install":
+		o, err := parseInstall(args)
+		if err != nil {
+			return err
+		}
+		return install(g, o)
+	case "demarrer", "start":
+		return doStart(g)
+	case "arreter", "stop":
+		return doStop(g)
+	case "redemarrer", "restart":
+		return doControl(g, "restart")
+	case "maj", "update":
+		return doControl(g, "update")
+	case "sauvegarder", "backup":
+		return doControl(g, "backup")
+	case "ouvrir-ports":
+		return setPorts(g, true, false)
+	case "fermer-ports":
+		return setPorts(g, false, false)
+	case "journal", "logs":
+		return followLog(g, false)
+	case "infos":
+		return showInfo(g)
+	case "commande":
+		if !serviceActive(g) {
+			return errors.New("le serveur est arrêté")
+		}
+		return sendControl(g, "cmd", strings.Join(args, " "))
+	case "desinstaller":
+		return uninstall(g)
+	}
+	return fmt.Errorf("commande inconnue : %s ; aide : luncher aide", cmd)
+}
+
+func arkCommand(cmd string, args []string) error {
+	g := findGame("ark")
+	if err := needInstalled(g); err != nil {
+		return err
+	}
+	var err error
+	switch {
+	case cmd == "ark-mode" && len(args) == 1 && args[0] != "horaires":
+		err = arkMode(args[0], "", "")
+	case cmd == "ark-mode" && len(args) == 3:
+		err = arkMode(args[0], args[1], args[2])
+	case cmd == "ark-reglage" && len(args) == 2:
+		err = arkSet([][2]string{{args[0], args[1]}})
+	case cmd == "ark-ini" && len(args) == 1 && args[0] == "utilisateur":
+		err = arkEdit("gus")
+	case cmd == "ark-ini" && len(args) == 1 && args[0] == "jeu":
+		err = arkEdit("game")
+	default:
+		return errors.New("syntaxe : ark-mode pvp|pve|horaires 20:00 08:00 · ark-reglage OPTION VALEUR · ark-ini utilisateur|jeu")
+	}
+	if err == nil {
+		ok("Enregistré. Pour appliquer : luncher redemarrer ark")
+	}
+	return err
+}
+
+type installOpts struct {
+	Ask, EULA, Force                           bool
+	Name, Password, Discord, World, Ver, Daily string
+	Players, Port, RAM                         int
+	hasPassword                                bool
+}
+
+func parseInstall(args []string) (o installOpts, err error) {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		switch a {
+		case "--eula":
+			o.EULA = true
+			continue
+		case "--force":
+			o.Force = true
+			continue
+		case "--questions":
+			o.Ask = true
+			continue
+		}
+		if i+1 >= len(args) {
+			return o, fmt.Errorf("option inconnue ou valeur manquante : %s", a)
+		}
+		i++
+		v := args[i]
+		num := func(p *int) {
+			if *p, err = strconv.Atoi(v); err != nil {
+				err = fmt.Errorf("%s : nombre attendu", a)
+			}
+		}
+		switch a {
+		case "--nom":
+			o.Name = v
+		case "--mdp":
+			o.Password, o.hasPassword = v, true
+		case "--discord":
+			o.Discord = v
+		case "--carte":
+			o.World = v
+		case "--version":
+			o.Ver = v
+		case "--redemarrage":
+			o.Daily = v
+		case "--joueurs":
+			num(&o.Players)
+		case "--port":
+			num(&o.Port)
+		case "--ram":
+			num(&o.RAM)
+		default:
+			return o, fmt.Errorf("option inconnue : %s", a)
+		}
+		if err != nil {
+			return
+		}
+	}
+	return
+}
+
+// install fait tout : vérifications, compte, dépendances, ports, service, téléchargement.
+func install(g *Game, o installOpts) error {
+	if runtime.GOARCH != "amd64" {
+		return errors.New("un processeur 64 bits Intel/AMD est nécessaire")
+	}
+	step("1/6 Vérification de la machine pour %s", g.Name)
+	if !checkSpecs(g) && !o.Force && installedVersion(g) == "" {
+		return errors.New("espace disque insuffisant (option --force pour continuer quand même)")
+	}
+	c, err := loadConfig(g)
+	if os.IsNotExist(err) {
+		c, err = defaultConfig(g), nil
+	}
+	if err != nil {
+		return err
+	}
+	set := func(dst *string, v string) {
+		if v != "" {
+			*dst = v
+		}
+	}
+	setInt := func(dst *int, v int) {
+		if v != 0 {
+			*dst = v
+		}
+	}
+	set(&c.Name, o.Name)
+	set(&c.World, o.World)
+	set(&c.DailyRestart, o.Daily)
+	if o.hasPassword {
+		c.Password = o.Password
+	}
+	if g.ID == "minecraft" {
+		set(&c.Version, o.Ver)
+	}
+	setInt(&c.MaxPlayers, o.Players)
+	setInt(&c.RAMMB, o.RAM)
+	if o.Port != 0 {
+		c.Ports["game"] = o.Port
+	}
+	if o.Ask {
+		askSettings(g, c)
+	}
+	if g.ID == "minecraft" && !c.EULA {
+		if !o.EULA {
+			fmt.Println("  Contrat Minecraft : https://aka.ms/MinecraftEULA")
+			if !confirm("Acceptez-vous ce contrat ?") {
+				return errors.New("sans cet accord, Mojang n'autorise pas l'installation")
+			}
+		}
+		c.EULA = true
+	}
+	if err := c.validate(g); err != nil {
+		return err
+	}
+	if o.Discord != "" {
+		if err := checkWebhook(o.Discord); err != nil {
+			return err
+		}
+	}
+
+	step("2/6 Préparation des dossiers et du compte de service")
+	self, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if err := setupHost(self); err != nil {
+		return err
+	}
+	if err := saveConfig(g, c); err != nil {
+		return err
+	}
+	ok("%s", baseDir)
+	if o.Discord != "" {
+		if err := setDiscord(o.Discord); err != nil {
+			warn("%v", err)
+		} else {
+			ok("Discord relié")
+		}
+	}
+	step("3/6 Composants nécessaires")
+	if err := installDeps(g, os.Stdout); err != nil {
+		return err
+	}
+	ok("Composants installés")
+	step("4/6 Ouverture des ports")
+	if err := applyPorts(g, c, true); err != nil {
+		warn("%v", err)
+	}
+	step("5/6 Service automatique")
+	if err := serviceInstall(g); err != nil {
+		return err
+	}
+	running := serviceActive(g)
+	if err := serviceStart(g); err != nil {
+		return err
+	}
+	ok("Relance après plantage, mise à jour ou redémarrage de la machine : activée")
+	if running {
+		ok("Déjà en service : redémarrez-le pour appliquer les nouveaux réglages.")
+		return showInfo(g)
+	}
+	step("6/6 Téléchargement et premier démarrage (de 5 à 40 minutes selon le jeu)")
+	if err := followLog(g, true); err != nil {
+		warn("%v", err)
+		fmt.Println("  Suivre la suite : luncher journal", g.ID)
+	} else {
+		ok("%s est EN LIGNE", g.Name)
+		if g.ID == "hytale" {
+			fmt.Println("  Dernière étape : validez la connexion du serveur avec « luncher hytale-code ».")
+		}
+	}
+	return showInfo(g)
+}
+
+// installSelf copie le programme dans son dossier définitif.
+func installSelf(self string) error {
+	dst := binPath()
+	a, err := os.Stat(self)
+	if err != nil {
+		return err
+	}
+	if b, err := os.Stat(dst); err == nil {
+		if os.SameFile(a, b) {
+			return nil
+		}
+		// les services utilisent peut-être l'ancienne version : on l'écarte sans l'écraser
+		_ = os.Remove(dst + ".ancien")
+		if err := os.Rename(dst, dst+".ancien"); err != nil {
+			return err
+		}
+	}
+	in, err := os.Open(self)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(out, in)
+	if e := out.Close(); err == nil {
+		err = e
+	}
+	return err
+}
