@@ -275,6 +275,14 @@ func (s *Supervisor) play(ctx context.Context) (string, error) {
 	if err := writeGameFiles(s.g, s.c); err != nil {
 		return "", err
 	}
+	if s.g.ID == "valheim" {
+		if err := syncValheim(ctx, s.g, s.c, s.outputLog("mods")); err != nil {
+			if ctx.Err() != nil {
+				return "", ctx.Err()
+			}
+			s.notify(orange, "⚠️ "+s.g.Name+" : mods incomplets", err.Error())
+		}
+	}
 	spec, err := s.g.launch(s.c)
 	if err != nil {
 		return "", err

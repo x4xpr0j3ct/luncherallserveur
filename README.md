@@ -139,6 +139,7 @@ Windows Server :
 - Le mot de passe doit faire au moins 5 caractères et ne pas figurer dans le nom du serveur.
 - En jeu : **Rejoindre une partie > Ajouter un serveur**, puis entrez `IP_DU_VPS:2456`.
 - Pour les joueurs Xbox et Game Pass : `sudo luncher`, puis `5`, puis **Modifier les réglages** et activez le crossplay.
+- Pour ajouter des mods : [mods Valheim](#mods-valheim).
 
 ### 6. Enshrouded
 
@@ -418,6 +419,7 @@ Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**,
 | Palworld | À déposer à la main, **Windows Server seulement** |
 | Minecraft | À déposer à la main, après avoir activé Fabric |
 | Rust | Pas sur CurseForge : [plugins uMod](#mods-rust), automatiques par leur nom |
+| Valheim | Pas sur CurseForge : [mods Thunderstore](#mods-valheim), automatiques par leur nom |
 | Autres jeux | Pas gérés par ce programme |
 
 ### Mods ARK
@@ -752,6 +754,93 @@ La première ligne vaut pour tous les joueurs, la seconde pour une seule personn
 
 </details>
 
+### Mods Valheim
+
+Les mods Valheim viennent de [Thunderstore](https://thunderstore.io/c/valheim/). Ils n'ont **pas d'ID** : on utilise leur nom.
+
+Dans le menu : `sudo luncher`, puis `5`, puis **Mods (Thunderstore)**. Tapez les noms voulus.
+
+Ou en commande :
+
+```bash
+sudo luncher mods valheim ajouter ServersideQoL ServersideQoL_JustSleep
+```
+
+Le programme installe BepInEx (qui charge les mods), les mods et ceux dont ils dépendent, puis redémarre le serveur. Pour un mod qui n'est pas dans la liste, tapez `Auteur-Nom`, comme dans l'adresse de sa page.
+
+**Qui doit installer le mod ?**
+
+- **Serveur seulement** : les joueurs n'ont rien à faire, même sur console.
+- **Serveur et chaque joueur** : chaque joueur installe le même mod, dans la même version, avec [r2modman](https://thunderstore.io/package/ebkr/r2modman/). Sinon, il risque de ne pas pouvoir se connecter. Impossible sur console.
+
+À savoir :
+
+- **Avant d'ajouter un mod de contenu**, faites une sauvegarde : `sudo luncher sauvegarder valheim`. Si vous le retirez plus tard, ses objets et ses constructions disparaissent du monde.
+- **Réglages** : dans `/opt/luncher/servers/valheim/BepInEx/config` (Windows : `C:\LuncherServeur\servers\valheim\BepInEx\config`). Ils sont créés au premier démarrage avec le mod.
+- **Versions** : elles ne changent pas toutes seules, pour rester les mêmes que chez les joueurs. Pour prendre les dernières : `sudo luncher mods valheim maj`.
+- **Retirer** : `sudo luncher mods valheim retirer EpicLoot`. **Tout couper** : `sudo luncher mods valheim desactiver`.
+- **Après une mise à jour de Valheim**, un mod peut bloquer le serveur. Lancez `maj`, ou `desactiver` en attendant.
+
+<details><summary><b>Voir les 36 mods Valheim</b></summary>
+
+**Serveur seulement : les joueurs n'ont rien à installer**
+
+| Nom | Utilité |
+|---|---|
+| [`ArgusMagnus-ServersideQoL`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL/) | Base des mods ServersideQoL ci-dessous |
+| [`ArgusMagnus-ServersideQoL_AutoStore`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_AutoStore/) | Range les objets dans les coffres proches |
+| [`ArgusMagnus-ServersideQoL_AutoProcess`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_AutoProcess/) | Remplit fours et moulins tout seul |
+| [`ArgusMagnus-ServersideQoL_ContainerSigns`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_ContainerSigns/) | Panneaux sur les coffres |
+| [`ArgusMagnus-ServersideQoL_AutoDoors`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_AutoDoors/) | Ferme les portes toutes seules |
+| [`ArgusMagnus-ServersideQoL_AutoMapTables`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_AutoMapTables/) | Cartes mises à jour toutes seules |
+| [`ArgusMagnus-ServersideQoL_TameAssist`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_TameAssist/) | Aide pour les animaux apprivoisés |
+| [`ArgusMagnus-ServersideQoL_SmartDefense`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_SmartDefense/) | Balistes qui épargnent les joueurs |
+| [`ArgusMagnus-ServersideQoL_JustSleep`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_JustSleep/) | Vote pour passer la nuit |
+| [`ArgusMagnus-ServersideQoL_PortalProgression`](https://thunderstore.io/c/valheim/p/ArgusMagnus/ServersideQoL_PortalProgression/) | Minerais dans les portails selon les boss |
+| [`nwesterhausen-DiscordConnector`](https://thunderstore.io/c/valheim/p/nwesterhausen/DiscordConnector/) | Événements du jeu sur Discord |
+| [`DooDesch-ServerPasswordOnce`](https://thunderstore.io/c/valheim/p/DooDesch/ServerPasswordOnce/) | Mot de passe demandé une seule fois |
+| [`JereKuusela-Cron_Job`](https://thunderstore.io/c/valheim/p/JereKuusela/Cron_Job/) | Commandes automatiques programmées |
+| [`JereKuusela-Expand_World_Prefabs`](https://thunderstore.io/c/valheim/p/JereKuusela/Expand_World_Prefabs/) | Règles d'apparition (avancé) |
+
+**Serveur et administrateur seulement**
+
+| Nom | Utilité |
+|---|---|
+| [`JereKuusela-Server_devcommands`](https://thunderstore.io/c/valheim/p/JereKuusela/Server_devcommands/) | Commandes pour les administrateurs |
+| [`JereKuusela-Upgrade_World`](https://thunderstore.io/c/valheim/p/JereKuusela/Upgrade_World/) | Ajoute du contenu aux zones explorées |
+
+**Serveur et chaque joueur : confort**
+
+| Nom | Utilité |
+|---|---|
+| [`Advize-PlantEverything`](https://thunderstore.io/c/valheim/p/Advize/PlantEverything/) | Planter baies, champignons, arbres |
+| [`shudnal-ExtraSlots`](https://thunderstore.io/c/valheim/p/shudnal/ExtraSlots/) | Emplacements d'inventaire en plus |
+| [`Vapok-AdventureBackpacks`](https://thunderstore.io/c/valheim/p/Vapok/AdventureBackpacks/) | Sacs à dos |
+| [`MSchmoecker-MultiUserChest`](https://thunderstore.io/c/valheim/p/MSchmoecker/MultiUserChest/) | Coffre ouvert à plusieurs |
+| [`SpikeHimself-XPortal`](https://thunderstore.io/c/valheim/p/SpikeHimself/XPortal/) | Choisir la destination des portails |
+| [`OdinPlus-TeleportEverything`](https://thunderstore.io/c/valheim/p/OdinPlus/TeleportEverything/) | Téléporter animaux, chariots, bateaux |
+| [`MathiasDecrock-PlanBuild`](https://thunderstore.io/c/valheim/p/MathiasDecrock/PlanBuild/) | Plans de construction à copier |
+| [`TastyChickenLegs-AutomaticFuel`](https://thunderstore.io/c/valheim/p/TastyChickenLegs/AutomaticFuel/) | Feux et fours alimentés tout seuls |
+| [`Searica-AdvancedTerrainModifiers`](https://thunderstore.io/c/valheim/p/Searica/AdvancedTerrainModifiers/) | Terrassement plus précis |
+| [`Grantapher-ValheimPlus_Grantapher_Temporary`](https://thunderstore.io/c/valheim/p/Grantapher/ValheimPlus_Grantapher_Temporary/) | Valheim Plus : très nombreux réglages |
+
+**Serveur et chaque joueur : contenu**
+
+| Nom | Utilité |
+|---|---|
+| [`RandyKnapp-EpicLoot`](https://thunderstore.io/c/valheim/p/RandyKnapp/EpicLoot/) | Objets magiques et enchantements |
+| [`Therzie-Warfare`](https://thunderstore.io/c/valheim/p/Therzie/Warfare/) | Nouvelles armes |
+| [`Therzie-Armory`](https://thunderstore.io/c/valheim/p/Therzie/Armory/) | Nouvelles armures |
+| [`Therzie-Monstrum`](https://thunderstore.io/c/valheim/p/Therzie/Monstrum/) | Nouveaux monstres |
+| [`OdinPlus-OdinArchitect`](https://thunderstore.io/c/valheim/p/OdinPlus/OdinArchitect/) | Nouvelles constructions |
+| [`Marlthon-OdinShip`](https://thunderstore.io/c/valheim/p/Marlthon/OdinShip/) | Nouveaux bateaux |
+| [`Marlthon-SeaAnimals`](https://thunderstore.io/c/valheim/p/Marlthon/SeaAnimals/) | Animaux marins |
+| [`RockerKitten-BoneAppetit`](https://thunderstore.io/c/valheim/p/RockerKitten/BoneAppetit/) | Nouveaux plats |
+| [`shudnal-Seasons`](https://thunderstore.io/c/valheim/p/shudnal/Seasons/) | Quatre saisons |
+| [`warpalicious-More_World_Locations_AIO`](https://thunderstore.io/c/valheim/p/warpalicious/More_World_Locations_AIO/) | Nouveaux lieux et donjons |
+
+</details>
+
 Les noms et les ID ont été vérifiés le 22 décembre 2026.
 
 ## Toutes les commandes
@@ -773,6 +862,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher mods ark` | Liste des mods et de leur ID |
 | `sudo luncher mods minecraft activer` ou `desactiver` | Fabric, pour les mods Minecraft |
 | `sudo luncher mods rust ajouter` ou `retirer` + nom | Plugins Rust |
+| `sudo luncher mods valheim ajouter` ou `retirer` + nom | Mods Valheim |
 | `sudo luncher maj fs25` | Farming Simulator : mise à jour ou nouvelle clé |
 | `sudo luncher desinstaller palworld` | Supprime le serveur, garde les sauvegardes |
 | `sudo luncher aide` | Toutes les options |

@@ -40,8 +40,10 @@ type GameConfig struct {
 	Public        bool           `json:"public"`
 	Crossplay     bool           `json:"crossplay"`
 	Version       string         `json:"version,omitempty"`
-	Fabric        bool           `json:"fabric,omitempty"` // Minecraft : charge les mods
-	Oxide         bool           `json:"oxide,omitempty"`  // Rust : charge les plugins
+	Fabric        bool           `json:"fabric,omitempty"`       // Minecraft : charge les mods
+	Oxide         bool           `json:"oxide,omitempty"`        // Rust : charge les plugins
+	BepInEx       bool           `json:"bepinex,omitempty"`      // Valheim : charge les mods
+	ThunderMods   []string       `json:"mods_valheim,omitempty"` // Auteur-Nom
 	EULA          bool           `json:"eula_acceptee,omitempty"`
 	AutoUpdate    bool           `json:"mise_a_jour_auto"`
 	CheckMinutes  int            `json:"verification_minutes"`
@@ -136,6 +138,11 @@ func (c *GameConfig) validate(g *Game) error {
 			return errors.New("Valheim : mot de passe de 5 caractères minimum, absent du nom du serveur")
 		}
 		c.Ports["query"], c.Ports["crossplay"] = c.Ports["game"]+1, c.Ports["game"]+2
+	}
+	for _, m := range c.ThunderMods {
+		if !reThunder.MatchString(m) {
+			return fmt.Errorf("nom de mod invalide : %s", m)
+		}
 	}
 	if g.ID == "enshrouded" && c.Password == c.AdminPassword {
 		return errors.New("Enshrouded : les deux mots de passe doivent être différents")

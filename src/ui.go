@@ -262,7 +262,7 @@ func gameMenu(g *Game) {
 				items = append(items, item{"Récupérer le code de connexion Hytale", func() error { return hytaleCode(false) }})
 			}
 			if len(modList(g)) > 0 {
-				items = append(items, item{map[bool]string{true: "Plugins (uMod)", false: "Mods CurseForge"}[g.ID == "rust"], func() error { return modsMenu(g) }})
+				items = append(items, item{modsLabel(g), func() error { return modsMenu(g) }})
 			}
 		}
 		for i, it := range items {

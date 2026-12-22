@@ -109,8 +109,8 @@ type plugin struct {
 	Checksum string `json:"latest_release_version_checksum"`
 }
 
-// umodJSON patiente quand uMod répond « trop de demandes ».
-func umodJSON(ctx context.Context, url string, v any) (err error) {
+// patientJSON patiente quand le site répond « trop de demandes ».
+func patientJSON(ctx context.Context, url string, v any) (err error) {
 	for try := range 5 {
 		if try > 0 {
 			sleep(ctx, 15*time.Second)
@@ -148,7 +148,7 @@ func searchPlugin(ctx context.Context, name, query string) (p plugin, err error)
 			Last int `json:"last_page"`
 		}
 		q := url.Values{"query": {query}, "page": {itoa(page)}, "sort": {"title"}, "sortdir": {"asc"}, "categories[0]": {"rust"}}
-		if err = umodJSON(ctx, "https://umod.org/plugins/search.json?"+q.Encode(), &r); err != nil {
+		if err = patientJSON(ctx, "https://umod.org/plugins/search.json?"+q.Encode(), &r); err != nil {
 			return
 		}
 		for _, x := range r.Data {

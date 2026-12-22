@@ -15,7 +15,8 @@ import (
 
 // Mods CurseForge. ARK télécharge lui-même les mods à partir de leur numéro.
 // Pour Hytale et Palworld, les fichiers se téléchargent sur CurseForge : la liste
-// donne les numéros et le dossier où les déposer. Rust : voir rust.go.
+// donne les numéros et le dossier où les déposer. Rust : voir rust.go,
+// Valheim : voir valheim.go.
 
 //go:embed mods.tsv
 var modsTSV string
@@ -52,6 +53,9 @@ func modsArg(c *GameConfig) []string {
 func modsHelp(g *Game) []string {
 	if g.ID == "rust" {
 		return rustModsHelp()
+	}
+	if g.ID == "valheim" {
+		return valheimModsHelp()
 	}
 	if g.ID == "hytale" {
 		return []string{
@@ -91,6 +95,10 @@ func modsHelp(g *Game) []string {
 func printMods(g *Game, c *GameConfig) {
 	if g.ID == "rust" {
 		printPlugins(g)
+		return
+	}
+	if g.ID == "valheim" {
+		printThunder(g, c)
 		return
 	}
 	cat, known := "", map[int]bool{}
@@ -162,6 +170,16 @@ func modsCommand(g *Game, args []string) error {
 		}
 		return nil
 	}
+	if g.ID == "valheim" {
+		switch {
+		case len(args) == 1 && args[0] == "maj":
+			return renewThunder(g)
+		case len(args) > 1 && (args[0] == "ajouter" || args[0] == "retirer"):
+			return changeThunder(g, args[0], args[1:])
+		case len(args) != 1 || (args[0] != "activer" && args[0] != "desactiver"):
+			return errors.New("syntaxe : luncher mods valheim ajouter|retirer NOM [NOM...], maj, activer ou desactiver")
+		}
+	}
 	if g.ID == "rust" {
 		switch {
 		case len(args) == 1 && args[0] == "maj":
@@ -177,7 +195,7 @@ func modsCommand(g *Game, args []string) error {
 			return errors.New("syntaxe : luncher mods rust ajouter|retirer NOM [NOM...], maj, activer ou desactiver")
 		}
 	}
-	if (g.ID == "minecraft" || g.ID == "rust") && len(args) == 1 && (args[0] == "activer" || args[0] == "desactiver") {
+	if slices.Contains([]string{"minecraft", "rust", "valheim"}, g.ID) && len(args) == 1 && (args[0] == "activer" || args[0] == "desactiver") {
 		return setLoader(g, args[0] == "activer")
 	}
 	if g.ID != "ark" {
@@ -204,6 +222,13 @@ func loaderStatus(g *Game, c *GameConfig) {
 			fmt.Println("   Oxide n'est pas activé : il le sera au premier plugin ajouté.")
 		}
 	}
+	if g.ID == "valheim" {
+		if c.BepInEx {
+			ok("BepInEx activé")
+		} else {
+			fmt.Println("   BepInEx n'est pas activé : il le sera au premier mod ajouté.")
+		}
+	}
 	if g.ID != "minecraft" {
 		return
 	}
@@ -214,7 +239,7 @@ func loaderStatus(g *Game, c *GameConfig) {
 	}
 }
 
-// setLoader active ou coupe Fabric (Minecraft) ou Oxide (Rust) ; le superviseur réinstalle le serveur au démarrage suivant.
+// setLoader active ou coupe Fabric (Minecraft), Oxide (Rust) ou BepInEx (Valheim) ; le superviseur réinstalle le serveur au démarrage suivant.
 func setLoader(g *Game, on bool) error {
 	if err := needInstalled(g); err != nil {
 		return err
@@ -228,11 +253,17 @@ func setLoader(g *Game, on bool) error {
 			return err
 		}
 	}
-	c.Fabric, c.Oxide = on && g.ID == "minecraft", on && g.ID == "rust"
+	c.Fabric, c.Oxide, c.BepInEx = on && g.ID == "minecraft", on && g.ID == "rust", on && g.ID == "valheim"
 	if err := saveConfig(g, c); err != nil {
 		return err
 	}
-	if g.ID == "rust" {
+	if g.ID == "valheim" {
+		if on {
+			ok("BepInEx activé.")
+		} else {
+			ok("BepInEx coupé : les mods et leurs réglages sont gardés.")
+		}
+	} else if g.ID == "rust" {
 		if on {
 			ok("Oxide activé : installation au redémarrage du serveur, comptez quelques minutes.")
 		} else {
@@ -254,6 +285,8 @@ func modsMenu(g *Game) error {
 	title := " · Mods CurseForge"
 	if g.ID == "rust" {
 		title = " · Plugins uMod"
+	} else if g.ID == "valheim" {
+		title = " · Mods Thunderstore"
 	}
 	for {
 		header(g.Name + title)
@@ -267,12 +300,16 @@ func modsMenu(g *Game) error {
 			for _, l := range modsHelp(g) {
 				fmt.Println("   " + l)
 			}
-			if g.ID == "rust" {
+			if g.ID == "rust" || g.ID == "valheim" {
 				names := strings.FieldsFunc(ask("Nom à ajouter ou à retirer (0 pour finir) :"), func(r rune) bool { return r == ' ' || r == ',' })
 				if len(names) == 0 || names[0] == "0" {
 					return nil
 				}
-				if err := changePlugins(g, "", names); err != nil {
+				change := changePlugins
+				if g.ID == "valheim" {
+					change = changeThunder
+				}
+				if err := change(g, "", names); err != nil {
 					bad(err)
 				}
 				pause()
@@ -303,4 +340,14 @@ func modsMenu(g *Game) error {
 		return doControl(g, "restart")
 	}
 	return nil
+}
+
+func modsLabel(g *Game) string {
+	switch g.ID {
+	case "rust":
+		return "Plugins (uMod)"
+	case "valheim":
+		return "Mods (Thunderstore)"
+	}
+	return "Mods CurseForge"
 }

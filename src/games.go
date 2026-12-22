@@ -77,7 +77,7 @@ var games = []*Game{
 			{"crossplay", 2458, "UDP", "Crossplay", false}},
 		Specs: Specs{4, 8, 2, 4, 5, 15}, MaxPlayers: 10, LimitSlots: 10,
 		World: "Monde", WorldLabel: "Nom du monde",
-		Saves: []string{"sauvegardes"}, AptPkgs: []string{"libatomic1", "libpulse0"},
+		Saves: []string{"sauvegardes", "BepInEx/config"}, AptPkgs: []string{"libatomic1", "libpulse0"},
 		Notes: "Les ports 2457 et 2458 suivent toujours le port principal (+1 et +2)."},
 	{Num: 6, ID: "enshrouded", Name: "Enshrouded", SteamApp: "2278520", WindowsBin: true,
 		Ports: []Port{{"game", 15637, "UDP", "Connexion et requêtes Steam", false}},
@@ -209,7 +209,13 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 		}
 		s.Env = append(s.Env, "SteamAppId=892970")
 		if !win {
-			s.Env = append(s.Env, "LD_LIBRARY_PATH="+filepath.Join(d, "linux64"))
+			libs := filepath.Join(d, "linux64")
+			if c.BepInEx && fileExists(bepinexLib(g)) { // comme start_server_bepinex.sh
+				libs = filepath.Join(d, "doorstop_libs") + ":" + libs
+				s.Env = append(s.Env, "DOORSTOP_ENABLED=1", "LD_PRELOAD=libdoorstop_x64.so",
+					"DOORSTOP_TARGET_ASSEMBLY="+filepath.Join(d, "BepInEx", "core", "BepInEx.Preloader.dll"))
+			}
+			s.Env = append(s.Env, "LD_LIBRARY_PATH="+libs)
 		}
 	case "enshrouded":
 		s.Dir = d

@@ -132,3 +132,39 @@ rust	Événements et boutique	0	GuardedCrate|	Caisses gardées par des scientifi
 rust	Événements et boutique	0	HumanNPC|	Personnages non joueurs
 rust	Événements et boutique	0	ServerRewards|	Points à gagner et à dépenser
 rust	Événements et boutique	0	ImageLibrary|	Images, utilisé par d'autres plugins
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL	Base des mods ServersideQoL ci-dessous
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_AutoStore	Range les objets dans les coffres proches
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_AutoProcess	Remplit fours et moulins tout seul
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_ContainerSigns	Panneaux sur les coffres
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_AutoDoors	Ferme les portes toutes seules
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_AutoMapTables	Cartes mises à jour toutes seules
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_TameAssist	Aide pour les animaux apprivoisés
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_SmartDefense	Balistes qui épargnent les joueurs
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_JustSleep	Vote pour passer la nuit
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	ArgusMagnus-ServersideQoL_PortalProgression	Minerais dans les portails selon les boss
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	nwesterhausen-DiscordConnector	Événements du jeu sur Discord
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	DooDesch-ServerPasswordOnce	Mot de passe demandé une seule fois
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	JereKuusela-Cron_Job	Commandes automatiques programmées
+valheim	Serveur seulement : les joueurs n'ont rien à installer	0	JereKuusela-Expand_World_Prefabs	Règles d'apparition (avancé)
+valheim	Serveur et administrateur seulement	0	JereKuusela-Server_devcommands	Commandes pour les administrateurs
+valheim	Serveur et administrateur seulement	0	JereKuusela-Upgrade_World	Ajoute du contenu aux zones explorées
+valheim	Serveur et chaque joueur : confort	0	Advize-PlantEverything	Planter baies, champignons, arbres
+valheim	Serveur et chaque joueur : confort	0	shudnal-ExtraSlots	Emplacements d'inventaire en plus
+valheim	Serveur et chaque joueur : confort	0	Vapok-AdventureBackpacks	Sacs à dos
+valheim	Serveur et chaque joueur : confort	0	MSchmoecker-MultiUserChest	Coffre ouvert à plusieurs
+valheim	Serveur et chaque joueur : confort	0	SpikeHimself-XPortal	Choisir la destination des portails
+valheim	Serveur et chaque joueur : confort	0	OdinPlus-TeleportEverything	Téléporter animaux, chariots, bateaux
+valheim	Serveur et chaque joueur : confort	0	MathiasDecrock-PlanBuild	Plans de construction à copier
+valheim	Serveur et chaque joueur : confort	0	TastyChickenLegs-AutomaticFuel	Feux et fours alimentés tout seuls
+valheim	Serveur et chaque joueur : confort	0	Searica-AdvancedTerrainModifiers	Terrassement plus précis
+valheim	Serveur et chaque joueur : confort	0	Grantapher-ValheimPlus_Grantapher_Temporary	Valheim Plus : très nombreux réglages
+valheim	Serveur et chaque joueur : contenu	0	RandyKnapp-EpicLoot	Objets magiques et enchantements
+valheim	Serveur et chaque joueur : contenu	0	Therzie-Warfare	Nouvelles armes
+valheim	Serveur et chaque joueur : contenu	0	Therzie-Armory	Nouvelles armures
+valheim	Serveur et chaque joueur : contenu	0	Therzie-Monstrum	Nouveaux monstres
+valheim	Serveur et chaque joueur : contenu	0	OdinPlus-OdinArchitect	Nouvelles constructions
+valheim	Serveur et chaque joueur : contenu	0	Marlthon-OdinShip	Nouveaux bateaux
+valheim	Serveur et chaque joueur : contenu	0	Marlthon-SeaAnimals	Animaux marins
+valheim	Serveur et chaque joueur : contenu	0	RockerKitten-BoneAppetit	Nouveaux plats
+valheim	Serveur et chaque joueur : contenu	0	shudnal-Seasons	Quatre saisons
+valheim	Serveur et chaque joueur : contenu	0	warpalicious-More_World_Locations_AIO	Nouveaux lieux et donjons
