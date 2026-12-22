@@ -18,87 +18,222 @@ Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 
 ARK et Enshrouded n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces deux jeux, Windows Server reste le choix le plus sûr.
 
-## Installation sous Linux (Debian / Ubuntu)
+## Installer un jeu
 
-### 1. Se connecter au VPS
+Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 
-Depuis votre PC (Terminal ou PowerShell) :
+- **Linux** : dans le terminal de votre VPS Debian ou Ubuntu.
+- **Windows Server** : dans PowerShell ouvert en administrateur.
+
+1. [ARK: Survival Ascended](#1-ark-survival-ascended)
+2. [Minecraft (Java)](#2-minecraft-java)
+3. [Palworld](#3-palworld)
+4. [Rust](#4-rust)
+5. [Valheim](#5-valheim)
+6. [Enshrouded](#6-enshrouded)
+7. [Hytale](#7-hytale)
+
+### 1. ARK: Survival Ascended
+
+**Il faut** : 16 Go de RAM minimum (32 conseillés), 30 Go de disque. **Ports** : 7777 UDP.
+
+Linux :
 
 ```bash
-ssh root@ADRESSE_IP_DU_VPS
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 1
 ```
 
-### 2. Lancer la commande
+Windows Server :
 
-Remplacez `3` par le numéro du jeu voulu, puis appuyez sur Entrée :
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 3
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 1
 ```
 
-Pour Minecraft, il faut accepter le [contrat de Mojang](https://aka.ms/MinecraftEULA) en ajoutant `--eula` :
+- Pour choisir la carte, ajoutez par exemple `--carte ScorchedEarth_WP` à la fin de la commande.
+- Réglez le PvE, le PvP, les horaires et les dinosaures : `sudo luncher`, puis `1`, puis **Réglages ARK**. Choisissez **[A] Appliquer** à la fin. [Détails plus bas](#ark--gameusersettingsini-et-gameini).
+- En jeu : **Rejoindre une partie**, affichez les serveurs non officiels et cherchez le nom du serveur. Il peut mettre 10 à 15 minutes à apparaître.
+- Sous Linux, ARK tourne avec Proton. Windows Server est plus sûr pour ce jeu.
+
+### 2. Minecraft (Java)
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 5 Go de disque. **Ports** : 25565 TCP.
+
+Linux :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 2 --eula
 ```
 
-Avec un nom, un mot de passe et Discord :
+Windows Server :
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 3 --nom "Mon serveur" --mdp "MotDePasse" --discord "LIEN_DU_WEBHOOK"
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 2 --eula
 ```
 
-Pour ouvrir le menu et choisir vous-même :
+- `--eula` signifie que vous acceptez le [contrat de Mojang](https://aka.ms/MinecraftEULA). Sans lui, l'installation vous pose la question.
+- Pour devenir administrateur : `sudo luncher commande minecraft "op VotrePseudo"`.
+- En jeu : **Multijoueur > Ajouter un serveur**, puis entrez l'IP du VPS.
+- Le serveur suit la dernière version. Pour la fixer, ajoutez `--version` suivi du numéro.
+
+### 3. Palworld
+
+**Il faut** : 16 Go de RAM minimum (32 conseillés), 15 Go de disque. **Ports** : 8211 UDP et 27015 UDP.
+
+Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 3
 ```
 
-### 3. Ce que fait la commande
-
-1. Vérifie la RAM, le processeur et le disque.
-2. Crée un compte `luncher` sans droits administrateur pour faire tourner les jeux.
-3. Installe les composants nécessaires au jeu (bibliothèques, SteamCMD, Java ou Proton).
-4. Ouvre les bons ports, en UDP ou en TCP selon le jeu.
-5. Crée le service qui relance le serveur tout seul.
-6. Télécharge le jeu, le démarre, puis affiche l'adresse et les mots de passe.
-
-Comptez de 5 à 40 minutes selon le jeu et la connexion. Ensuite, ouvrez le menu à tout moment :
-
-```bash
-sudo luncher
-```
-
-### Si le dépôt GitHub est privé
-
-Les commandes ci-dessus répondent « 404 » tant que le dépôt est privé. Deux solutions :
-
-- **Le rendre public** : GitHub > Settings > General > Danger Zone > Change repository visibility.
-- **Utiliser un jeton** : GitHub > Settings > Developer settings > Fine-grained tokens, limité à ce dépôt, droit « Contents : Read-only ». Puis :
-
-```bash
-export LUNCHER_TOKEN="votre_jeton"
-curl -fsSL -H "Authorization: Bearer $LUNCHER_TOKEN" https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo --preserve-env=LUNCHER_TOKEN bash -s -- 3
-```
-
-## Installation sous Windows Server 2022 / 2025
-
-1. Téléchargez le projet (bouton **Code > Download ZIP**) et décompressez-le.
-2. Double-cliquez sur `installer-windows.bat`, ou directement sur `dist\LuncherServeur.exe`.
-3. Acceptez la demande de droits administrateur.
-4. Tapez le numéro du jeu, puis `1` pour l'installation automatique.
-
-**En une seule commande**, dans PowerShell ouvert en administrateur (remplacez `3` par le numéro du jeu, ajoutez `--eula` pour Minecraft) :
+Windows Server :
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 3
 ```
 
-Cette commande demande un dépôt public. S'il est privé, utilisez le fichier ZIP.
+- En jeu : **Rejoindre une partie multijoueur**, puis entrez `IP_DU_VPS:8211` en bas de l'écran et le mot de passe.
+
+### 4. Rust
+
+**Il faut** : 12 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 28015 UDP, 28017 UDP et 28082 TCP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 4
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 4
+```
+
+- Le premier démarrage crée la carte : comptez plusieurs minutes de plus.
+- En jeu : appuyez sur F1, puis tapez `client.connect IP_DU_VPS:28015`.
+
+### 5. Valheim
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 5 Go de disque. **Ports** : 2456, 2457 et 2458 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 5
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 5
+```
+
+- Le mot de passe doit faire au moins 5 caractères et ne pas figurer dans le nom du serveur.
+- En jeu : **Rejoindre une partie > Ajouter un serveur**, puis entrez `IP_DU_VPS:2456`.
+- Pour les joueurs Xbox et Game Pass : `sudo luncher`, puis `5`, puis **Modifier les réglages** et activez le crossplay.
+
+### 6. Enshrouded
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 30 Go de disque. **Ports** : 15637 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 6
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 6
+```
+
+- Il y a deux mots de passe : celui des joueurs et celui de l'administrateur. Pour les voir : `sudo luncher infos enshrouded`.
+- En jeu : **Rejoindre**, puis cherchez le nom du serveur.
+- Sous Linux, Enshrouded tourne avec Proton. Windows Server est plus sûr pour ce jeu.
+
+### 7. Hytale
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 10 Go de disque. **Ports** : 5520 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 7
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 7
+```
+
+- Pendant l'installation, un lien et un code s'affichent. Ouvrez le lien, connectez-vous avec le compte Hytale qui possède le jeu et validez.
+- Quand le téléchargement est fini, validez une **deuxième fois** pour le serveur : `sudo luncher hytale-code`.
+- Si le code a expiré (15 minutes) : `sudo luncher hytale-code --nouveau`.
+- En jeu : ajoutez un serveur avec l'adresse `IP_DU_VPS:5520`.
+
+### Plusieurs jeux sur la même machine
+
+Lancez la commande de chaque jeu, l'une après l'autre. Les ports ne se gênent pas. Additionnez la RAM nécessaire.
+
+### Personnaliser l'installation
+
+Ajoutez ces options à la fin de la commande :
+
+| Option | Exemple |
+|---|---|
+| Nom du serveur | `--nom "Mon serveur"` |
+| Mot de passe des joueurs (sauf Minecraft et Rust) | `--mdp "MotDePasse"` |
+| Nombre de joueurs | `--joueurs 10` |
+| Port principal | `--port 8300` |
+| Messages Discord | `--discord "LIEN_DU_WEBHOOK"` |
+| Redémarrage et sauvegarde chaque jour | `--redemarrage 05:00` |
+| Répondre à chaque question | `--questions` |
+
+Exemple complet :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 3 --nom "Mon serveur" --mdp "MotDePasse" --joueurs 10 --redemarrage 05:00
+```
+
+## Pas à pas : première fois sous Linux
+
+1. Sur votre PC, ouvrez le Terminal ou PowerShell et connectez-vous au VPS :
+
+   ```bash
+   ssh root@ADRESSE_IP_DU_VPS
+   ```
+
+2. Collez la commande du jeu choisi et appuyez sur Entrée.
+3. Attendez de 5 à 40 minutes. L'adresse et les mots de passe s'affichent à la fin.
+4. Ouvrez les mêmes ports [chez votre hébergeur](#ouvrir-les-ports-chez-lhébergeur).
+
+La commande vérifie la machine, crée un compte `luncher` sans droits administrateur, installe les composants (SteamCMD, Java ou Proton), ouvre les ports, télécharge le jeu et le démarre. Elle active aussi la relance et les mises à jour automatiques.
+
+Pour ouvrir le menu ensuite :
+
+```bash
+sudo luncher
+```
+
+## Pas à pas : première fois sous Windows Server 2022 / 2025
+
+Avec la commande :
+
+1. Clic droit sur le menu Démarrer > **Terminal (administrateur)** ou **PowerShell (administrateur)**.
+2. Collez la commande Windows du jeu choisi et appuyez sur Entrée.
+
+Ou sans commande :
+
+1. Téléchargez le projet (bouton **Code > Download ZIP**) et décompressez-le.
+2. Double-cliquez sur `installer-windows.bat`, ou sur `dist\LuncherServeur.exe`.
+3. Acceptez la demande de droits administrateur.
+4. Tapez le numéro du jeu, puis `1` pour l'installation automatique.
 
 Le programme n'est pas signé : si SmartScreen s'affiche, cliquez sur **Informations complémentaires > Exécuter quand même**.
 
-Vous pouvez vous déconnecter du Bureau à distance ou fermer la fenêtre : les serveurs continuent de tourner. Tout est installé dans `C:\LuncherServeur`.
+Vous pouvez fermer la fenêtre ou vous déconnecter du Bureau à distance : les serveurs continuent de tourner. Pour rouvrir le menu : `C:\LuncherServeur\bin\LuncherServeur.exe`.
 
 ## Ouvrir les ports chez l'hébergeur
 
