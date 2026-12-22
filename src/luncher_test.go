@@ -5,13 +5,16 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -312,6 +315,139 @@ func TestDiscord(t *testing.T) {
 		if checkWebhook(u) == nil {
 			t.Error("accepté :", u)
 		}
+	}
+}
+
+// Farming Simulator : fichiers XML, formulaire du panneau web, sauvegarde du profil.
+func TestFarming(t *testing.T) {
+	useTemp(t)
+	g := findGame("fs25")
+	c := defaultConfig(g)
+	c.Name, c.Password = "Ferme <été> & fils", "a&b c"
+	if runtime.GOOS == "windows" {
+		t.Setenv("SystemRoot", t.TempDir())
+	}
+	shipped := "\xEF\xBB\xBF" + strings.Replace(fsServerXML, "<passphrase></passphrase>", "<passphrase>usine</passphrase>", 1)
+	_ = writeFile(filepath.Join(g.dir(), "dedicatedServer.xml"), []byte(shipped))
+	for range 2 {
+		if err := writeGameFiles(g, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, _ := os.ReadFile(filepath.Join(g.dir(), "dedicatedServer.xml"))
+	if !strings.Contains(string(b), "<passphrase>"+c.WebPassword+"</passphrase>") || strings.Contains(string(b), "usine") {
+		t.Error(string(b))
+	}
+	b, _ = os.ReadFile(filepath.Join(fsProfile(), "dedicated_server", "dedicatedServerConfig.xml"))
+	for _, w := range []string{"<game_name>Ferme &lt;été&gt; &amp; fils</game_name>", "<mapID>MapUS</mapID>", "<port>10823</port>"} {
+		if strings.Count(string(b), w) != 1 {
+			t.Errorf("%s absent ou répété :\n%s", w, b)
+		}
+	}
+
+	pass := c.WebPassword
+	var got url.Values
+	running := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		switch {
+		case r.PostForm.Get("login") != "":
+			if r.PostForm.Get("password") == pass {
+				http.SetCookie(w, &http.Cookie{Name: "SessionID", Value: "42"})
+			}
+		case r.Header.Get("Cookie") != "SessionID=42":
+			http.Error(w, "non", 403)
+		case r.PostForm.Get("start_server") != "":
+			got, running = r.PostForm, true
+		case running:
+			fmt.Fprint(w, `<input type="submit" name="stop_server" value="Stop">`)
+		default:
+			fmt.Fprint(w, fsPage)
+		}
+	}))
+	defer srv.Close()
+	u, _ := url.Parse(srv.URL)
+	c.Ports["web"], _ = strconv.Atoi(u.Port())
+	if done, err := fsStart(c); !done || err != nil {
+		t.Fatal(done, err)
+	}
+	for k, w := range map[string]string{"game_name": c.Name, "game_password": "a&b c", "savegame": "2", "mp_language": "fr",
+		"crossplay_allowed": "on", "auto_save_interval": "180.0", "pause_game_if_empty": "2", "max_player": "16"} {
+		if got.Get(k) != w {
+			t.Errorf("%s = %q, attendu %q", k, got.Get(k), w)
+		}
+	}
+	if done, err := fsStart(c); done || err != nil {
+		t.Error("partie déjà lancée", done, err)
+	}
+	c.WebPassword = "faux"
+	if _, err := fsStart(c); err == nil {
+		t.Error("mauvais mot de passe accepté")
+	}
+
+	for _, p := range []string{"licence.dat", "savegame1/careerSavegame.xml", "mods/gros.zip", "pdlc/x.dlc", "log.txt"} {
+		_ = writeFile(filepath.Join(fsProfile(), filepath.FromSlash(p)), []byte("x"))
+	}
+	if err := backup(g, c); err != nil {
+		t.Fatal(err)
+	}
+	dst := t.TempDir()
+	if err := unzip(listBackups(g)[0], dst, nil); err != nil {
+		t.Fatal(err)
+	}
+	for p, want := range map[string]bool{"licence.dat": true, "savegame1/careerSavegame.xml": true, "mods/gros.zip": false,
+		"pdlc/x.dlc": false, "dedicated_server/dedicatedServerConfig.xml": true} {
+		if fileExists(filepath.Join(dst, filepath.FromSlash(p))) != want {
+			t.Errorf("sauvegarde : %s", p)
+		}
+	}
+}
+
+const fsPage = `<form><input type="text" name="game_name" value="x"><input type="text" name="admin_password" value="y" />
+<input type="text" name="game_password" value="z"/><select name="savegame"><option value="1">1</option>
+<option value="2" selected="selected">2</option></select><input type="text" name="server_port" value="1">
+<select class="a" name = "max_player"><option value="4" selected="selected">4</option></select>
+<select name="mp_language"><option value="en">en</option><option value="fr" selected="selected">fr</option></select>
+<input type="text" name="auto_save_interval" value="180.0"><input type="text" name="stats_interval" value="360.0">
+<input type="checkbox" name="crossplay_allowed" checked="checked"/>
+<select name="pause_game_if_empty"><option value="1">non</option><option value="2" selected="selected">oui</option></select>
+<input type="submit" name="start_server" value="Start"></form>`
+
+func TestMods(t *testing.T) {
+	useTemp(t)
+	g := findGame("ark")
+	seen := map[int]bool{}
+	for _, id := range []string{"ark", "hytale"} {
+		l := modList(findGame(id))
+		if len(l) < 10 {
+			t.Error(id, len(l))
+		}
+		for _, m := range l {
+			if m.ID == 0 || m.Name == "" || m.Desc == "" || seen[m.ID] {
+				t.Errorf("ligne invalide : %+v", m)
+			}
+			seen[m.ID] = true
+		}
+	}
+	if err := saveConfig(g, defaultConfig(g)); err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct {
+		how  string
+		ids  []string
+		want string
+	}{{"ajouter", []string{"929420", "928793", "929420"}, "-mods=929420,928793"}, {"", []string{"929420"}, "-mods=928793"},
+		{"retirer", []string{"5"}, "-mods=928793"}, {"retirer", []string{"928793"}, ""}} {
+		if err := changeMods(g, step.how, step.ids); err != nil {
+			t.Fatal(err)
+		}
+		c, _ := loadConfig(g)
+		if got := strings.Join(modsArg(c), ""); got != step.want {
+			t.Errorf("%q, attendu %q", got, step.want)
+		}
+	}
+	if changeMods(g, "ajouter", []string{"1;rm"}) == nil {
+		t.Error("ID invalide accepté")
 	}
 }
 

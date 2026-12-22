@@ -216,6 +216,9 @@ func gameMenu(g *Game) {
 		fmt.Println("   État : " + statusLabel(g))
 		if st := loadState(g); installed && st.Installed != "" {
 			v := "à jour"
+			if g.ID == "fs25" {
+				v = "mise à jour manuelle : choix 4"
+			}
 			if st.Latest != "" && st.Latest != st.Installed {
 				v = "mise à jour disponible : " + st.Latest
 			}
@@ -252,8 +255,14 @@ func gameMenu(g *Game) {
 			if g.ID == "ark" {
 				items = append(items, item{"Réglages ARK : PvE/PvP, dinos, GameUserSettings.ini, Game.ini", func() error { arkMenu(); return nil }})
 			}
+			if g.ID == "fs25" {
+				items[3].label = "Mettre à jour le jeu ou changer la clé"
+			}
 			if g.ID == "hytale" {
 				items = append(items, item{"Récupérer le code de connexion Hytale", func() error { return hytaleCode(false) }})
+			}
+			if len(modList(g)) > 0 {
+				items = append(items, item{"Mods CurseForge", func() error { return modsMenu(g) }})
 			}
 		}
 		for i, it := range items {
@@ -318,6 +327,9 @@ func doStop(g *Game) error {
 func doControl(g *Game, action string) error {
 	if err := needInstalled(g); err != nil {
 		return err
+	}
+	if g.ID == "fs25" && action == "update" { // seul le jeu lui-même sait se mettre à jour
+		return fsRenew()
 	}
 	if !serviceActive(g) {
 		if action == "restart" {
@@ -437,14 +449,16 @@ func askSettings(g *Game, c *GameConfig) {
 		boolean("Crossplay Xbox / Game Pass", &c.Crossplay)
 	}
 	for _, p := range g.Ports {
-		if g.ID == "valheim" && p.Key != "game" {
+		if (g.ID == "valheim" && p.Key != "game") || p.Key == "gametcp" {
 			continue
 		}
 		n := c.Ports[p.Key]
 		num(fmt.Sprintf("Port %s - %s", p.Proto, p.Usage), &n)
 		c.Ports[p.Key] = n
 	}
-	boolean("Mise à jour automatique", &c.AutoUpdate)
+	if g.ID != "fs25" {
+		boolean("Mise à jour automatique", &c.AutoUpdate)
+	}
 	c.DailyRestart = askDefault("Redémarrage + sauvegarde chaque jour à (HH:MM)", c.DailyRestart)
 	c.ExtraArgs = askDefault("Arguments de lancement supplémentaires", c.ExtraArgs)
 }
@@ -498,6 +512,11 @@ func showInfo(g *Game) error {
 	}
 	if g.ID != "minecraft" && g.ID != "hytale" {
 		row("Mot de passe admin", c.AdminPassword)
+	}
+	if g.ID == "fs25" {
+		row("Panneau web", "http://"+net.JoinHostPort(append(localIPs(), "127.0.0.1")[0], itoa(c.Ports["web"]))+"  (depuis le serveur)")
+		row("Compte du panneau", fsWebUser+" / "+c.WebPassword)
+		row("Dossier des mods", filepath.Join(fsProfile(), "mods"))
 	}
 	row("Fichiers du serveur", g.dir())
 	row("Réglages", configPath(g))
@@ -591,7 +610,7 @@ func followLog(g *Game, untilOnline bool) error {
 }
 
 func console(g *Game) error {
-	if g.ID == "valheim" || g.ID == "enshrouded" {
+	if g.ID == "valheim" || g.ID == "enshrouded" || g.ID == "fs25" {
 		return errors.New("ce jeu n'accepte pas de commandes à distance")
 	}
 	if !serviceActive(g) {
@@ -638,7 +657,11 @@ func uninstall(g *Game) error {
 	if err := serviceRemove(g); err != nil {
 		return err
 	}
-	for _, p := range []string{g.dir(), configPath(g), statePath(g), filepath.Join(baseDir, "proton", "prefix-"+g.ID)} {
+	old := []string{g.dir(), configPath(g), statePath(g), filepath.Join(baseDir, "proton", "prefix-"+g.ID)}
+	if g.ID == "fs25" {
+		old = append(old, fsProfile())
+	}
+	for _, p := range old {
 		if err := os.RemoveAll(p); err != nil {
 			return err
 		}

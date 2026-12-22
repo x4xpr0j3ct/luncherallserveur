@@ -47,6 +47,9 @@ func readVersion(g *Game) VersionInfo {
 }
 
 func installedVersion(g *Game) string {
+	if g.ID == "fs25" {
+		return fsVersion(g)
+	}
 	if g.SteamApp == "" {
 		return readVersion(g).Version
 	}
@@ -105,6 +108,8 @@ func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (
 			}
 		}
 		return "", errors.New("SteamCMD n'a pas renvoyé le numéro de version")
+	case g.ID == "fs25":
+		return "", errors.New("GIANTS ne publie pas le numéro de version ; " + fsNoUpdate)
 	case g.ID == "minecraft":
 		v, _, err := minecraftVersion(ctx, c)
 		return v, err
@@ -149,6 +154,8 @@ func installGame(ctx context.Context, g *Game, c *GameConfig, log io.Writer) err
 			return ensureProton(ctx, log)
 		}
 		return nil
+	case g.ID == "fs25":
+		return errors.New("jeu à installer avec votre clé : lancez « luncher installer 8 »")
 	case g.ID == "minecraft":
 		return installMinecraft(ctx, g, c, log)
 	default:

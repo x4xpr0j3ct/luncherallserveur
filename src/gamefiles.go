@@ -59,6 +59,8 @@ func writeGameFiles(g *Game, c *GameConfig) error {
 		return editFile(filepath.Join(d, "enshrouded_server.json"), "", func(s string) (string, error) {
 			return enshroudedSet(s, c)
 		})
+	case "fs25":
+		return fsWriteFiles(g, c)
 	case "hytale":
 		p := filepath.Join(d, "Server", "config.json")
 		if _, err := os.Stat(p); err != nil {

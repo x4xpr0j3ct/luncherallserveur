@@ -82,6 +82,11 @@ func ownWindow() bool {
 	return n == 1
 }
 
+// Sous Windows, fermer le Bureau à distance ne ferme pas les programmes.
+func useScreen(string, []string) {}
+func installScreen()             {}
+func closesWithProgram() bool    { return ownWindow() && isAdmin() }
+
 func giveToService(string) error { return nil } // droits hérités du dossier, voir setupHost
 
 func run(name string, args ...string) error {

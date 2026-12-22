@@ -235,7 +235,7 @@ func interrupt(g *Game, cmd *exec.Cmd) error {
 
 // wineProcs trouve les processus du jeu lancés par Wine (chemin avec antislashs).
 func wineProcs(g *Game) []int {
-	exe := map[string]string{"ark": `\ArkAscendedServer.exe`, "enshrouded": `\enshrouded_server.exe`}[g.ID]
+	exe := map[string]string{"ark": `\ArkAscendedServer.exe`, "enshrouded": `\enshrouded_server.exe`, "fs25": `\dedicatedServer.exe`}[g.ID]
 	if exe == "" {
 		return nil
 	}

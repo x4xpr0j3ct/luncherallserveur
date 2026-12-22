@@ -44,7 +44,11 @@ func backup(g *Game, c *GameConfig) error {
 		if s == "@world" {
 			s = c.World
 		}
-		root := filepath.Join(g.dir(), filepath.FromSlash(s))
+		base := g.dir()
+		if s == "@profil" { // Farming Simulator range ses parties hors du dossier du jeu
+			base, s = fsProfile(), "."
+		}
+		root := filepath.Join(base, filepath.FromSlash(s))
 		err = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 			if errors.Is(err, fs.ErrNotExist) && p == root {
 				return nil // pas encore de monde
@@ -52,9 +56,12 @@ func backup(g *Game, c *GameConfig) error {
 			if err != nil || !d.Type().IsRegular() {
 				return err
 			}
-			rel, err := filepath.Rel(g.dir(), p)
+			rel, err := filepath.Rel(base, p)
 			if err != nil {
 				return err
+			}
+			if g.ID == "fs25" && !fsSaved(filepath.ToSlash(rel)) {
+				return nil
 			}
 			info, err := d.Info()
 			if err != nil {

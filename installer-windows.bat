@@ -10,7 +10,7 @@ if not exist "%EXE%" goto telecharger
 
 set "CMDJEU="
 if "%~1"=="" goto lancer
-for %%G in (1 2 3 4 5 6 7 ark minecraft palworld rust valheim enshrouded hytale) do if /i "%~1"=="%%G" set "CMDJEU=installer"
+for %%G in (1 2 3 4 5 6 7 8 ark minecraft palworld rust valheim enshrouded hytale fs25) do if /i "%~1"=="%%G" set "CMDJEU=installer"
 :lancer
 "%EXE%" %CMDJEU% %*
 goto fin

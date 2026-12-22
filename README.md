@@ -12,11 +12,12 @@ Vous choisissez un numéro, tout le reste est automatique : composants, ports, t
 | 5 | Valheim | 4 / 8 Go | 2 / 4 | 5 / 15 Go | 2456, 2457, 2458 UDP |
 | 6 | Enshrouded | 8 / 16 Go | 4 / 6 | 30 / 40 Go | 15637 UDP |
 | 7 | Hytale | 4 / 8 Go | 2 / 4 | 10 / 20 Go | 5520 UDP |
+| 8 | Farming Simulator 25 (payant) | 4 / 12 Go | 3 / 4 | 60 / 120 Go | 10823 UDP et TCP |
 
 Ces chiffres sont des repères de départ : ils varient selon le nombre de joueurs et la taille du monde.
 Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 
-ARK et Enshrouded n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces deux jeux, Windows Server reste le choix le plus sûr.
+ARK, Enshrouded et Farming Simulator 25 n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces trois jeux, Windows Server reste le choix le plus sûr.
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
 
@@ -34,6 +35,7 @@ Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 5. [Valheim](#5-valheim)
 6. [Enshrouded](#6-enshrouded)
 7. [Hytale](#7-hytale)
+8. [Farming Simulator 25](#8-farming-simulator-25)
 
 ### 1. ARK: Survival Ascended
 
@@ -54,6 +56,7 @@ Windows Server :
 - Pour choisir la carte, ajoutez par exemple `--carte ScorchedEarth_WP` à la fin de la commande.
 - Réglez le PvE, le PvP, les horaires et les dinosaures : `sudo luncher`, puis `1`, puis **Réglages ARK**. Choisissez **[A] Appliquer** à la fin. [Détails plus bas](#ark--gameusersettingsini-et-gameini).
 - En jeu : **Rejoindre une partie**, affichez les serveurs non officiels et cherchez le nom du serveur. Il peut mettre 10 à 15 minutes à apparaître.
+- Ajoutez des mods par leur numéro : [liste des mods](#mods-curseforge).
 - Sous Linux, ARK tourne avec Proton. Windows Server est plus sûr pour ce jeu.
 
 ### 2. Minecraft (Java)
@@ -175,6 +178,48 @@ Windows Server :
 - Si le code a expiré (15 minutes) : `sudo luncher hytale-code --nouveau`.
 - En jeu : ajoutez un serveur avec l'adresse `IP_DU_VPS:5520`.
 
+### 8. Farming Simulator 25
+
+**Il faut** : 4 Go de RAM minimum (12 pour 16 joueurs avec les extensions), 60 Go de disque (120 conseillés). **Ports** : 10823 UDP et 10823 TCP.
+
+⚠️ Ce jeu n'a pas de serveur gratuit : il faut **acheter la version PC chez GIANTS**, avec une clé. Pour jouer et héberger en même temps, il faut **deux licences**. La version Steam n'est pas prise en charge.
+
+**1. Téléchargez le jeu** avec votre clé sur https://eshop.giants-software.com/downloads.php
+
+**2. Déposez le fichier** (`.exe`, `.zip` ou `.img`) sur le serveur, dans :
+
+- Linux : `/opt/luncher/installeurs/fs25/` (avec WinSCP ou FileZilla, par exemple)
+- Windows : `C:\LuncherServeur\installeurs\fs25\`
+
+Créez le dossier s'il n'existe pas. Vos extensions (DLC en `.exe`) vont dans le sous-dossier `dlc`.
+
+**3. Lancez l'installation.** Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 8
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 8
+```
+
+Si vous avez un lien direct vers le fichier, sautez l'étape 2 et ajoutez `--installeur "LIEN"` à la fin.
+
+**4. Saisissez votre clé** dans la fenêtre du jeu, fermez le jeu, puis appuyez sur Entrée dans le programme.
+
+- Windows : la fenêtre s'ouvre sur le Bureau.
+- Linux : le programme affiche une commande `ssh -L ...` et un mot de passe. Tapez la commande sur votre PC, puis ouvrez un logiciel VNC (RealVNC Viewer, TigerVNC) sur l'adresse indiquée.
+
+Ensuite, tout est automatique : la partie démarre seule, et repart après un plantage ou un redémarrage de la machine.
+
+- **Panneau web officiel** (mods, réglages de la partie) : adresse et mot de passe avec `sudo luncher infos fs25`. Il n'est pas ouvert sur Internet. Sous Windows, ouvrez-le depuis le serveur. Sous Linux, tapez sur votre PC `ssh -L 7999:IP_DU_VPS:7999 root@IP_DU_VPS`, puis ouvrez `http://localhost:7999`.
+- **Arrêter la partie** : passez par `sudo luncher`. Si vous l'arrêtez dans le panneau web, le programme la relance.
+- **Mises à jour** : c'est le seul jeu où elles ne sont pas automatiques, car le jeu les télécharge lui-même dans sa fenêtre. Lancez `sudo luncher maj fs25`.
+- **Mods** : ils viennent du ModHub officiel, pas de CurseForge.
+- En jeu : **Multijoueur > Rejoindre une partie**, puis cherchez le nom du serveur.
+
 ### Plusieurs jeux sur la même machine
 
 Lancez la commande de chaque jeu, l'une après l'autre. Les ports ne se gênent pas. Additionnez la RAM nécessaire.
@@ -227,6 +272,19 @@ Tapez `C` pour voir la configuration et les ports de chaque jeu :
 
 <img src="docs/captures/configurations.png" alt="Tableau de la RAM, des cœurs, du disque et des ports de chaque jeu" width="700">
 
+### Fermer PuTTY sans rien arrêter
+
+- **Les serveurs de jeux** sont des services : ils continuent de tourner quand vous fermez PuTTY.
+- **Le menu et les installations** s'ouvrent automatiquement dans `screen`. Si PuTTY se ferme en pleine installation, elle continue.
+
+Pour retrouver votre session, reconnectez-vous et tapez :
+
+```bash
+sudo luncher
+```
+
+Pour quitter sans arrêter ce qui est en cours : `Ctrl+A`, puis `D`. Pour voir les sessions ouvertes : `sudo screen -ls`.
+
 ## Pas à pas : première fois sous Windows Server 2022 / 2025
 
 Avec la commande :
@@ -266,7 +324,7 @@ Si votre VPS n'a aucun pare-feu, ces ports peuvent être visibles d'Internet pou
 | Le jeu plante | Relance après 10 secondes, puis de plus en plus espacée (5 minutes maximum) |
 | Le VPS ou Windows redémarre | Les serveurs se relancent seuls |
 | Le VPS s'éteint | Les mondes sont sauvegardés, puis les jeux arrêtés proprement |
-| Une mise à jour sort | Vérification toutes les 30 minutes, préavis de 2 minutes, sauvegarde, mise à jour, relance |
+| Une mise à jour sort (sauf Farming Simulator) | Vérification toutes les 30 minutes, préavis de 2 minutes, sauvegarde, mise à jour, relance |
 | La mise à jour échoue | Le serveur repart avec la version en place, nouvel essai 6 heures plus tard |
 
 Un serveur arrêté depuis le menu reste arrêté, même après un redémarrage de la machine.
@@ -347,6 +405,106 @@ sudo luncher redemarrer ark                       # applique les modifications
 
 Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**, puis `-mods=123456,789012`.
 
+## Mods CurseForge
+
+| Jeu | Mods CurseForge |
+|---|---|
+| ARK | Automatique : donnez le numéro (ID), le serveur télécharge le mod |
+| Hytale | À déposer à la main dans le dossier `Server/mods` |
+| Autres jeux | Pas gérés par ce programme. Le serveur Minecraft officiel n'accepte pas les mods |
+
+### Mods ARK
+
+Dans le menu : `sudo luncher`, puis `1`, puis **Mods CurseForge**. Tapez les ID voulus, puis `0` pour finir et redémarrer.
+
+<img src="docs/captures/ark-mods.png" alt="Liste des mods ARK avec leur ID, les mods actifs sont cochés" width="700">
+
+Ou en commande :
+
+```bash
+sudo luncher mods ark ajouter 929420 928793
+sudo luncher redemarrer ark
+```
+
+- Tout autre mod fonctionne aussi : son ID (**Project ID**) est écrit sur sa page CurseForge.
+- Commencez par 2 ou 3 mods, et un seul pour ranger les dinos.
+- Retirer un mod supprime ses objets et ses créatures du monde.
+
+<details><summary><b>Voir les 38 mods ARK et leur ID</b></summary>
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `928793` | [Pelayori's Cryo Storage](https://www.curseforge.com/ark-survival-ascended/mods/cryopods) | Cryopodes, terminal et pistolet cryo |
+| `942024` | [Dino Depot](https://www.curseforge.com/ark-survival-ascended/mods/dino-depot) | Range dinos et créatures sans cryopode |
+| `933099` | [Super Cryo Storage](https://www.curseforge.com/ark-survival-ascended/mods/super-cryo-storage) | Range et déploie les dinos très vite |
+| `935408` | [Der Dino Finder](https://www.curseforge.com/ark-survival-ascended/mods/der-dino-finder) | Bouton sur la mini-carte pour trouver les dinos |
+| `929420` | [Super Spyglass Plus](https://www.curseforge.com/ark-survival-ascended/mods/super-spyglass-plus) | Longue-vue : niveau, stats et mutations |
+| `928708` | [Custom Dino Levels](https://www.curseforge.com/ark-survival-ascended/mods/custom-dino-levels) | Répartition des niveaux des dinos sauvages |
+| `941697` | [Better Breeding](https://www.curseforge.com/ark-survival-ascended/mods/better-breeding) | Les bébés gardent les meilleures stats |
+| `928548` | [Shiny! Dinos Ascended](https://www.curseforge.com/ark-survival-ascended/mods/shiny-ascended) | Dinos colorés rares à apprivoiser |
+| `928597` | [Automated Ark](https://www.curseforge.com/ark-survival-ascended/mods/automated-ark) | Automatise les tâches répétitives |
+| `928501` | [Solo Farm Mod](https://www.curseforge.com/ark-survival-ascended/mods/solo-farm-mod) | Aide à récolter en solo |
+| `928621` | [Utilities Plus](https://www.curseforge.com/ark-survival-ascended/mods/utilities-plus) | Outils réutilisables |
+| `939228` | [QoL+](https://www.curseforge.com/ark-survival-ascended/mods/qol) | Petites améliorations de confort |
+| `940022` | [Pull It!](https://www.curseforge.com/ark-survival-ascended/mods/pull-it) | Prend les ressources des coffres pour fabriquer |
+| `929110` | [TG Stacking Mod 10000-90](https://www.curseforge.com/ark-survival-ascended/mods/tg-stacking-mod-10000-90) | Piles de 10 000, poids -90 % |
+| `929800` | [TG Stacking Mod 1000-50](https://www.curseforge.com/ark-survival-ascended/mods/tg-stacking-mod-1000-50) | Piles de 1 000, poids -50 % |
+| `930494` | [Upgrade Station](https://www.curseforge.com/ark-survival-ascended/mods/upgrade-station) | Améliore armes, armures et selles |
+| `929912` | [Ez's Engram Unlocker](https://www.curseforge.com/ark-survival-ascended/mods/ez-engram-unlocker) | Débloque les engrammes |
+| `929578` | [AP: Death Recovery](https://www.curseforge.com/ark-survival-ascended/mods/ap-death-recovery) | Structure qui rend vos objets après la mort |
+| `929902` | [Death Inventory Keeper](https://www.curseforge.com/ark-survival-ascended/mods/death-inventory-keeper) | Garde vos objets à la mort |
+| `950421` | [Items Plus Ascended](https://www.curseforge.com/ark-survival-ascended/mods/items-plus-ascended) | Objets supplémentaires |
+| `1222937` | [Map Unlocker](https://www.curseforge.com/ark-survival-ascended/mods/map-unlocker) | Débloque toute la mini-carte |
+| `940975` | [Cybers Structures QoL+](https://www.curseforge.com/ark-survival-ascended/mods/cybers-structures) | Structures avec options de confort |
+| `950914` | [Awesome Teleporters!](https://www.curseforge.com/ark-survival-ascended/mods/awesometeleporters) | Téléporteurs |
+| `931047` | [AutoDoors](https://www.curseforge.com/ark-survival-ascended/mods/autodoors) | Portes automatiques |
+| `946694` | [Klinger Additional Rustic Building](https://www.curseforge.com/ark-survival-ascended/mods/klinger-additional-rustic-building) | Construction rustique |
+| `940786` | [Wall'n'Floor Decor](https://www.curseforge.com/ark-survival-ascended/mods/wallnfloor-decor) | Décoration murs et sols |
+| `939604` | [RR-Homedeco and more!](https://www.curseforge.com/ark-survival-ascended/mods/rr-homedeco-and-more) | Décoration de maison |
+| `962813` | [RR-Floating Platforms](https://www.curseforge.com/ark-survival-ascended/mods/rr-floating-platforms) | Plateformes flottantes |
+| `941145` | [Greenhouse Glass Fix](https://www.curseforge.com/ark-survival-ascended/mods/greenhouse-glass-fix) | Verre de serre transparent |
+| `927131` | [Additions Ascended: Brachiosaurus](https://www.curseforge.com/ark-survival-ascended/mods/additions-ascended-brachiosaurus) | Brachiosaure |
+| `912902` | [Additions Ascended: Deinosuchus](https://www.curseforge.com/ark-survival-ascended/mods/additions-ascended-deinosuchus) | Deinosuchus |
+| `926259` | [Additions Ascended: Acrocanthosaurus](https://www.curseforge.com/ark-survival-ascended/mods/additions-ascended-acro) | Acrocanthosaure |
+| `900062` | [Additions Ascended: Ceratosaurus](https://www.curseforge.com/ark-survival-ascended/mods/aaceratosaurus_test) | Cératosaure |
+| `914844` | [Additions Ascended: Deinotherium](https://www.curseforge.com/ark-survival-ascended/mods/additions-ascended-deinotherium) | Deinotherium |
+| `930115` | [Gryphons](https://www.curseforge.com/ark-survival-ascended/mods/gryphons) | Griffons |
+| `929489` | [Draconic Chronicles](https://www.curseforge.com/ark-survival-ascended/mods/draconic-chronicles) | Dragons et wyvernes |
+| `929868` | [Admin Panel](https://www.curseforge.com/ark-survival-ascended/mods/admin-panel) | Panneau d'administration en jeu |
+| `950341` | [ASA Notifications](https://www.curseforge.com/ark-survival-ascended/mods/asa-notifications) | Notifications aux joueurs par RCON |
+
+</details>
+
+### Mods Hytale
+
+1. Téléchargez le mod sur sa page CurseForge.
+2. Déposez le fichier dans `/opt/luncher/servers/hytale/Server/mods` (Windows : `C:\LuncherServeur\servers\hytale\Server\mods`).
+3. Redémarrez : `sudo luncher redemarrer hytale`.
+
+<details><summary><b>Voir les 15 mods Hytale et leur ID</b></summary>
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `1405415` | [Simple Claims](https://www.curseforge.com/hytale/mods/simple-claims) | Protège les terrains des joueurs |
+| `1428614` | [LuckPerms](https://www.curseforge.com/hytale/mods/luckperms) | Permissions et groupes |
+| `1418291` | [AdminUI](https://www.curseforge.com/hytale/mods/adminui) | Gère le serveur avec des fenêtres |
+| `1430352` | [BetterMap](https://www.curseforge.com/hytale/mods/bettermap) | Carte améliorée, grottes comprises |
+| `1423494` | [EyeSpy](https://www.curseforge.com/hytale/mods/eyespy) | Infos sur ce que vous regardez |
+| `1420179` | [Overstacked](https://www.curseforge.com/hytale/mods/overstacked) | Piles d'objets plus grandes |
+| `1420866` | [Simply Trash](https://www.curseforge.com/hytale/mods/simply-trash) | Poubelle à objets |
+| `1413287` | [Where this at?](https://www.curseforge.com/hytale/mods/where-this-at) | Cherche et range dans tous les coffres |
+| `1428922` | [Vein Mining](https://www.curseforge.com/hytale/mods/veinmining) | Mine un filon entier d'un coup |
+| `1431645` | [RPG Leveling And Stats/Skills](https://www.curseforge.com/hytale/mods/rpg-leveling-and-stats) | Expérience, niveaux et compétences |
+| `1432519` | [EasyHunger](https://www.curseforge.com/hytale/mods/easyhunger) | Faim et soif |
+| `1412197` | [Violet's Furnishings](https://www.curseforge.com/hytale/mods/violets-furnishings) | Meubles |
+| `1420553` | [Macaw's Hy Paths](https://www.curseforge.com/hytale/mods/macaws-hy-paths) | Chemins et pavés |
+| `1423634` | [MultipleHUD](https://www.curseforge.com/hytale/mods/multiplehud) | Plusieurs affichages à la fois |
+| `1417152` | [Spellbook](https://www.curseforge.com/hytale/mods/spellbook) | Fonctions communes |
+
+</details>
+
+Les noms et les ID ont été vérifiés le 22 décembre 2026.
+
 ## Toutes les commandes
 
 Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur.exe`.
@@ -363,6 +521,8 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher journal palworld` | Journal en direct |
 | `sudo luncher infos palworld` | Adresse et mots de passe |
 | `sudo luncher commande minecraft "op Pseudo"` | Envoie une commande au jeu |
+| `sudo luncher mods ark` | Liste des mods et de leur ID |
+| `sudo luncher maj fs25` | Farming Simulator : mise à jour ou nouvelle clé |
 | `sudo luncher desinstaller palworld` | Supprime le serveur, garde les sauvegardes |
 | `sudo luncher aide` | Toutes les options |
 

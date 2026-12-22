@@ -28,6 +28,7 @@ type GameConfig struct {
 	Name          string         `json:"nom"`
 	Password      string         `json:"mot_de_passe"`
 	AdminPassword string         `json:"mot_de_passe_admin"`
+	WebPassword   string         `json:"mot_de_passe_web,omitempty"`
 	MaxPlayers    int            `json:"joueurs_max"`
 	World         string         `json:"monde"`
 	Seed          int            `json:"graine,omitempty"`
@@ -45,6 +46,7 @@ type GameConfig struct {
 	DailyRestart  string         `json:"redemarrage_quotidien"` // "HH:MM" ou vide
 	BackupKeep    int            `json:"sauvegardes_conservees"`
 	ExtraArgs     string         `json:"arguments_supplementaires"`
+	Mods          []int          `json:"mods,omitempty"` // ID CurseForge (ARK)
 }
 
 // Global : réglages communs à tous les jeux.
@@ -66,6 +68,9 @@ func defaultConfig(g *Game) *GameConfig {
 		c.Version, c.Password = "latest", ""
 	case "rust":
 		c.Seed, c.WorldSize, c.Password = randomInt(2147483000)+1, 3500, ""
+	}
+	if g.ID == "fs25" {
+		c.WebPassword = randomPassword(16)
 	}
 	if g.usesJava() {
 		total := totalRAMMB()
@@ -101,7 +106,7 @@ var (
 
 // validate refuse les valeurs qui casseraient un fichier de configuration.
 func (c *GameConfig) validate(g *Game) error {
-	for label, v := range map[string]string{"nom": c.Name, "mot de passe": c.Password, "mot de passe admin": c.AdminPassword} {
+	for label, v := range map[string]string{"nom": c.Name, "mot de passe": c.Password, "mot de passe admin": c.AdminPassword, "mot de passe web": c.WebPassword} {
 		if strings.ContainsAny(v, "\"\\\r\n\x00") {
 			return fmt.Errorf("%s : les guillemets, antislashs et retours à la ligne sont interdits", label)
 		}
@@ -132,6 +137,15 @@ func (c *GameConfig) validate(g *Game) error {
 	}
 	if g.ID == "enshrouded" && c.Password == c.AdminPassword {
 		return errors.New("Enshrouded : les deux mots de passe doivent être différents")
+	}
+	if g.ID == "fs25" {
+		if len([]rune(c.Name)) > 30 {
+			return errors.New("Farming Simulator : nom de 30 caractères maximum")
+		}
+		if c.WebPassword == "" {
+			return errors.New("mot de passe du panneau web absent")
+		}
+		c.Ports["gametcp"] = c.Ports["game"]
 	}
 	seen := map[string]bool{}
 	for _, p := range g.Ports {

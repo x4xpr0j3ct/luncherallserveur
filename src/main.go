@@ -17,7 +17,7 @@ import (
 var version = "1.0.0"
 
 // dataDirs : dossiers modifiables par le compte de service.
-var dataDirs = []string{"servers", "config", "state", "control", "logs", "backups", "steamcmd", "java", "proton", "hytale", "tmp", "home"}
+var dataDirs = []string{"servers", "config", "state", "control", "logs", "backups", "steamcmd", "java", "proton", "hytale", "tmp", "home", "installeurs"}
 
 func binPath() string { return filepath.Join(baseDir, "bin", exeName) }
 
@@ -34,6 +34,7 @@ const usage = `Luncher Serveur %s
       --discord LIEN                   active les messages Discord
       --nom, --mdp, --joueurs, --port, --ram (Mo), --carte
       --version (Minecraft), --redemarrage HH:MM
+      --installeur LIEN                télécharge l'installeur de Farming Simulator 25
       --questions                      demande chaque réglage
       --force                          continue même si le disque est trop petit
 
@@ -45,12 +46,15 @@ const usage = `Luncher Serveur %s
   luncher commande <jeu> <texte>       envoie une commande au jeu
   luncher discord LIEN                 configure Discord (vide = désactive)
   luncher hytale-code [--nouveau]      affiche le lien et le code de connexion Hytale
+  luncher maj fs25                     Farming Simulator : mise à jour ou nouvelle clé
   luncher ark-mode pvp|pve|horaires [début fin]
   luncher ark-reglage OPTION VALEUR    ex. : ark-reglage TamingSpeedMultiplier 5
   luncher ark-ini utilisateur|jeu      ouvre GameUserSettings.ini ou Game.ini
+  luncher mods ark|hytale              liste des mods CurseForge avec leur ID
+  luncher mods ark ajouter|retirer ID [ID...]
   luncher desinstaller <jeu>
 
-  Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale
+  Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25
 `
 
 func main() {
@@ -75,7 +79,7 @@ func main() {
 		}
 	}()
 	if useColor && !(len(args) > 0 && args[0] == "superviser") {
-		if ownWindow() && isAdmin() { // sinon la fenêtre Windows se fermerait avant la lecture
+		if closesWithProgram() && (runtime.GOOS == "windows" || len(args) > 0) { // sinon la fenêtre Windows se fermerait avant la lecture
 			fmt.Print("\n  Entrée pour fermer")
 			_, _ = stdin.ReadString('\n')
 		}
@@ -101,6 +105,9 @@ func dispatch(args []string) error {
 		specsTable()
 		return nil
 	}
+	if cmd == "fs25-preparer" && len(args) == 1 && (runtime.GOOS == "windows" || !isAdmin()) { // lancé par fsSetup
+		return fsPrepare(args[0])
+	}
 	if cmd != "superviser" && !isAdmin() {
 		if runtime.GOOS == "windows" {
 			fmt.Println("  Demande des droits administrateur...")
@@ -108,6 +115,7 @@ func dispatch(args []string) error {
 		return elevate(os.Args[1:])
 	}
 	if cmd == "" {
+		useScreen("menu", nil)
 		mainMenu()
 		return nil
 	}
@@ -122,6 +130,7 @@ func dispatch(args []string) error {
 		if err != nil {
 			return err
 		}
+		installScreen()
 		return setupHost(self)
 	}
 	if cmd == "discord" {
@@ -166,6 +175,7 @@ func dispatch(args []string) error {
 		if err != nil {
 			return err
 		}
+		useScreen(g.ID, os.Args[1:])
 		return install(g, o)
 	case "demarrer", "start":
 		return doStart(g)
@@ -190,6 +200,8 @@ func dispatch(args []string) error {
 			return errors.New("le serveur est arrêté")
 		}
 		return sendControl(g, "cmd", strings.Join(args, " "))
+	case "mods":
+		return modsCommand(g, args)
 	case "desinstaller":
 		return uninstall(g)
 	}
@@ -225,6 +237,7 @@ func arkCommand(cmd string, args []string) error {
 type installOpts struct {
 	Ask, EULA, Force                           bool
 	Name, Password, Discord, World, Ver, Daily string
+	Installer                                  string
 	Players, Port, RAM                         int
 	hasPassword                                bool
 }
@@ -264,6 +277,8 @@ func parseInstall(args []string) (o installOpts, err error) {
 			o.World = v
 		case "--version":
 			o.Ver = v
+		case "--installeur":
+			o.Installer = v
 		case "--redemarrage":
 			o.Daily = v
 		case "--joueurs":
@@ -370,6 +385,12 @@ func install(g *Game, o installOpts) error {
 	step("4/6 Ouverture des ports")
 	if err := applyPorts(g, c, true); err != nil {
 		warn("%v", err)
+	}
+	if g.ID == "fs25" && (installedVersion(g) == "" || !fsLicensed()) {
+		step("Farming Simulator 25 : installation du jeu et clé")
+		if err := fsSetup(o.Installer); err != nil {
+			return err
+		}
 	}
 	step("5/6 Service automatique")
 	if err := serviceInstall(g); err != nil {

@@ -260,6 +260,9 @@ func (s *Supervisor) versionText() string {
 	if s.outdated() {
 		return fmt.Sprintf("⚠️ Pas à jour : %s installée, %s disponible", s.st.Installed, s.st.Latest)
 	}
+	if s.g.ID == "fs25" {
+		return "Version " + s.st.Installed + " (" + fsNoUpdate + ")"
+	}
 	return "✅ À jour (version " + s.st.Installed + ")"
 }
 
@@ -306,6 +309,12 @@ func (s *Supervisor) play(ctx context.Context) (string, error) {
 		latest string
 		err    error
 	}
+	type launched struct {
+		done bool
+		err  error
+	}
+	starts := make(chan launched, 1) // Farming Simulator : demande envoyée au panneau web
+	starting, startFails, nextStart, lastSeen := false, 0, begun.Add(10*time.Second), begun
 	checks := make(chan checked, 1)
 	checking := false
 	cctx, cancelCheck := context.WithCancel(ctx)
@@ -333,6 +342,21 @@ func (s *Supervisor) play(ctx context.Context) (string, error) {
 			s.notify(orange, "⏹️ "+s.g.Name+" arrêté", "Le serveur de jeu est arrêté.")
 			return "stop", nil
 
+		case r := <-starts:
+			starting, nextStart = false, time.Now().Add(30*time.Second)
+			switch {
+			case r.err != nil:
+				s.logf("lancement de la partie : %v", r.err)
+				if startFails++; startFails == 6 {
+					s.st.Error = r.err.Error()
+					s.saveState()
+					s.notify(red, "❌ "+s.g.Name+" : la partie ne démarre pas", r.err.Error())
+				}
+			case r.done:
+				s.logf("partie lancée par le panneau web, chargement en cours")
+				nextStart = time.Now().Add(5 * time.Minute)
+			}
+
 		case r := <-checks:
 			checking = false
 			s.st.Checked = time.Now()
@@ -357,6 +381,7 @@ func (s *Supervisor) play(ctx context.Context) (string, error) {
 			if !online && portListening(s.g.Ports[0].Proto, s.c.Ports[s.g.Ports[0].Key]) {
 				online = true
 				s.phase("en_ligne")
+				lastSeen = now
 				s.dailyNews = now.Format("2006-01-02")
 				s.notify(green, "🟢 "+s.g.Name+" est en ligne", s.versionText())
 				if firstHytale {
@@ -365,6 +390,24 @@ func (s *Supervisor) play(ctx context.Context) (string, error) {
 			}
 			if s.g.ID == "hytale" {
 				s.hytaleLogin(out.take())
+			}
+			if s.g.ID == "fs25" && !online && !starting && now.After(nextStart) {
+				starting = true
+				c := *s.c
+				go func() {
+					done, err := fsStart(&c)
+					starts <- launched{done, err}
+				}()
+			}
+			// Le panneau web reste ouvert quand la partie plante : c'est elle qu'on surveille.
+			if s.g.ID == "fs25" && online && now.Sub(lastSeen) > 15*time.Second {
+				if portListening("UDP", s.c.Ports["game"]) {
+					lastSeen = now
+				} else if now.Sub(lastSeen) > time.Minute {
+					s.st.Error = "La partie s'est fermée"
+					s.stop(cmd, exited)
+					return "crash", nil
+				}
 			}
 			// Le premier lancement crée config.json : on relance pour appliquer nom et mot de passe.
 			if !hytaleRestart.IsZero() && now.After(hytaleRestart) && !s.hytaleWaiting() {
@@ -466,6 +509,11 @@ func (s *Supervisor) askStop() bool {
 		if err = palREST(s.c, "save", nil); err == nil {
 			err = palREST(s.c, "shutdown", map[string]any{"waittime": 5, "message": "Arret du serveur"})
 		}
+	case "fs25":
+		if err = fsStop(s.c); err != nil {
+			s.logf("arrêt de la partie : %v", err)
+		}
+		return false // puis Ctrl+C ferme le panneau web
 	default:
 		return false // Valheim et Enshrouded sauvegardent sur Ctrl+C
 	}

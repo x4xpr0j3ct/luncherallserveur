@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -88,6 +89,15 @@ var games = []*Game{
 		Specs: Specs{4, 8, 2, 4, 10, 20}, MaxPlayers: 20, LimitSlots: 1000,
 		Saves: []string{"Server/universe", "Server/config.json", "Server/permissions.json", "Server/whitelist.json", "Server/bans.json", "Server/mods"},
 		Notes: "Compte Hytale possédant le jeu requis (lien affiché à l'installation)."},
+	{Num: 8, ID: "fs25", Name: "Farming Simulator 25", WindowsBin: true,
+		Ports: []Port{
+			{"game", 10823, "UDP", "Connexion des joueurs", false},
+			{"gametcp", 10823, "TCP", "Connexion des joueurs", false},
+			{"web", 7999, "TCP", "Panneau web d'administration", true}},
+		Specs: Specs{4, 12, 3, 4, 60, 120}, MaxPlayers: 16, LimitSlots: 16,
+		World: "MapUS", WorldLabel: "Carte (MapUS, MapEU, MapAS)",
+		Saves: []string{"@profil"}, AptPkgs: []string{"xvfb", "xauth", "x11vnc", "p7zip-full"},
+		Notes: "Jeu payant : version PC GIANTS avec clé (Steam non garanti)."},
 }
 
 func findGame(s string) *Game {
@@ -127,6 +137,7 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 		s.Args = []string{
 			fmt.Sprintf("%s?listen?Port=%s?RCONEnabled=True?RCONPort=%s", c.World, port("game"), port("rcon")),
 			"-port=" + port("game"), "-WinLiveMaxPlayers=" + itoa(c.MaxPlayers)}
+		s.Args = append(s.Args, modsArg(c)...)
 	case "minecraft", "hytale":
 		v := readVersion(g)
 		java, err := javaBinary(v.Java)
@@ -199,12 +210,23 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 		s.Dir = d
 		s.Path = filepath.Join(d, "enshrouded_server.exe")
 	}
+	if g.ID == "fs25" {
+		s.Dir, s.Path = d, filepath.Join(d, fsServer)
+		if !fsLicensed() {
+			return s, errors.New("clé du jeu non activée : lancez « luncher maj fs25 »")
+		}
+	}
 	s.Args = append(s.Args, strings.Fields(c.ExtraArgs)...)
 	if _, err := os.Stat(s.Path); err != nil {
 		return s, fmt.Errorf("exécutable du jeu introuvable : %s", s.Path)
 	}
 	if g.WindowsBin && !win {
-		return wrapProton(g, s)
+		s, err := wrapProton(g, s)
+		if err == nil && g.ID == "fs25" { // ce serveur a besoin d'un écran, même virtuel
+			s.Args = append([]string{"-a", "-s", "-screen 0 1280x800x24", s.Path}, s.Args...)
+			s.Path = "/usr/bin/xvfb-run"
+		}
+		return s, err
 	}
 	if !win && !g.usesJava() {
 		_ = os.Chmod(s.Path, 0o755)
