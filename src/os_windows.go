@@ -90,6 +90,15 @@ func closesWithProgram() bool    { return ownWindow() && isAdmin() }
 
 func giveToService(string) error { return nil } // droits hérités du dossier, voir setupHost
 
+// hasKeyboard est faux pour une installation automatique.
+func hasKeyboard() bool {
+	var mode uint32
+	return windows.GetConsoleMode(windows.Handle(os.Stdin.Fd()), &mode) == nil
+}
+
+func callerName() string        { return "" }
+func giveToCaller(string) error { return nil }
+
 func run(name string, args ...string) error {
 	out, err := exec.Command(name, args...).CombinedOutput()
 	if err != nil {

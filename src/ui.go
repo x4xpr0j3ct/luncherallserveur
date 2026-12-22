@@ -272,6 +272,7 @@ func gameMenu(g *Game) {
 				{"Infos de connexion et mots de passe", func() error { return showInfo(g) }},
 				{"Voir le journal en direct", func() error { return followLog(g, false) }},
 				{"Envoyer une commande au jeu", func() error { return console(g) }},
+				{"Importer une partie (dossier, .rar ou .zip déposé avec WinSCP)", func() error { return importSave(g, "") }},
 				{"Désinstaller", func() error { return uninstall(g) }}}
 			if g.ID == "ark" {
 				items = append(items, item{"Réglages ARK : PvE/PvP, dinos, GameUserSettings.ini, Game.ini", func() error { arkMenu(); return nil }})

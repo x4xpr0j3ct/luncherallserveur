@@ -15,6 +15,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 const (
@@ -54,6 +56,31 @@ func giveToService(p string) error {
 	if d := filepath.Dir(p); strings.HasPrefix(d, baseDir+"/") {
 		_ = os.Lchown(d, uid, gid)
 	}
+	return os.Lchown(p, uid, gid)
+}
+
+// hasKeyboard est faux pour une installation automatique (entrée vide ou /dev/null).
+func hasKeyboard() bool {
+	_, err := unix.IoctlGetTermios(int(os.Stdin.Fd()), unix.TCGETS)
+	return err == nil
+}
+
+// callerName : compte utilisé pour se connecter, donc celui de WinSCP.
+func callerName() string {
+	if u := os.Getenv("SUDO_USER"); u != "" {
+		return u
+	}
+	return "root"
+}
+
+// giveToCaller laisse ce compte écrire dans le dossier de dépôt sans être root.
+func giveToCaller(p string) error {
+	u, err := user.Lookup(callerName())
+	if err != nil || !isAdmin() {
+		return nil
+	}
+	uid, _ := strconv.Atoi(u.Uid)
+	gid, _ := strconv.Atoi(u.Gid)
 	return os.Lchown(p, uid, gid)
 }
 

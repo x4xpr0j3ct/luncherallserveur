@@ -37,11 +37,14 @@ const usage = `Luncher Serveur %s
       --version, --fabric (Minecraft ; --fabric permet les mods), --oxide (Rust), --redemarrage HH:MM
       --jeton CLE                      clé FiveM (obligatoire), jeton Steam (The Forest, Euro Truck)
       --installeur LIEN                télécharge l'installeur de Farming Simulator 25
+      --sauvegarde                     importe votre partie, déposée avec WinSCP (.rar, .zip ou dossier)
+      --sans-sauvegarde                ne pose pas la question de la sauvegarde
       --questions                      demande chaque réglage
       --force                          continue même si le disque est trop petit
 
   luncher statut                       état de tous les serveurs
   luncher demarrer|arreter|redemarrer|maj|sauvegarder <jeu>
+  luncher importer <jeu> [chemin]      installe une partie déposée avec WinSCP (.rar, .zip ou dossier)
   luncher ouvrir-ports|fermer-ports <jeu>
   luncher journal <jeu>                journal en direct
   luncher infos <jeu>                  adresse et mots de passe
@@ -202,6 +205,11 @@ func dispatch(args []string) error {
 		return doControl(g, "update")
 	case "sauvegarder", "backup":
 		return doControl(g, "backup")
+	case "importer", "import":
+		if len(args) > 1 {
+			return errors.New("syntaxe : luncher importer <jeu> [chemin] (chemin entre guillemets s'il contient des espaces)")
+		}
+		return importSave(g, strings.Join(args, ""))
 	case "ouvrir-ports":
 		return setPorts(g, true, false)
 	case "fermer-ports":
@@ -251,6 +259,7 @@ func arkCommand(cmd string, args []string) error {
 
 type installOpts struct {
 	Ask, EULA, Force, Fabric, Oxide            bool
+	Save, NoSave                               bool
 	Name, Password, Discord, World, Ver, Daily string
 	Installer, Token                           string
 	Players, Port, RAM                         int
@@ -269,6 +278,12 @@ func parseInstall(args []string) (o installOpts, err error) {
 			continue
 		case "--fabric":
 			o.Fabric = true
+			continue
+		case "--sauvegarde":
+			o.Save = true
+			continue
+		case "--sans-sauvegarde":
+			o.NoSave = true
 			continue
 		case "--force":
 			o.Force = true
@@ -415,6 +430,37 @@ func install(g *Game, o installOpts) error {
 			ok("Discord relié")
 		}
 	}
+	var save *saveFound
+	work := importWork(g)
+	defer os.RemoveAll(work)
+	placeSave := func() error {
+		if save == nil {
+			return nil
+		}
+		if err := prepareImport(g, os.Stdout); err != nil {
+			return err
+		}
+		if err := save.apply(g, c, work); err != nil {
+			return fmt.Errorf("mise en place de la sauvegarde : %w", err)
+		}
+		ok("Sauvegarde mise en place : elle sera chargée au premier démarrage")
+		forgetDrop(g, "")
+		return nil
+	}
+	if fresh := installedVersion(g) == "" && !serviceActive(g); fresh && (o.Save || (!o.NoSave && hasKeyboard())) {
+		if o.Save || confirm("Avez-vous déjà une partie à mettre sur ce serveur ? Entrée = non") {
+			if save, err = chooseSave(g, c, "", work); err != nil {
+				return err
+			}
+		}
+		if g.ID != "fs25" { // Farming Simulator : son dossier n'existe qu'après l'installation du jeu
+			if err := placeSave(); err != nil {
+				return err
+			}
+		}
+	} else if !fresh && o.Save {
+		return errors.New("serveur déjà installé : utilisez « luncher importer " + g.ID + " »")
+	}
 	if g.ID == "ets2" {
 		if err := ets2Ready(); err != nil {
 			return err
@@ -432,6 +478,11 @@ func install(g *Game, o installOpts) error {
 	if g.ID == "fs25" && (installedVersion(g) == "" || !fsLicensed()) {
 		step("Farming Simulator 25 : installation du jeu et clé")
 		if err := fsSetup(o.Installer); err != nil {
+			return err
+		}
+	}
+	if g.ID == "fs25" {
+		if err := placeSave(); err != nil {
 			return err
 		}
 	}

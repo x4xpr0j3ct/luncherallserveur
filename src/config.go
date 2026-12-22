@@ -31,6 +31,7 @@ type GameConfig struct {
 	WebPassword   string         `json:"mot_de_passe_web,omitempty"`
 	MaxPlayers    int            `json:"joueurs_max"`
 	World         string         `json:"monde"`
+	SaveName      string         `json:"partie,omitempty"` // 7 Days to Die : dossier de la partie
 	Seed          int            `json:"graine,omitempty"`
 	WorldSize     int            `json:"taille_monde,omitempty"`
 	Ports         map[string]int `json:"ports"`
@@ -111,7 +112,7 @@ func saveConfig(g *Game, c *GameConfig) error {
 }
 
 var (
-	reWorld = regexp.MustCompile(`^[A-Za-z0-9 _-]{1,64}$`)
+	reWorld = regexp.MustCompile(`^[\p{L}\p{N} '_-]{1,64}$`)
 	reTime  = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
 	reToken = regexp.MustCompile(`^[A-Za-z0-9_-]{0,200}$`)
 	reVer   = regexp.MustCompile(`^[A-Za-z0-9._-]{1,40}$`)
@@ -135,6 +136,9 @@ func (c *GameConfig) validate(g *Game) error {
 	}
 	if g.hasAdmin() && len(c.AdminPassword) < 8 {
 		return errors.New("mot de passe admin : 8 caractères minimum")
+	}
+	if c.SaveName != "" && !reWorld.MatchString(c.SaveName) {
+		return errors.New("partie : lettres, chiffres, espaces, - et _ seulement")
 	}
 	if g.World != "" && !reWorld.MatchString(c.World) {
 		return errors.New("monde : lettres, chiffres, espaces, tirets uniquement")
@@ -303,6 +307,15 @@ func randomPassword(n int) string {
 	b := make([]byte, n)
 	for i := range b {
 		b[i] = abc[randomInt(int64(len(abc)))]
+	}
+	return string(b)
+}
+
+func randomHex(n int) string {
+	const digits = "0123456789abcdef"
+	b := make([]byte, n)
+	for i := range b {
+		b[i] = digits[randomInt(16)]
 	}
 	return string(b)
 }

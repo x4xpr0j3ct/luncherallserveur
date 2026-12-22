@@ -38,7 +38,7 @@ func writeGameFiles(g *Game, c *GameConfig) error {
 		}
 		return editFile(filepath.Join(d, "server.properties"), "", func(s string) (string, error) {
 			for _, kv := range [][2]string{{"server-port", itoa(c.Ports["game"])}, {"motd", propEscape(c.Name)},
-				{"max-players", itoa(c.MaxPlayers)}, {"level-name", c.World}} {
+				{"max-players", itoa(c.MaxPlayers)}, {"level-name", propEscape(c.World)}} {
 				s = propSet(s, kv[0], kv[1])
 			}
 			return s, nil

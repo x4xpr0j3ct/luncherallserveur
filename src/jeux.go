@@ -193,6 +193,9 @@ func writeMoreFiles(g *Game, c *GameConfig) error {
 				{"TelnetEnabled", "true"}, {"TelnetPort", port("telnet")}, {"TelnetPassword", ""}} { // sans mot de passe : local seulement
 				s, _ = propXML(s, kv[0], kv[1])
 			}
+			if c.SaveName != "" { // partie importée
+				s, _ = propXML(s, "GameName", c.SaveName)
+			}
 			data, found := propXML(s, "UserDataFolder", g.data())
 			if !found {
 				line := `<property name="UserDataFolder" value="` + html.EscapeString(g.data()) + `"/>`

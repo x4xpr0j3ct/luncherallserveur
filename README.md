@@ -32,6 +32,8 @@ ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et
 
 ## Installer un jeu
 
+Vous avez déjà une partie ? Vous pourrez la [déposer avec WinSCP](#importer-votre-partie-avec-winscp) pendant l'installation.
+
 Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 
 - **Linux** : dans le terminal de votre VPS Debian ou Ubuntu.
@@ -465,6 +467,8 @@ Ajoutez ces options à la fin de la commande :
 | Clé FiveM, jeton Steam (The Forest, Euro Truck) | `--jeton VOTRE_CLE` |
 | Messages Discord | `--discord "LIEN_DU_WEBHOOK"` |
 | Redémarrage et sauvegarde chaque jour | `--redemarrage 05:00` |
+| Mettre votre partie ([avec WinSCP](#importer-votre-partie-avec-winscp)) | `--sauvegarde` |
+| Ne pas poser la question de la partie | `--sans-sauvegarde` |
 | Répondre à chaque question | `--questions` |
 
 Exemple complet :
@@ -481,7 +485,7 @@ curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/i
    ssh root@ADRESSE_IP_DU_VPS
    ```
 
-2. Collez la commande du jeu choisi et appuyez sur Entrée.
+2. Collez la commande du jeu choisi et appuyez sur Entrée. À la question sur votre partie, appuyez encore sur Entrée si vous partez de zéro.
 3. Attendez de 5 à 40 minutes. L'adresse et les mots de passe s'affichent à la fin.
 4. Ouvrez les mêmes ports [chez votre hébergeur](#ouvrir-les-ports-chez-lhébergeur).
 
@@ -547,6 +551,91 @@ Les ports d'administration (RCON, API) ne sont pas ouverts : ils ne servent pas 
 | 7 Days to Die | 8081 TCP (accessible seulement depuis la machine) |
 
 Si votre VPS n'a aucun pare-feu, ces ports peuvent être visibles d'Internet pour ARK, Palworld et Conan Exiles. Gardez le long mot de passe administrateur créé automatiquement.
+
+## Importer votre partie avec WinSCP
+
+Vous avez déjà un monde sur votre PC ou sur un autre serveur ? Déposez-le, le programme le décompresse, le reconnaît et le met à la bonne place. Un dossier, une archive **.rar** ou une archive **.zip** conviennent (pas de .7z, pas de mot de passe sur l'archive).
+
+### Pendant l'installation (VPS OVH ou autre)
+
+1. Lancez la commande d'installation du jeu, avec PuTTY.
+2. À la question **Avez-vous déjà une partie à mettre sur ce serveur ?**, tapez `o`. Le programme affiche le dossier exact et vous attend.
+3. Sur votre PC, faites un clic droit sur votre sauvegarde ([laquelle ?](#quel-fichier-prendre-pour-chaque-jeu)) puis **Ajouter à l'archive** pour créer un `.rar`. Fermez le jeu avant.
+4. Ouvrez [WinSCP](https://winscp.net/eng/download.php) et connectez-vous comme avec PuTTY :
+
+   | Case | À mettre |
+   |---|---|
+   | Protocole de fichier | SFTP |
+   | Nom d'hôte | l'adresse IP du VPS |
+   | Numéro de port | 22 |
+   | Nom d'utilisateur | celui de PuTTY : `ubuntu`, `debian` ou `root` |
+   | Mot de passe | le même que dans PuTTY |
+
+5. Dans la partie droite de WinSCP, appuyez sur **Ctrl + O**, collez le dossier affiché par le programme, puis faites-y glisser votre archive :
+
+   ```
+   /opt/luncher/importer/<jeu>
+   ```
+
+6. Quand le transfert est fini, revenez dans PuTTY et appuyez sur **Entrée**. L'installation continue, et le serveur démarre avec votre partie.
+
+<img src="docs/captures/importer.png" alt="Importation d'une archive .rar pendant l'installation : dossier exact, décompression, monde reconnu" width="700">
+
+### Sur un serveur déjà installé
+
+Tapez `sudo luncher`, le numéro du jeu, puis **Importer une partie**. Ou directement :
+
+```bash
+sudo luncher importer windrose
+```
+
+Le serveur s'arrête, la partie actuelle est gardée dans `/opt/luncher/backups/<jeu>`, puis la vôtre prend sa place et le serveur redémarre. En cas d'erreur, l'ancienne partie est remise.
+
+Le fichier est déjà ailleurs sur le VPS ? Ajoutez son chemin : `sudo luncher importer windrose /home/ubuntu/MaSauvegarde.rar`
+
+Sous Windows Server, le dossier est `C:\LuncherServeur\importer\<jeu>`. Copiez-y l'archive par le Bureau à distance.
+
+### Quel fichier prendre pour chaque jeu
+
+Pour ouvrir un de ces dossiers sur votre PC : touches **Windows + R**, collez le chemin, Entrée.
+
+| Jeu | Où sur votre PC | À prendre | Dossier de dépôt sur le VPS |
+|---|---|---|---|
+| ARK | `...\steamapps\common\ARK Survival Ascended\ShooterGame\Saved\SavedArksLocal` | Le dossier de la carte, ex. `TheIsland_WP` | `/opt/luncher/importer/ark` |
+| Minecraft Java | `%APPDATA%\.minecraft\saves` | Le dossier du monde | `/opt/luncher/importer/minecraft` |
+| Palworld | `%LOCALAPPDATA%\Pal\Saved\SaveGames\<numéro Steam>` | Le dossier de 32 lettres et chiffres (avec `Level.sav`) | `/opt/luncher/importer/palworld` |
+| Rust | Pas de partie solo | Le dossier `server/<nom>` d'un autre serveur | `/opt/luncher/importer/rust` |
+| Valheim | `%USERPROFILE%\AppData\LocalLow\IronGate\Valheim\worlds_local` | Le dossier du monde, ou ses fichiers `.db` et `.fwl` | `/opt/luncher/importer/valheim` |
+| Enshrouded | `%USERPROFILE%\Saved Games\keen games\Enshrouded\default` | `world0.ksd` (`world1.ksd` pour le 2e monde). Avant la 1.0 : les fichiers `3ad85aea...` | `/opt/luncher/importer/enshrouded` |
+| Hytale | `%APPDATA%\Hytale\UserData\Saves` | Le dossier du monde | `/opt/luncher/importer/hytale` |
+| Farming Simulator 25 | `Documents\My Games\FarmingSimulator2025` | Le dossier `savegame1` (ou 2, 3...) | `/opt/luncher/importer/fs25` |
+| Conan Exiles | `...\steamapps\common\Conan Exiles\ConanSandbox\Saved` | `game_0.db` | `/opt/luncher/importer/conan` |
+| Sons of the Forest | `%USERPROFILE%\AppData\LocalLow\Endnight\SonsOfTheForest\Saves\<numéro>\Multiplayer` | Le dossier à 10 chiffres | `/opt/luncher/importer/sonsforest` |
+| The Forest | `%USERPROFILE%\AppData\LocalLow\SKS\TheForest\<numéro>\Multiplayer` | Le dossier `Slot1` (ou 2, 3...) | `/opt/luncher/importer/forest` |
+| Icarus | `%LOCALAPPDATA%\Icarus\Saved\PlayerData\<numéro>\Prospects` | `<nom>.json`, sans le renommer | `/opt/luncher/importer/icarus` |
+| 7 Days to Die | `%APPDATA%\7DaysToDie` | Le dossier `Saves`, et `GeneratedWorlds` pour une carte aléatoire | `/opt/luncher/importer/7days` |
+| FiveM | Votre ancien serveur | Le dossier `resources`, avec `server.cfg` à côté | `/opt/luncher/importer/fivem` |
+| Euro Truck Simulator 2 | `Documents\Euro Truck Simulator 2` | `server_packages.sii` et `server_packages.dat` | `/opt/luncher/importer/ets2` |
+| Nightingale | Pas de copie possible depuis un PC | Voir ci-dessous | `/opt/luncher/importer/nightingale` |
+| **Windrose** | `%LOCALAPPDATA%\R5\Saved\SaveProfiles\<profil>` | Le dossier `RocksDB_v2_Backups` | `/opt/luncher/importer/windrose` |
+
+### Windrose : le bon dossier
+
+1. Ouvrez votre monde une fois avec le jeu à jour, puis quittez **par le menu du jeu**.
+2. Prenez `RocksDB_v2_Backups`. **Pas** `RocksDB_v2` : ce n'est qu'une copie de travail, refaite à chaque démarrage.
+3. Ne renommez rien et n'ouvrez pas les fichiers `..._Latest.zip` : le serveur les lit tels quels.
+
+Le programme place le monde dans `R5/Saved/SaveProfiles/Default/RocksDB_v2_Backups/Worlds/<numéro du monde>` et inscrit ce numéro dans `ServerDescription.json` (`WorldIslandId`). Sans cela, le serveur créerait un monde vide. Vos personnages restent sur votre PC.
+
+### À savoir avant de transférer
+
+- **Votre personnage ne suit pas toujours.** Sur ARK, Palworld, Sons of the Forest et The Forest, l'hôte d'une partie solo peut recommencer à zéro : rangez vos objets dans des coffres avant de copier.
+- **Mêmes mods, même version** : installez sur le serveur les mods utilisés dans votre partie.
+- **Conan Exiles** : l'ancien `game.db` n'est pas accepté. Ouvrez-le une fois avec le jeu à jour, il créera `game_0.db`.
+- **Palworld** : les sauvegardes Xbox / Game Pass ne marchent pas. `WorldOption.sav` est laissé de côté, car il ferait ignorer les réglages du serveur.
+- **Rust** : une sauvegarde faite avant le dernier « wipe » obligatoire est ignorée par le jeu.
+- **Nightingale** : installez un serveur neuf et connectez-vous le premier, le jeu propose alors d'apporter vos royaumes. Seul le dossier `DedicatedServer` d'un autre serveur peut être déposé.
+- **Euro Truck et FiveM** n'ont pas de partie à proprement parler : on importe la carte et les mods exportés, ou les ressources. La base de données FiveM se transfère à part.
 
 ## Redémarrages et mises à jour automatiques
 
@@ -1591,6 +1680,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher demarrer`, `arreter` ou `redemarrer` + jeu | Contrôle le serveur |
 | `sudo luncher maj palworld` | Met à jour maintenant |
 | `sudo luncher sauvegarder palworld` | Sauvegarde (redémarre le serveur) |
+| `sudo luncher importer` + jeu | Installe une partie déposée avec WinSCP |
 | `sudo luncher ouvrir-ports` ou `fermer-ports` + jeu | Gère le pare-feu |
 | `sudo luncher journal palworld` | Journal en direct |
 | `sudo luncher infos palworld` | Adresse et mots de passe |
