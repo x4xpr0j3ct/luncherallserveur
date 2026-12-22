@@ -6,7 +6,7 @@ set -euo pipefail
 
 main() {
 	local url="https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/${LUNCHER_BRANCHE:-main}/dist"
-	local file=luncher-linux-amd64 dest=/opt/luncher/bin here tmp rc
+	local file=luncher-linux-amd64 dest=/opt/luncher/bin here tmp rc os
 	local -a auth=()
 	# Codes d'erreur : voir « Codes d'erreur » dans le README. E30 = code de sortie 30.
 	die() {
@@ -21,6 +21,12 @@ main() {
 	[ "$(uname -m)" = x86_64 ] || die E02 "Un processeur 64 bits Intel/AMD est nécessaire."
 	[ "$(id -u)" = 0 ] || die E03 "Relancez la commande avec sudo."
 	command -v apt-get >/dev/null || die E04 "Seuls Debian et Ubuntu sont pris en charge."
+	# shellcheck disable=SC1091
+	os=$(. /etc/os-release 2>/dev/null && echo "${ID:-} ${VERSION_ID:-}") || os=
+	case $os in
+		"ubuntu 22.04" | "ubuntu 24.04" | "ubuntu 26.04" | "ubuntu 26.10" | "debian 12" | "debian 13") echo "  Système : $os" ;;
+		*) printf '\e[33m  ! Système non testé : %s. Conseillés : Ubuntu 26.04 LTS ou Debian 13. On essaie quand même.\e[0m\n' "${os:-inconnu}" ;;
+	esac
 	[ -d /run/systemd/system ] || die E05 "systemd est absent : utilisez un vrai VPS, pas un conteneur."
 	# Dépôt privé : LUNCHER_TOKEN contient un jeton GitHub en lecture seule.
 	[ -z "${LUNCHER_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $LUNCHER_TOKEN")

@@ -1,6 +1,6 @@
 # Luncher Serveur
 
-Installe et gère des serveurs de jeux sous **Windows Server 2022 / 2025** et **Debian / Ubuntu**.
+Installe et gère des serveurs de jeux sous **Windows Server 2022 / 2025** et **Debian / Ubuntu** ([quelle version choisir ?](#quelle-version-de-linux-choisir-)).
 Vous choisissez un numéro, tout le reste est automatique : composants, ports, téléchargement, démarrage, surveillance et mises à jour.
 
 | N° | Jeu | RAM mini / conseillée | Cœurs | Disque SSD | Ports à ouvrir |
@@ -29,6 +29,24 @@ Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et Windrose n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces jeux, Windows Server reste le choix le plus sûr.
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
+
+## Quelle version de Linux choisir ?
+
+Quand vous commandez ou réinstallez le VPS, votre hébergeur vous demande un système et une version. Toutes celles-ci fonctionnent, avec la même commande :
+
+| Système | Conseil |
+|---|---|
+| **Ubuntu 26.04 LTS** | **Le meilleur choix** : la version longue durée la plus récente |
+| Ubuntu 24.04 LTS | Très bon choix aussi |
+| Ubuntu 22.04 LTS | Fonctionne, mais ses mises à jour gratuites s'arrêtent au printemps 2027 : évitez pour un VPS neuf |
+| Ubuntu 26.10 | Fonctionne, mais n'est suivie que 9 mois : préférez une version LTS |
+| **Debian 13** | **Le meilleur choix si vous préférez Debian** |
+| Debian 12 | Fonctionne aussi |
+
+- Prenez la version simple, **sans** bureau ni panneau (Plesk, cPanel, Docker…).
+- Prenez un processeur Intel ou AMD : pas de VPS **ARM**.
+- Réinstaller un VPS **efface tout** : récupérez d'abord vos sauvegardes.
+- Pour connaître la version de votre VPS : `cat /etc/os-release`
 
 ## Installer un jeu
 
