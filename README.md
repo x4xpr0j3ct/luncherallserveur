@@ -97,6 +97,7 @@ Windows Server :
 ```
 
 - En jeu : **Rejoindre une partie multijoueur**, puis entrez `IP_DU_VPS:8211` en bas de l'écran et le mot de passe.
+- Mods : [liste des mods Palworld](#mods-palworld) (Windows Server seulement).
 
 ### 4. Rust
 
@@ -411,6 +412,7 @@ Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**,
 |---|---|
 | ARK | Automatique : donnez le numéro (ID), le serveur télécharge le mod |
 | Hytale | À déposer à la main dans le dossier `Server/mods` |
+| Palworld | À déposer à la main, **Windows Server seulement** |
 | Autres jeux | Pas gérés par ce programme. Le serveur Minecraft officiel n'accepte pas les mods |
 
 ### Mods ARK
@@ -500,6 +502,62 @@ sudo luncher redemarrer ark
 | `1420553` | [Macaw's Hy Paths](https://www.curseforge.com/hytale/mods/macaws-hy-paths) | Chemins et pavés |
 | `1423634` | [MultipleHUD](https://www.curseforge.com/hytale/mods/multiplehud) | Plusieurs affichages à la fois |
 | `1417152` | [Spellbook](https://www.curseforge.com/hytale/mods/spellbook) | Fonctions communes |
+
+</details>
+
+### Mods Palworld
+
+⚠️ Les mods côté serveur ne marchent que sur la version **Windows** du serveur : c'est une limite du jeu ([documentation officielle](https://docs.palworldgame.com/settings-and-operation/mod/)). Sous Linux, ils ne se chargent pas.
+
+1. Faites une sauvegarde (menu, choix `5`), puis arrêtez le serveur (choix `2`).
+2. Téléchargez le mod sur sa page CurseForge et décompressez-le.
+3. Déposez-le selon son type :
+   - **Fichiers .pak** : dans `C:\LuncherServeur\servers\palworld\Pal\Content\Paks\~mods` (créez le dossier `~mods`).
+   - **Mods UE4SS** : installez d'abord [UE4SS, version Palworld](https://github.com/Okaetsu/RE-UE4SS/releases) dans `C:\LuncherServeur\servers\palworld\Pal\Binaries\Win64`, puis déposez le dossier du mod dans `C:\LuncherServeur\servers\palworld\Pal\Binaries\Win64\ue4ss\Mods`.
+4. Démarrez le serveur (choix `1`).
+
+- « Serveur et chaque joueur » : tous les joueurs doivent installer le même mod.
+- Ajoutez un mod à la fois. Lisez sa page : certains demandent un réglage en plus.
+- Une mise à jour du jeu peut casser un mod. Si le serveur ne démarre plus, retirez le mod. Pour couper tous les mods UE4SS, retirez `dwmapi.dll` du dossier `Win64`.
+
+<details><summary><b>Voir les 17 mods Palworld et leur ID</b></summary>
+
+**UE4SS, serveur seulement**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `1328795` | [Admin Commands](https://www.curseforge.com/palworld/lua-code-mods/admin-commands) | Commandes : objets, Pals, téléportation |
+| `1444696` | [Set Home](https://www.curseforge.com/palworld/lua-code-mods/set-home) | Les joueurs enregistrent leur maison (!home) |
+| `1444680` | [Starter Kit](https://www.curseforge.com/palworld/lua-code-mods/starter-kit-advanced-kit-system) | Kit de départ pour les nouveaux |
+| `1454041` | [RewardsEngine](https://www.curseforge.com/palworld/lua-code-mods/rewardsengine) | Rangs et récompenses d'activité |
+| `1068421` | [PalZones](https://www.curseforge.com/palworld/lua-code-mods/palzones) | Zones avec ou sans dégâts (PvP activé) |
+| `1354559` | [Technology Block](https://www.curseforge.com/palworld/lua-code-mods/technology-block-server-side) | Bloque des technologies |
+| `1605920` | [Better Base Range](https://www.curseforge.com/palworld/lua-code-mods/better-base-range) | Agrandit la zone de la base |
+| `1180416` | [Extended Base Range](https://www.curseforge.com/palworld/lua-code-mods/extended-base-range) | Agrandit la zone (un seul des deux) |
+| `969219` | [Infinite Weight In Camp](https://www.curseforge.com/palworld/blueprint-code-mods/infinite-weight-in-camp) | Pas de limite de poids dans la base |
+| `1058834` | [True Monster Rancher](https://www.curseforge.com/palworld/lua-code-mods/tmr) | Plus d'objets au ranch (avec PalSchema) |
+
+**UE4SS, serveur et chaque joueur**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `1807639` | [Shared Progress](https://www.curseforge.com/palworld/lua-code-mods/shared-progress) | Niveau et technologies partagés en guilde |
+| `1610586` | [Multi Pals](https://www.curseforge.com/palworld/lua-code-mods/multi-pals) | Plusieurs Pals sortis en même temps |
+| `1637225` | [Universal Base Storage](https://www.curseforge.com/palworld/cpp-code-mods/universal-base-storage) | Matériaux partagés entre les bases |
+| `1675178` | [Powered Appliances](https://www.curseforge.com/palworld/lua-code-mods/powered-appliances-server-singleplayer-ue4ss) | Frigos et chauffages électriques |
+
+**Fichiers .pak, serveur seulement**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `1052991` | [Cake Fast Breed Farm](https://www.curseforge.com/palworld/patch-pak-mods/cake-fast-breed-farm) | Œufs plus rapides à la ferme |
+| `1001638` | [Wood Breed Farm](https://www.curseforge.com/palworld/patch-pak-mods/wood-breed-farm-egg) | Œufs avec du bois au lieu de gâteaux |
+
+**Fichiers .pak, serveur et chaque joueur**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `1605950` | [Less Restrictive Building](https://www.curseforge.com/palworld/patch-pak-mods/less-restrictive-building-pak) | Construire partout, sans limite |
 
 </details>
 

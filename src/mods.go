@@ -5,14 +5,15 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 )
 
 // Mods CurseForge. ARK télécharge lui-même les mods à partir de leur numéro.
-// Pour Hytale, CurseForge exige un compte : la liste donne les numéros et le
-// dossier où déposer les fichiers.
+// Pour Hytale et Palworld, les fichiers se téléchargent sur CurseForge : la liste
+// donne les numéros et le dossier où les déposer.
 
 //go:embed mods.tsv
 var modsTSV string
@@ -45,7 +46,34 @@ func modsArg(c *GameConfig) []string {
 	return []string{"-mods=" + strings.Join(ids, ",")}
 }
 
-func hytaleModsDir(g *Game) string { return filepath.Join(g.dir(), "Server", "mods") }
+// modsHelp explique où déposer les fichiers des mods.
+func modsHelp(g *Game) []string {
+	if g.ID == "hytale" {
+		return []string{
+			"1. Cherchez le nom du mod sur https://www.curseforge.com/hytale",
+			"2. Déposez le fichier téléchargé dans " + filepath.Join(g.dir(), "Server", "mods"),
+			"3. Redémarrez le serveur",
+		}
+	}
+	if runtime.GOOS != "windows" {
+		return []string{
+			"Les mods serveur de Palworld ne marchent que sous Windows Server",
+			"(limite officielle du jeu). Ce serveur Linux ne peut pas les charger.",
+		}
+	}
+	w := filepath.Join(g.dir(), "Pal", "Binaries", "Win64")
+	return []string{
+		"1. Arrêtez le serveur (choix 2) et téléchargez le mod sur",
+		"   https://www.curseforge.com/palworld",
+		"2. Fichiers .pak : à déposer dans",
+		"   " + filepath.Join(g.dir(), "Pal", "Content", "Paks", "~mods"),
+		"3. Mods UE4SS : installez d'abord UE4SS (version Palworld) dans",
+		"   " + w,
+		"   https://github.com/Okaetsu/RE-UE4SS/releases",
+		"   puis déposez le dossier du mod dans " + filepath.Join(w, "ue4ss", "Mods"),
+		"4. Démarrez le serveur",
+	}
+}
 
 func printMods(g *Game, c *GameConfig) {
 	cat, known := "", map[int]bool{}
@@ -109,10 +137,15 @@ func modsCommand(g *Game, args []string) error {
 			c = defaultConfig(g)
 		}
 		printMods(g, c)
+		if g.ID != "ark" {
+			for _, l := range modsHelp(g) {
+				fmt.Println("   " + l)
+			}
+		}
 		return nil
 	}
 	if g.ID != "ark" {
-		return fmt.Errorf("mods à télécharger sur CurseForge, puis à déposer dans %s", hytaleModsDir(g))
+		return fmt.Errorf("ajout par numéro possible pour ARK seulement ; mode d'emploi : luncher mods %s", g.ID)
 	}
 	if err := needInstalled(g); err != nil {
 		return err
@@ -137,9 +170,9 @@ func modsMenu(g *Game) error {
 		}
 		printMods(g, c)
 		if g.ID != "ark" {
-			fmt.Println("   1. Cherchez le nom du mod sur https://www.curseforge.com/hytale")
-			fmt.Println("   2. Déposez le fichier téléchargé dans " + hytaleModsDir(g))
-			fmt.Println("   3. Redémarrez le serveur")
+			for _, l := range modsHelp(g) {
+				fmt.Println("   " + l)
+			}
 			return nil
 		}
 		fmt.Println(col(cDim, "   Tapez un ou plusieurs ID pour ajouter ou retirer (même hors liste), 0 pour finir."))

@@ -50,7 +50,7 @@ const usage = `Luncher Serveur %s
   luncher ark-mode pvp|pve|horaires [début fin]
   luncher ark-reglage OPTION VALEUR    ex. : ark-reglage TamingSpeedMultiplier 5
   luncher ark-ini utilisateur|jeu      ouvre GameUserSettings.ini ou Game.ini
-  luncher mods ark|hytale              liste des mods CurseForge avec leur ID
+  luncher mods ark|hytale|palworld     liste des mods CurseForge avec leur ID
   luncher mods ark ajouter|retirer ID [ID...]
   luncher desinstaller <jeu>
 
