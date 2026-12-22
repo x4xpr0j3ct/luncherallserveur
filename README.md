@@ -32,6 +32,8 @@ ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et
 
 ## Installer un jeu
 
+Vous préférez tout faire depuis Discord ? Installez le [bot Discord](#bot-discord--commander-vos-serveurs-depuis-discord).
+
 Vous avez déjà une partie ? Vous pourrez la [déposer avec WinSCP](#importer-votre-partie-avec-winscp) pendant l'installation.
 
 Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
@@ -571,13 +573,29 @@ Vous avez déjà un monde sur votre PC ou sur un autre serveur ? Déposez-le, le
    | Nom d'utilisateur | celui de PuTTY : `ubuntu`, `debian` ou `root` |
    | Mot de passe | le même que dans PuTTY |
 
-5. Dans la partie droite de WinSCP, appuyez sur **Ctrl + O**, collez le dossier affiché par le programme, puis faites-y glisser votre archive :
+   <img src="docs/captures/winscp-connexion.png" alt="Fenêtre de connexion WinSCP : SFTP, adresse du VPS, port 22, utilisateur et mot de passe" width="560">
+
+   La première fois, WinSCP demande si vous faites confiance au serveur : cliquez sur **Accepter**.
+
+   <img src="docs/captures/winscp-cle.png" alt="Avertissement de première connexion : bouton Accepter" width="400">
+
+5. Cliquez dans la partie droite de WinSCP (le VPS) et appuyez sur **Ctrl + O**. Collez le dossier affiché par le programme, puis **OK** :
 
    ```
    /opt/luncher/importer/<jeu>
    ```
 
-6. Quand le transfert est fini, revenez dans PuTTY et appuyez sur **Entrée**. L'installation continue, et le serveur démarre avec votre partie.
+   <img src="docs/captures/winscp-dossier.png" alt="Fenêtre Ouvrir le répertoire, avec le dossier de dépôt Windrose" width="420">
+
+   Faites glisser votre archive de gauche (votre PC) à droite (le VPS), puis cliquez sur **OK** :
+
+   <img src="docs/captures/winscp-envoyer.png" alt="Fenêtre Envoyer de WinSCP : bouton OK" width="700">
+
+   Votre fichier apparaît à droite : le transfert est fini.
+
+   <img src="docs/captures/winscp-fini.png" alt="Archive arrivée dans le dossier de dépôt du VPS" width="700">
+
+6. Revenez dans PuTTY et appuyez sur **Entrée**. L'installation continue, et le serveur démarre avec votre partie.
 
 <img src="docs/captures/importer.png" alt="Importation d'une archive .rar pendant l'installation : dossier exact, décompression, monde reconnu" width="700">
 
@@ -663,6 +681,49 @@ Pour une sauvegarde quotidienne, indiquez une heure dans **Modifier les réglage
 Vous recevez : serveur en ligne ou arrêté, plantage, redémarrage du jeu, arrêt et redémarrage du VPS, à jour ou non, mise à jour trouvée, installée ou échouée.
 
 Le lien est secret : toute personne qui l'a peut écrire dans votre salon.
+
+### Bot Discord : commander vos serveurs depuis Discord
+
+Le bot ajoute des commandes `/` à votre serveur Discord. Vous pouvez installer un jeu, le démarrer, l'arrêter, le mettre à jour, et même envoyer votre archive de sauvegarde, sans ouvrir PuTTY.
+
+**Installation (une seule fois) :**
+
+1. Ouvrez https://discord.com/developers/applications, cliquez sur **New Application**, donnez un nom puis **Create**.
+2. Menu **Bot**, à gauche : **Reset Token**, puis **Copy**. Ce jeton est secret : qui l'a contrôle votre bot.
+3. Sur le VPS, tapez `sudo luncher`, puis `B`. Collez le jeton (dans PuTTY : clic droit) et appuyez sur Entrée.
+4. Le programme affiche un lien : ouvrez-le, choisissez votre serveur Discord, puis **Autoriser**.
+5. Revenez dans PuTTY et appuyez sur Entrée. Tapez `/` dans un salon : les commandes sont là.
+
+Si le VPS est neuf, ouvrez d'abord le menu sans rien installer :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash
+```
+
+| Commande | Effet |
+|---|---|
+| `/install` | Installe un jeu, avec votre sauvegarde si vous joignez l'archive |
+| `/start`, `/stop`, `/restart` | Démarre, arrête, redémarre |
+| `/update` | Met à jour le jeu |
+| `/backup` | Sauvegarde le monde |
+| `/import` | Remplace la partie par votre archive `.rar` ou `.zip` |
+| `/status` | État de tous les serveurs |
+| `/info` | Adresse et mots de passe, visibles seulement par vous |
+| `/logs` | Fin du journal, visible seulement par vous |
+| `/command` | Envoie une commande au jeu (quand le jeu le permet) |
+| `/mods` | Liste, ajoute, retire ou met à jour des mods |
+| `/ports` | Ouvre ou ferme les ports |
+| `/hytale-code` | Lien et code de connexion Hytale |
+| `/uninstall` | Supprime un serveur, en gardant une sauvegarde du monde |
+
+**Envoyer une sauvegarde :** tapez `/import`, choisissez le jeu, puis l'option `sauvegarde` et votre archive. [Quel fichier prendre ?](#quel-fichier-prendre-pour-chaque-jeu)
+
+- **Archive trop lourde ?** Discord limite la taille des fichiers (environ 10 Mo sans Nitro). Mettez alors un lien de téléchargement direct dans l'option `lien`, ou déposez l'archive [avec WinSCP](#importer-votre-partie-avec-winscp) puis lancez `/import` sans rien joindre.
+- **Plusieurs parties dans l'archive ?** Le bot les affiche avec un numéro : relancez en remplissant `partie`.
+
+**Qui peut s'en servir ?** Seulement les administrateurs de votre serveur Discord. Pour autoriser un rôle : **Paramètres du serveur > Intégrations > votre bot**. Attention : ces personnes peuvent arrêter ou supprimer vos serveurs.
+
+**Particularités :** Minecraft demande `contrat` sur True, et FiveM sa clé dans `cle`. Farming Simulator 25 s'installe et se met à jour depuis le VPS, car il demande votre clé GIANTS ; les autres commandes marchent.
 
 ## Hytale : valider le serveur avec votre compte
 
@@ -1680,6 +1741,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher demarrer`, `arreter` ou `redemarrer` + jeu | Contrôle le serveur |
 | `sudo luncher maj palworld` | Met à jour maintenant |
 | `sudo luncher sauvegarder palworld` | Sauvegarde (redémarre le serveur) |
+| `sudo luncher bot` | Règle le [bot Discord](#bot-discord--commander-vos-serveurs-depuis-discord) |
 | `sudo luncher importer` + jeu | Installe une partie déposée avec WinSCP |
 | `sudo luncher ouvrir-ports` ou `fermer-ports` + jeu | Gère le pare-feu |
 | `sudo luncher journal palworld` | Journal en direct |

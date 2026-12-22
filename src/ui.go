@@ -144,6 +144,7 @@ func mainMenu() {
 			hook = "actif"
 		}
 		fmt.Printf("\n   %s  Messages Discord (%s)\n", col(cNum, "[D]"), hook)
+		fmt.Printf("   %s  Bot Discord : /start, /stop, /install... (%s)\n", col(cNum, "[B]"), botState())
 		fmt.Printf("   %s  Configurations et ports conseillés\n", col(cNum, "[C]"))
 		fmt.Printf("   %s  Quitter %s\n\n", col(cNum, "[Q]"), col(cDim, "(les serveurs continuent de tourner)"))
 		switch c := strings.ToLower(ask("Votre choix :")); c {
@@ -151,6 +152,8 @@ func mainMenu() {
 			return
 		case "d":
 			discordMenu()
+		case "b":
+			botMenu()
 		case "c":
 			header("Configurations et ports")
 			specsTable()
@@ -272,7 +275,7 @@ func gameMenu(g *Game) {
 				{"Infos de connexion et mots de passe", func() error { return showInfo(g) }},
 				{"Voir le journal en direct", func() error { return followLog(g, false) }},
 				{"Envoyer une commande au jeu", func() error { return console(g) }},
-				{"Importer une partie (dossier, .rar ou .zip déposé avec WinSCP)", func() error { return importSave(g, "") }},
+				{"Importer une partie (dossier, .rar ou .zip déposé avec WinSCP)", func() error { return importSave(g, installOpts{}) }},
 				{"Désinstaller", func() error { return uninstall(g) }}}
 			if g.ID == "ark" {
 				items = append(items, item{"Réglages ARK : PvE/PvP, dinos, GameUserSettings.ini, Game.ini", func() error { arkMenu(); return nil }})

@@ -15,8 +15,6 @@ import (
 	"strings"
 	"syscall"
 	"time"
-
-	"golang.org/x/sys/unix"
 )
 
 const (
@@ -60,10 +58,10 @@ func giveToService(p string) error {
 }
 
 // hasKeyboard est faux pour une installation automatique (entrée vide ou /dev/null).
-func hasKeyboard() bool {
-	_, err := unix.IoctlGetTermios(int(os.Stdin.Fd()), unix.TCGETS)
-	return err == nil
-}
+func hasKeyboard() bool { return isTTY(os.Stdin) }
+
+// adminOnly réserve un fichier à root.
+func adminOnly(p string) error { return os.Chmod(p, 0o600) }
 
 // callerName : compte utilisé pour se connecter, donc celui de WinSCP.
 func callerName() string {
@@ -150,6 +148,24 @@ func installDeps(g *Game, w io.Writer) error {
 func unitPath(g *Game) string { return "/etc/systemd/system/" + g.serviceName() + ".service" }
 
 func unitText(g *Game) string {
+	if g == botUnit { // root : il installe des jeux et commande les services
+		return fmt.Sprintf(`[Unit]
+Description=Luncher Serveur - %s
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%s
+Environment=HOME=/root
+ExecStart=%s superviser %s
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+`, g.Name, baseDir, binPath(), g.ID)
+	}
 	return fmt.Sprintf(`[Unit]
 Description=Luncher Serveur - %[1]s
 Wants=network-online.target
@@ -228,6 +244,9 @@ func serviceActive(g *Game) bool {
 func superviseMain(g *Game) error {
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer cancel()
+	if g == botUnit {
+		return runBot(ctx)
+	}
 	s := &Supervisor{g: g, hostStopping: func() bool {
 		out, _ := exec.Command("systemctl", "is-system-running").Output()
 		return strings.TrimSpace(string(out)) == "stopping"

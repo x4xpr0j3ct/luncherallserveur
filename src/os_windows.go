@@ -96,6 +96,11 @@ func hasKeyboard() bool {
 	return windows.GetConsoleMode(windows.Handle(os.Stdin.Fd()), &mode) == nil
 }
 
+// adminOnly réserve un fichier aux administrateurs et à Windows.
+func adminOnly(p string) error {
+	return run("icacls", p, "/inheritance:r", "/grant:r", "*S-1-5-18:F", "*S-1-5-32-544:F")
+}
+
 func callerName() string        { return "" }
 func giveToCaller(string) error { return nil }
 
@@ -220,9 +225,13 @@ func serviceInstall(g *Game) error {
 			return err
 		}
 		defer m.Disconnect()
+		account, desc := serviceAccount, "Surveille, met à jour et relance le serveur "+g.Name+"."
+		if g == botUnit { // compte système : il installe des jeux et commande les services
+			account, desc = "", "Commandes des serveurs de jeux depuis Discord."
+		}
 		s, err := m.CreateService(g.serviceName(), binPath(), mgr.Config{
 			DisplayName: "Luncher Serveur - " + g.Name, StartType: mgr.StartAutomatic,
-			ServiceStartName: serviceAccount, Description: "Surveille, met à jour et relance le serveur " + g.Name + ".",
+			ServiceStartName: account, Description: desc,
 		}, "superviser", g.ID)
 		if err != nil {
 			return err
@@ -320,12 +329,20 @@ type winService struct{ g *Game }
 func (w winService) Execute(_ []string, req <-chan svc.ChangeRequest, st chan<- svc.Status) (bool, uint32) {
 	const accepts = svc.AcceptStop | svc.AcceptPreShutdown
 	st <- svc.Status{State: svc.StartPending}
-	consoleForGames()
+	if w.g != botUnit {
+		consoleForGames()
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	host := false
 	done := make(chan error, 1)
-	go func() { done <- (&Supervisor{g: w.g, hostStopping: func() bool { return host }}).Run(ctx) }()
+	go func() {
+		if w.g == botUnit {
+			done <- runBot(ctx)
+			return
+		}
+		done <- (&Supervisor{g: w.g, hostStopping: func() bool { return host }}).Run(ctx)
+	}()
 	st <- svc.Status{State: svc.Running, Accepts: accepts}
 	var beat <-chan time.Time
 	check := uint32(0)

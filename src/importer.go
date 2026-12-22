@@ -316,7 +316,8 @@ func importHelp(g *Game) {
 }
 
 // chooseSave montre où déposer la sauvegarde, puis attend et vérifie. Résultat nil : abandon.
-func chooseSave(g *Game, c *GameConfig, src, work string) (*saveFound, error) {
+func chooseSave(g *Game, c *GameConfig, o installOpts, work string) (*saveFound, error) {
+	src := o.File
 	wait := src == ""
 	if wait {
 		src = importDir(g)
@@ -354,11 +355,18 @@ func chooseSave(g *Game, c *GameConfig, src, work string) (*saveFound, error) {
 			for i, s := range l {
 				fmt.Printf("   %s %s · %s\n", col(cNum, pad("["+itoa(i+1)+"]", 5)), s.Label, s.Time.Local().Format("02/01/2006 15:04"))
 			}
-			if _, err := fmt.Sscan(askDefault("Laquelle ?", "1"), &n); err != nil || n < 1 || n > len(l) {
-				bad(errors.New("choix inconnu"))
+			n = o.Partie
+			switch {
+			case n == 0 && (o.Yes || !hasKeyboard()):
+				return nil, errors.New("précisez laquelle : partie 1, 2...")
+			case n == 0:
+				_, _ = fmt.Sscan(askDefault("Laquelle ?", "1"), &n)
+			}
+			if n < 1 || n > len(l) {
 				if !wait {
-					return nil, nil
+					return nil, errors.New("cette partie n'existe pas")
 				}
+				bad(errors.New("choix inconnu"))
 				continue
 			}
 			n--
@@ -374,7 +382,7 @@ func chooseSave(g *Game, c *GameConfig, src, work string) (*saveFound, error) {
 func importWork(g *Game) string { return filepath.Join(baseDir, "tmp", "import-"+g.ID) }
 
 // importSave remplace la partie d'un serveur déjà installé.
-func importSave(g *Game, src string) error {
+func importSave(g *Game, o installOpts) error {
 	if err := needInstalled(g); err != nil {
 		return err
 	}
@@ -392,10 +400,10 @@ func importSave(g *Game, src string) error {
 		}
 	}()
 	var s *saveFound
-	if s, err = chooseSave(g, c, src, work); err != nil || s == nil {
+	if s, err = chooseSave(g, c, o, work); err != nil || s == nil {
 		return err
 	}
-	if !confirm("Remplacer la partie du serveur ? L'actuelle sera d'abord sauvegardée.") {
+	if !o.Yes && !confirm("Remplacer la partie du serveur ? L'actuelle sera d'abord sauvegardée.") {
 		return nil
 	}
 	running := serviceActive(g)
@@ -428,13 +436,15 @@ func importSave(g *Game, src string) error {
 	if !running {
 		fmt.Println("  Il reste à démarrer le serveur : luncher demarrer", g.ID)
 	}
-	forgetDrop(g, src)
+	if o.File == "" {
+		forgetDrop(g)
+	}
 	return nil
 }
 
 // forgetDrop propose de vider le dossier de dépôt, pour ne pas réimporter une vieille partie.
-func forgetDrop(g *Game, src string) {
-	if src == "" && confirm("Supprimer du serveur la copie déposée avec WinSCP ?") {
+func forgetDrop(g *Game) {
+	if confirm("Supprimer du serveur la copie déposée avec WinSCP ?") {
 		if err := os.RemoveAll(importDir(g)); err != nil {
 			warn("%v", err)
 		}

@@ -38,6 +38,7 @@ const usage = `Luncher Serveur %s
       --jeton CLE                      clé FiveM (obligatoire), jeton Steam (The Forest, Euro Truck)
       --installeur LIEN                télécharge l'installeur de Farming Simulator 25
       --sauvegarde                     importe votre partie, déposée avec WinSCP (.rar, .zip ou dossier)
+      --fichier CHEMIN                 importe la partie qui se trouve à cet endroit
       --sans-sauvegarde                ne pose pas la question de la sauvegarde
       --questions                      demande chaque réglage
       --force                          continue même si le disque est trop petit
@@ -50,6 +51,7 @@ const usage = `Luncher Serveur %s
   luncher infos <jeu>                  adresse et mots de passe
   luncher commande <jeu> <texte>       envoie une commande au jeu
   luncher discord LIEN                 configure Discord (vide = désactive)
+  luncher bot                          commandes /start, /stop, /install... depuis Discord
   luncher hytale-code [--nouveau]      affiche le lien et le code de connexion Hytale
   luncher maj fs25                     Farming Simulator : mise à jour ou nouvelle clé
   luncher ark-mode pvp|pve|horaires [début fin]
@@ -149,7 +151,13 @@ func dispatch(args []string) error {
 			return err
 		}
 		installScreen()
-		return setupHost(self)
+		if err := setupHost(self); err != nil {
+			return err
+		}
+		if serviceActive(botUnit) { // pour qu'il utilise la nouvelle version
+			return restartBot()
+		}
+		return nil
 	}
 	if cmd == "discord" {
 		url := ""
@@ -164,6 +172,16 @@ func dispatch(args []string) error {
 	}
 	if cmd == "hytale-code" {
 		return hytaleCode(slices.Contains(args, "--nouveau"))
+	}
+	if cmd == "bot" {
+		if len(args) == 1 {
+			return setupBot(args[0])
+		}
+		botMenu()
+		return nil
+	}
+	if cmd == "superviser" && len(args) == 1 && args[0] == botUnit.ID {
+		return superviseMain(botUnit)
 	}
 	if strings.HasPrefix(cmd, "ark-") {
 		return arkCommand(cmd, args)
@@ -206,10 +224,27 @@ func dispatch(args []string) error {
 	case "sauvegarder", "backup":
 		return doControl(g, "backup")
 	case "importer", "import":
-		if len(args) > 1 {
-			return errors.New("syntaxe : luncher importer <jeu> [chemin] (chemin entre guillemets s'il contient des espaces)")
+		o := installOpts{}
+		for ; len(args) > 0 && o.Partie >= 0; args = args[1:] {
+			switch {
+			case args[0] == "--oui":
+				o.Yes = true
+			case args[0] == "--partie" && len(args) > 1:
+				if n, err := strconv.Atoi(args[1]); err == nil && n > 0 {
+					o.Partie, args = n, args[1:]
+					continue
+				}
+				o.Partie = -1
+			case o.File == "" && !strings.HasPrefix(args[0], "--"):
+				o.File = args[0]
+			default:
+				o.Partie = -1
+			}
 		}
-		return importSave(g, strings.Join(args, ""))
+		if o.Partie < 0 {
+			return errors.New("syntaxe : luncher importer <jeu> [chemin] [--partie N] [--oui] (chemin entre guillemets s'il contient des espaces)")
+		}
+		return importSave(g, o)
 	case "ouvrir-ports":
 		return setPorts(g, true, false)
 	case "fermer-ports":
@@ -259,7 +294,9 @@ func arkCommand(cmd string, args []string) error {
 
 type installOpts struct {
 	Ask, EULA, Force, Fabric, Oxide            bool
-	Save, NoSave                               bool
+	Save, NoSave, Yes                          bool
+	File                                       string // sauvegarde à importer
+	Partie                                     int    // laquelle, si File en contient plusieurs
 	Name, Password, Discord, World, Ver, Daily string
 	Installer, Token                           string
 	Players, Port, RAM                         int
@@ -315,6 +352,10 @@ func parseInstall(args []string) (o installOpts, err error) {
 			o.Ver = v
 		case "--jeton":
 			o.Token = v
+		case "--fichier":
+			o.File, o.Save = v, true
+		case "--partie":
+			num(&o.Partie)
 		case "--installeur":
 			o.Installer = v
 		case "--redemarrage":
@@ -444,12 +485,14 @@ func install(g *Game, o installOpts) error {
 			return fmt.Errorf("mise en place de la sauvegarde : %w", err)
 		}
 		ok("Sauvegarde mise en place : elle sera chargée au premier démarrage")
-		forgetDrop(g, "")
+		if o.File == "" {
+			forgetDrop(g)
+		}
 		return nil
 	}
 	if fresh := installedVersion(g) == "" && !serviceActive(g); fresh && (o.Save || (!o.NoSave && hasKeyboard())) {
 		if o.Save || confirm("Avez-vous déjà une partie à mettre sur ce serveur ? Entrée = non") {
-			if save, err = chooseSave(g, c, "", work); err != nil {
+			if save, err = chooseSave(g, c, o, work); err != nil {
 				return err
 			}
 		}
