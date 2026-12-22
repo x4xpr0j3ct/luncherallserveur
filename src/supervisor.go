@@ -194,6 +194,10 @@ func (s *Supervisor) prepare(ctx context.Context, force bool) error {
 	if err := ensureRuntime(ctx, s.g, s.log); err != nil {
 		return err
 	}
+	if s.g.ID == "minecraft" && isFabric(s.st.Installed) != s.c.Fabric {
+		force = true // Fabric vient d'être activé ou coupé
+		s.check(ctx)
+	}
 	if s.c.AutoUpdate && !force && time.Since(s.st.Checked) > 10*time.Minute {
 		s.check(ctx)
 	}

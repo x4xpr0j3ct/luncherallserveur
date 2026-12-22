@@ -417,7 +417,7 @@ func TestMods(t *testing.T) {
 	useTemp(t)
 	g := findGame("ark")
 	seen := map[int]bool{}
-	for _, id := range []string{"ark", "hytale", "palworld"} {
+	for _, id := range []string{"ark", "hytale", "palworld", "minecraft"} {
 		l := modList(findGame(id))
 		if len(l) < 10 {
 			t.Error(id, len(l))

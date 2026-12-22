@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -18,6 +19,30 @@ func live(t *testing.T, d time.Duration) (context.Context, *os.File) {
 	ctx, cancel := context.WithTimeout(context.Background(), d)
 	t.Cleanup(cancel)
 	return ctx, os.Stdout
+}
+
+func TestLiveFabric(t *testing.T) {
+	ctx, log := live(t, 3*time.Minute)
+	g := findGame("minecraft")
+	c := defaultConfig(g)
+	c.Fabric, c.Version = true, "26.3"
+	if err := installGame(ctx, g, c, log); err != nil {
+		t.Fatal(err)
+	}
+	if v := installedVersion(g); v != "26.3 Fabric" {
+		t.Error(v)
+	}
+	if latest, err := latestVersion(ctx, g, c, log); err != nil || latest != installedVersion(g) {
+		t.Error(latest, err)
+	}
+	s, err := g.launch(c)
+	if err != nil || !slices.Contains(s.Args, "fabric.jar") {
+		t.Error(s, err)
+	}
+	c.Version = "latest"
+	if err := pinMinecraft(ctx, g, c); err != nil || c.Version != "26.3" {
+		t.Error(c.Version, err)
+	}
 }
 
 func TestLiveMinecraft(t *testing.T) {

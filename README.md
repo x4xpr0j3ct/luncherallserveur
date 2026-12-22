@@ -79,6 +79,7 @@ Windows Server :
 - Pour devenir administrateur : `sudo luncher commande minecraft "op VotrePseudo"`.
 - En jeu : **Multijoueur > Ajouter un serveur**, puis entrez l'IP du VPS.
 - Le serveur suit la dernière version. Pour la fixer, ajoutez `--version` suivi du numéro.
+- Pour mettre des mods, ajoutez `--fabric` : [mods Minecraft](#mods-minecraft).
 
 ### 3. Palworld
 
@@ -234,6 +235,7 @@ Ajoutez ces options à la fin de la commande :
 | Nom du serveur | `--nom "Mon serveur"` |
 | Mot de passe des joueurs (sauf Minecraft et Rust) | `--mdp "MotDePasse"` |
 | Nombre de joueurs | `--joueurs 10` |
+| Minecraft avec mods | `--fabric --version 26.3` |
 | Port principal | `--port 8300` |
 | Messages Discord | `--discord "LIEN_DU_WEBHOOK"` |
 | Redémarrage et sauvegarde chaque jour | `--redemarrage 05:00` |
@@ -413,7 +415,8 @@ Pour ajouter des mods : **Modifier les réglages > Arguments supplémentaires**,
 | ARK | Automatique : donnez le numéro (ID), le serveur télécharge le mod |
 | Hytale | À déposer à la main dans le dossier `Server/mods` |
 | Palworld | À déposer à la main, **Windows Server seulement** |
-| Autres jeux | Pas gérés par ce programme. Le serveur Minecraft officiel n'accepte pas les mods |
+| Minecraft | À déposer à la main, après avoir activé Fabric |
+| Autres jeux | Pas gérés par ce programme |
 
 ### Mods ARK
 
@@ -561,6 +564,99 @@ sudo luncher redemarrer ark
 
 </details>
 
+### Mods Minecraft
+
+Le serveur officiel ne charge aucun mod. Il faut **Fabric**, que le programme installe pour vous.
+
+**Nouveau serveur avec mods.** Linux :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 2 --eula --fabric --version 26.3
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 2 --eula --fabric --version 26.3
+```
+
+**Serveur déjà installé** : menu, `2`, **Mods CurseForge**, puis acceptez d'activer Fabric. Ou en commande : `sudo luncher mods minecraft activer`. Votre monde est gardé.
+
+**Ajouter un mod :**
+
+1. Sur la page du mod, onglet **Files**, prenez le fichier pour **Fabric** et pour la **version de Minecraft de votre serveur**.
+2. Déposez le fichier `.jar` dans `/opt/luncher/servers/minecraft/mods` (Windows : `C:\LuncherServeur\servers\minecraft\mods`).
+3. Redémarrez : `sudo luncher redemarrer minecraft`.
+
+- Commencez par **Fabric API** : presque tous les mods la demandent.
+- « Serveur seulement » : les joueurs n'ont rien à installer. « Serveur et chaque joueur » : chacun installe Fabric et le même mod.
+- Avec Fabric, Minecraft ne change plus de version tout seul, car un mod ne marche que pour la sienne. Tous les mods de la liste existent pour la 26.3.
+- Ne passez jamais un monde existant à une version plus ancienne : il serait abîmé.
+- Ajoutez les mods de monde **avant** de créer le monde.
+- Si le serveur ne démarre plus, le journal nomme le mod en cause ou celui qui manque : `sudo luncher journal minecraft`.
+
+<details><summary><b>Voir les 28 mods Minecraft et leur ID</b></summary>
+
+**À installer d'abord**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `306612` | [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) | Demandée par presque tous les mods |
+
+**Performances (serveur seulement)**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `360438` | [Lithium](https://www.curseforge.com/minecraft/mc-mods/lithium) | Accélère le serveur |
+| `550579` | [ServerCore](https://www.curseforge.com/minecraft/mc-mods/servercore) | Réduit les ralentissements |
+| `256717` | [Clumps](https://www.curseforge.com/minecraft/mc-mods/clumps) | Regroupe les billes d'expérience |
+| `663477` | [Let Me Despawn](https://www.curseforge.com/minecraft/mc-mods/let-me-despawn) | Retire les monstres en trop |
+| `548115` | [Alternate Current](https://www.curseforge.com/minecraft/mc-mods/alternate-current) | Redstone plus rapide |
+| `361579` | [spark](https://www.curseforge.com/minecraft/mc-mods/spark) | Trouve la cause des ralentissements |
+
+**Administration (serveur seulement)**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `404578` | [Flan](https://www.curseforge.com/minecraft/mc-mods/flan) | Protège les terrains des joueurs |
+| `491137` | [Ledger](https://www.curseforge.com/minecraft/mc-mods/ledger) | Historique : qui a cassé ou pris quoi |
+| `475964` | [Essential Commands](https://www.curseforge.com/minecraft/mc-mods/essential-commands) | Commandes /home, /tpa, /warp, /spawn |
+| `225608` | [WorldEdit](https://www.curseforge.com/minecraft/mc-mods/worldedit) | Grandes constructions en quelques commandes |
+| `634062` | [No Chat Reports](https://www.curseforge.com/minecraft/mc-mods/no-chat-reports) | Messages non signalables à Mojang |
+
+**Confort (serveur seulement)**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `349559` | [FallingTree](https://www.curseforge.com/minecraft/mc-mods/falling-tree) | Coupe un arbre entier d'un coup |
+| `325471` | [Inventory Sorting](https://www.curseforge.com/minecraft/mc-mods/inventory-sorting) | Trie les coffres par double-clic |
+| `348831` | [Double Doors](https://www.curseforge.com/minecraft/mc-mods/double-doors) | Ouvre les deux portes (avec Collective) |
+| `342623` | [Healing Campfire](https://www.curseforge.com/minecraft/mc-mods/healing-campfire) | Le feu de camp soigne (avec Collective) |
+| `342584` | [Collective](https://www.curseforge.com/minecraft/mc-mods/collective) | Bibliothèque des deux mods ci-dessus |
+
+**Nouveau monde (serveur seulement)**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `513688` | [Terralith](https://www.curseforge.com/minecraft/mc-mods/terralith) | Nouveaux paysages et grottes |
+| `591388` | [Incendium](https://www.curseforge.com/minecraft/mc-mods/incendium) | Nether enrichi |
+| `570354` | [Nullscape](https://www.curseforge.com/minecraft/mc-mods/nullscape) | End plus varié |
+| `636540` | [Structory](https://www.curseforge.com/minecraft/mc-mods/structory) | Nouvelles structures |
+| `936015` | [Lithostitched](https://www.curseforge.com/minecraft/mc-mods/lithostitched) | Bibliothèque de certains mods de monde |
+
+**Serveur et chaque joueur**
+
+| ID CurseForge | Mod | Utilité |
+|---|---|---|
+| `245755` | [Waystones](https://www.curseforge.com/minecraft/mc-mods/waystones) | Pierres de téléportation (avec Balm) |
+| `531761` | [Balm](https://www.curseforge.com/minecraft/mc-mods/balm) | Bibliothèque de Waystones |
+| `274259` | [Carry On](https://www.curseforge.com/minecraft/mc-mods/carry-on) | Porte les coffres et les animaux |
+| `252848` | [Nature's Compass](https://www.curseforge.com/minecraft/mc-mods/natures-compass) | Boussole pour trouver un biome |
+| `248787` | [AppleSkin](https://www.curseforge.com/minecraft/mc-mods/appleskin) | Affiche la valeur de la nourriture |
+| `324717` | [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) | Infos sur ce que vous regardez |
+
+</details>
+
 Les noms et les ID ont été vérifiés le 22 décembre 2026.
 
 ## Toutes les commandes
@@ -580,6 +676,7 @@ Sous Windows, remplacez `sudo luncher` par `C:\LuncherServeur\bin\LuncherServeur
 | `sudo luncher infos palworld` | Adresse et mots de passe |
 | `sudo luncher commande minecraft "op Pseudo"` | Envoie une commande au jeu |
 | `sudo luncher mods ark` | Liste des mods et de leur ID |
+| `sudo luncher mods minecraft activer` ou `desactiver` | Fabric, pour les mods Minecraft |
 | `sudo luncher maj fs25` | Farming Simulator : mise à jour ou nouvelle clé |
 | `sudo luncher desinstaller palworld` | Supprime le serveur, garde les sauvegardes |
 | `sudo luncher aide` | Toutes les options |

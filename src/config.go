@@ -40,6 +40,7 @@ type GameConfig struct {
 	Public        bool           `json:"public"`
 	Crossplay     bool           `json:"crossplay"`
 	Version       string         `json:"version,omitempty"`
+	Fabric        bool           `json:"fabric,omitempty"` // Minecraft : charge les mods
 	EULA          bool           `json:"eula_acceptee,omitempty"`
 	AutoUpdate    bool           `json:"mise_a_jour_auto"`
 	CheckMinutes  int            `json:"verification_minutes"`

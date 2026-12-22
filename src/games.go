@@ -52,7 +52,7 @@ var games = []*Game{
 		Ports: []Port{{"game", 25565, "TCP", "Connexion des joueurs", false}},
 		Specs: Specs{4, 8, 2, 4, 5, 20}, MaxPlayers: 20, LimitSlots: 1000,
 		World: "world", WorldLabel: "Nom du monde",
-		Saves: []string{"@world", "server.properties", "whitelist.json", "ops.json", "banned-players.json", "banned-ips.json"},
+		Saves: []string{"@world", "server.properties", "whitelist.json", "ops.json", "banned-players.json", "banned-ips.json", "mods", "config"},
 		Notes: "Vous devez accepter le contrat Mojang : https://aka.ms/MinecraftEULA"},
 	{Num: 3, ID: "palworld", Name: "Palworld", SteamApp: "2394010",
 		Ports: []Port{
@@ -149,7 +149,12 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 		s.Args = []string{fmt.Sprintf("-Xms%dM", xms), fmt.Sprintf("-Xmx%dM", c.RAMMB)}
 		if g.ID == "minecraft" {
 			s.Dir = d
-			s.Args = append(s.Args, "-jar", "server.jar", "nogui")
+			jar := "server.jar"
+			if isFabric(v.Version) {
+				jar = "fabric.jar" // avec le serveur officiel déjà téléchargé et vérifié
+				s.Args = append(s.Args, "-Dfabric.installer.server.gameJar=server.jar")
+			}
+			s.Args = append(s.Args, "-jar", jar, "nogui")
 		} else {
 			s.Dir = filepath.Join(d, "Server")
 			s.Args = append(s.Args, "-Dterminal.jline=false", "-Dterminal.ansi=false") // console pilotée par le superviseur

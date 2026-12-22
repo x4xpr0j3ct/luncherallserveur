@@ -112,6 +112,9 @@ func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (
 		return "", errors.New("GIANTS ne publie pas le numéro de version ; " + fsNoUpdate)
 	case g.ID == "minecraft":
 		v, _, err := minecraftVersion(ctx, c)
+		if err == nil && c.Fabric {
+			v += fabricMark
+		}
 		return v, err
 	default:
 		out, err := hytaleDownloader(ctx, log, 15*time.Minute, "-print-version", "-skip-update-check")
@@ -441,7 +444,76 @@ func installMinecraft(ctx context.Context, g *Game, c *GameConfig, log io.Writer
 	if err := download(ctx, v.Downloads.Server.URL, filepath.Join(g.dir(), "server.jar"), sha1.New(), v.Downloads.Server.SHA1); err != nil {
 		return err
 	}
+	if c.Fabric {
+		if err := installFabric(ctx, g, id, log); err != nil {
+			return err
+		}
+		id += fabricMark
+	}
 	return writeJSON(versionPath(g), VersionInfo{id, v.JavaVersion.MajorVersion})
+}
+
+// Fabric charge les mods Minecraft. La marque fait partie du numéro de version
+// installé : activer ou couper Fabric déclenche donc la réinstallation du serveur.
+const fabricMark = " Fabric"
+
+func isFabric(version string) bool { return strings.HasSuffix(version, fabricMark) }
+
+func installFabric(ctx context.Context, g *Game, id string, log io.Writer) error {
+	const meta = "https://meta.fabricmc.net/v2/versions/"
+	var loaders []struct {
+		Loader struct {
+			Version string
+			Stable  bool
+		}
+	}
+	var installers []struct {
+		Version string
+		Stable  bool
+	}
+	if err := getJSON(ctx, meta+"loader/"+id, &loaders); err != nil {
+		return fmt.Errorf("Fabric : %w", err)
+	}
+	if err := getJSON(ctx, meta+"installer", &installers); err != nil {
+		return fmt.Errorf("Fabric : %w", err)
+	}
+	if len(loaders) == 0 || len(installers) == 0 {
+		return fmt.Errorf("Fabric n'existe pas encore pour Minecraft %s", id)
+	}
+	loader, installer := loaders[0].Loader.Version, installers[0].Version
+	for _, l := range loaders { // la plus récente en premier
+		if l.Loader.Stable {
+			loader = l.Loader.Version
+			break
+		}
+	}
+	for _, i := range installers {
+		if i.Stable {
+			installer = i.Version
+			break
+		}
+	}
+	fmt.Fprintln(log, "Téléchargement de Fabric", loader)
+	if err := os.MkdirAll(filepath.Join(g.dir(), "mods"), 0o750); err != nil {
+		return err
+	}
+	return download(ctx, meta+"loader/"+id+"/"+loader+"/"+installer+"/server/jar", filepath.Join(g.dir(), "fabric.jar"), nil, "")
+}
+
+// pinMinecraft fixe la version : les mods ne marchent que pour la leur.
+func pinMinecraft(ctx context.Context, g *Game, c *GameConfig) error {
+	if c.Version != "" && c.Version != "latest" {
+		return nil
+	}
+	if v := strings.TrimSuffix(installedVersion(g), fabricMark); v != "" {
+		c.Version = v
+		return nil
+	}
+	v, _, err := minecraftVersion(ctx, c)
+	if err == nil {
+		c.Version = v
+	}
+	return err
 }
 
 // --- Hytale -----------------------------------------------------------------
