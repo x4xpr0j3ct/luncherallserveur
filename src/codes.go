@@ -24,7 +24,7 @@ var errCodes = []errCode{
 	{"E03", "Droits administrateur manquants", "Linux : ajoutez sudo devant la commande. Windows : ouvrez PowerShell en administrateur.", `relancez avec sudo`},
 	{"E04", "Système non pris en charge", "Réinstallez le VPS avec Debian, Ubuntu ou Windows Server 2022 / 2025.", `apt-get introuvable`},
 	{"E05", "systemd absent", "Utilisez un vrai VPS, pas un conteneur Docker.", `systemd est absent`},
-	{"E06", "Programme introuvable sur GitHub", "Vérifiez la commande copiée, puis réessayez dans quelques minutes.", ""},
+	{"E06", "Programme introuvable", "Vérifiez la commande copiée, puis réessayez dans quelques minutes.", ""},
 	{"E07", "Fichier téléchargé abîmé", "Relancez la même commande.", `somme de contrôle`},
 	{"E10", "Disque plein ou trop petit", "Libérez de la place (df -h) ou prenez un disque plus grand.", `espace disque insuffisant|no space left|not enough space on the disk|disk quota exceeded`},
 	{"E12", "Réponse au clavier nécessaire", "Lancez la commande dans PuTTY ou PowerShell, ou ajoutez l'option manquante (luncher aide).", `attendue au clavier`},
