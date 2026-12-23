@@ -663,13 +663,19 @@ func followLog(g *Game, untilOnline bool) error {
 	defer signal.Stop(sig)
 	begun, lastCode := time.Now(), ""
 	buf := make([]byte, 32<<10)
+	var out io.Writer = os.Stdout
+	var view *logView
+	if untilOnline && animated() {
+		view = &logView{w: os.Stdout}
+		out = view
+	}
 	for {
 		for {
 			n, _ := f.Read(buf)
 			if n == 0 {
 				break
 			}
-			os.Stdout.Write(buf[:n])
+			_, _ = out.Write(buf[:n])
 		}
 		if cur, err := os.Stat(logPath(g)); err == nil { // journal archivé : rouvrir le nouveau
 			if st, err := f.Stat(); err == nil && !os.SameFile(cur, st) {
@@ -683,6 +689,9 @@ func followLog(g *Game, untilOnline bool) error {
 			if g.ID == "hytale" {
 				if c, ok := pendingHytaleCode(); ok && c.Code != lastCode {
 					lastCode = c.Code
+					if view != nil {
+						view.p.erase(os.Stdout)
+					}
 					printHytaleCode(c)
 				}
 			}
@@ -699,6 +708,11 @@ func followLog(g *Game, untilOnline bool) error {
 				return errors.New("le service s'est arrêté")
 			}
 		}
+		wait := 400 * time.Millisecond
+		if view != nil {
+			view.tick(phaseLabels[loadState(g).Phase][1])
+			wait = 120 * time.Millisecond
+		}
 		select {
 		case <-sig:
 			fmt.Println()
@@ -706,7 +720,7 @@ func followLog(g *Game, untilOnline bool) error {
 				return errors.New("suivi interrompu : l'installation continue en arrière-plan")
 			}
 			return nil
-		case <-time.After(400 * time.Millisecond):
+		case <-time.After(wait):
 		}
 	}
 }

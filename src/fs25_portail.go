@@ -351,7 +351,9 @@ type fsProgress struct {
 
 func (p *fsProgress) Write(b []byte) (int, error) {
 	p.done += int64(len(b))
-	if p.size > 0 {
+	if animated() {
+		reportProgress("Farming Simulator 25", p.done, p.size, p.done == p.size)
+	} else if p.size > 0 {
 		if pc := p.done * 100 / p.size; pc >= p.shown+5 {
 			p.shown = pc
 			fmt.Fprintf(p.out, "  %3d %%  (%.1f Go)\n", pc, float64(p.done)/(1<<30))

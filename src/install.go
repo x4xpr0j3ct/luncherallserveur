@@ -699,7 +699,9 @@ func downloadOnce(ctx context.Context, url, dst string, h hash.Hash, want string
 		h.Reset()
 		w = io.MultiWriter(f, h)
 	}
-	_, err = io.Copy(w, r.Body)
+	count := &progressCounter{name: filepath.Base(dst), total: r.ContentLength}
+	_, err = io.Copy(io.MultiWriter(w, count), r.Body)
+	reportProgress(count.name, count.done, count.total, true)
 	if e := f.Close(); err == nil {
 		err = e
 	}

@@ -34,6 +34,12 @@ ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et
 
 Un grand logo animé, les flèches **↑ ↓** pour vous déplacer, **Entrée** pour choisir. Vous pouvez aussi taper le numéro du jeu puis Entrée, ou la lettre (D, B, C, Q). `Échap` ou `Q` revient en arrière. Pour un menu en texte simple : `sudo LUNCHER_SIMPLE=1 luncher`.
 
+## Suivi de l'installation
+
+Pendant une installation, un panneau animé montre la barre de progression, la taille, la vitesse, le temps restant et la courbe du débit. Le journal continue de défiler au-dessus.
+
+<img src="docs/captures/installation.png" alt="Panneau d'installation : barre de progression, vitesse, temps restant et courbe du débit" width="700">
+
 ## Télécharger et installer
 
 Deux adresses au choix : le site **git.lesloupssauvages.com** ou **GitHub**. Le bouton de copie est à droite de chaque commande. Sans numéro, le menu s'ouvre ; ajoutez le numéro du jeu à la fin pour l'installer directement.

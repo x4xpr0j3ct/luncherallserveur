@@ -67,6 +67,7 @@ func (s *Supervisor) Run(ctx context.Context) error {
 	}
 	defer l.Close()
 	s.log = l
+	reportProgress = logProgress(l) // l'écran d'installation en fait une barre
 	s.st = loadState(s.g)
 	s.st.Crashes, s.st.Error = 0, ""
 	s.clearControl()
