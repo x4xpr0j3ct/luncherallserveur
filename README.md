@@ -1046,6 +1046,8 @@ Vous pouvez fermer la fenêtre ou vous déconnecter du Bureau à distance : les 
 
 ## Ouvrir les ports chez l'hébergeur
 
+Les ports sont ouverts automatiquement avec UFW, firewalld, iptables et le pare-feu Windows. Si vous avez écrit vos propres règles **nftables**, le programme l'indique et c'est à vous d'y ajouter les ports.
+
 Le programme ouvre les ports sur la machine. Beaucoup d'hébergeurs (OVH, AWS, Azure, Oracle, Hetzner...) ont en plus leur propre pare-feu : ouvrez-y les mêmes ports, avec le même protocole. À la maison, redirigez-les sur votre box.
 
 Les ports d'administration (RCON, API) ne sont pas ouverts : ils ne servent pas à jouer.

@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"os/user"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -428,9 +429,20 @@ func firewallSet(g *Game, p Port, port int, open bool) error {
 	return nil
 }
 
+// nftBlocks reconnaît un pare-feu nftables écrit à la main, qu'iptables ne montre pas.
+var reNftDrop = regexp.MustCompile(`hook input[^\n}]*policy drop`)
+
+func nftBlocks() bool {
+	out, err := exec.Command("nft", "list", "ruleset").Output()
+	return err == nil && reNftDrop.Match(out)
+}
+
 func firewallNote() string {
 	switch k := firewallKind(); k {
 	case "":
+		if nftBlocks() {
+			return "ATTENTION : pare-feu nftables personnalisé détecté, les ports ne sont PAS ouverts automatiquement. Ajoutez-les vous-même à vos règles nftables"
+		}
 		return "aucun pare-feu actif sur cette machine : les ports sont déjà accessibles"
 	default:
 		return "pare-feu " + k

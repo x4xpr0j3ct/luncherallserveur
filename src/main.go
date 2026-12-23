@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-var version = "1.4.0"
+var version = "1.4.1"
 
 const copyright = "© 2026 by thekewaze"
 
