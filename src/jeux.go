@@ -24,13 +24,15 @@ import (
 // Euro Truck Simulator 2, Nightingale et Windrose.
 
 func (g *Game) hasPassword() bool {
-	return !slices.Contains([]string{"minecraft", "rust", "fivem"}, g.ID)
+	return !slices.Contains([]string{"minecraft", "rust", "fivem", "satisfactory", "corekeeper"}, g.ID)
 }
 func (g *Game) hasAdmin() bool {
-	return !slices.Contains([]string{"minecraft", "hytale", "sonsforest", "7days", "fivem", "ets2", "windrose"}, g.ID)
+	return !slices.Contains([]string{"minecraft", "hytale", "sonsforest", "7days", "fivem", "ets2", "windrose",
+		"vrising", "satisfactory", "dst", "abiotic", "corekeeper", "unturned", "terraria", "vintage"}, g.ID)
 }
 func (g *Game) hasConsole() bool {
-	return slices.Contains([]string{"ark", "minecraft", "palworld", "rust", "hytale", "conan", "7days", "fivem"}, g.ID)
+	return slices.Contains([]string{"ark", "minecraft", "palworld", "rust", "hytale", "conan", "7days", "fivem",
+		"arkse", "zomboid", "dst", "unturned", "terraria", "vintage"}, g.ID)
 }
 
 func (g *Game) data(parts ...string) string {

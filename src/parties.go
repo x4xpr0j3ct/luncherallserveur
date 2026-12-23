@@ -613,7 +613,7 @@ func giveTree(root string) error {
 }
 
 // saveHelp : ce qu'il faut prendre sur le PC.
-var saveHelp = map[string][]string{
+var saveHelp = map[string][]string{ // jeux 18 à 28 : complété par init dans jeux_survie.go
 	"ark":       {`le dossier de la carte, par exemple TheIsland_WP, dans :`, `...\steamapps\common\ARK Survival Ascended\ShooterGame\Saved\SavedArksLocal`},
 	"minecraft": {`le dossier de votre monde, dans :`, `%APPDATA%\.minecraft\saves`},
 	"palworld":  {`le dossier au nom de 32 lettres et chiffres (il contient Level.sav), dans :`, `%LOCALAPPDATA%\Pal\Saved\SaveGames\<votre numéro Steam>`},

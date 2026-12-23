@@ -214,10 +214,8 @@ func slashCommands() (l []*discordgo.ApplicationCommand) {
 	for _, c := range botCommands {
 		var must, may []*discordgo.ApplicationCommandOption
 		if c.game {
-			o := required(opt(optText, "jeu", "Le jeu"))
-			for _, g := range games {
-				o.Choices = append(o.Choices, &discordgo.ApplicationCommandOptionChoice{Name: g.Name, Value: g.ID})
-			}
+			o := required(opt(optText, "jeu", "Le jeu : tapez son début et choisissez dans la liste"))
+			o.Autocomplete = true // Discord limite une liste fixe à 25 choix
 			must = append(must, o)
 		}
 		for _, o := range c.opts { // Discord veut les options obligatoires en premier
@@ -298,7 +296,29 @@ func botError(err error) error {
 	return err
 }
 
+// gameChoices : les jeux qui correspondent au texte tapé, les installés d'abord.
+func gameChoices(typed string) (l []*discordgo.ApplicationCommandOptionChoice) {
+	typed = strings.ToLower(strings.TrimSpace(typed))
+	for _, installed := range []bool{true, false} {
+		for _, g := range games {
+			if len(l) < 25 && serviceInstalled(g) == installed && (strings.Contains(strings.ToLower(g.Name), typed) || strings.HasPrefix(g.ID, typed)) {
+				l = append(l, &discordgo.ApplicationCommandOptionChoice{Name: g.Name, Value: g.ID})
+			}
+		}
+	}
+	return
+}
+
 func (b *bot) handle(s *discordgo.Session, i *discordgo.InteractionCreate) {
+	if i.Type == discordgo.InteractionApplicationCommandAutocomplete && i.GuildID == b.c.Guild {
+		for _, o := range i.ApplicationCommandData().Options {
+			if o.Focused {
+				_ = s.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{Type: discordgo.InteractionApplicationCommandAutocompleteResult,
+					Data: &discordgo.InteractionResponseData{Choices: gameChoices(fmt.Sprint(o.Value))}})
+			}
+		}
+		return
+	}
 	if i.Type != discordgo.InteractionApplicationCommand || i.GuildID != b.c.Guild || i.Member == nil || i.Member.User == nil {
 		return
 	}

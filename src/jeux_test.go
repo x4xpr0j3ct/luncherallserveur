@@ -285,7 +285,7 @@ func TestConanModList(t *testing.T) {
 }
 
 func TestNewModLists(t *testing.T) {
-	for _, g := range append([]*Game{findGame("enshrouded")}, games[8:]...) {
+	for _, g := range append([]*Game{findGame("enshrouded")}, games[8:17]...) {
 		seen := map[string]bool{}
 		l := modList(g)
 		if len(l) == 0 || len(moreModsHelp(g)) < 3 {

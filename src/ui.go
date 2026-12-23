@@ -11,6 +11,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -316,6 +317,9 @@ func gameMenu(g *Game) {
 				{"Envoyer une commande au jeu", func() error { return console(g) }},
 				{"Importer une partie (dossier, .rar ou .zip déposé avec WinSCP)", func() error { return importSave(g, installOpts{}) }},
 				{"Désinstaller", func() error { return uninstall(g) }}}
+			if g.NoImport {
+				items = slices.DeleteFunc(items, func(it item) bool { return strings.HasPrefix(it.label, "Importer une partie") })
+			}
 			if g.ID == "ark" {
 				items = append(items, item{"Réglages ARK : PvE/PvP, dinos, GameUserSettings.ini, Game.ini", func() error { arkMenu(); return nil }})
 			}
@@ -603,6 +607,14 @@ func showInfo(g *Game) error {
 		row("Dossier des mods", filepath.Join(fsProfile(), "mods"))
 	}
 	switch g.ID {
+	case "corekeeper":
+		if b, err := os.ReadFile(g.data("GameID.txt")); err == nil {
+			row("Code de partie", strings.TrimSpace(string(b)))
+		} else {
+			row("Code de partie", "affiché après le premier démarrage")
+		}
+	case "satisfactory":
+		row("Mot de passe", "à créer dans le jeu (Gestionnaire de serveurs)")
 	case "windrose":
 		var doc map[string]map[string]any
 		if b, err := os.ReadFile(filepath.Join(g.dir(), "R5", "ServerDescription.json")); err == nil {

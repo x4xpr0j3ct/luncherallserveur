@@ -136,6 +136,9 @@ func setupHost(self string) error {
 
 // installDeps installe les composants Microsoft requis par les jeux Steam.
 func installDeps(g *Game, w io.Writer) error {
+	if g.ID == "terraria" {
+		return installXNA(w)
+	}
 	if g.SteamApp == "" && g.ID != "fivem" {
 		return nil
 	}
@@ -187,6 +190,27 @@ func installDeps(g *Game, w io.Writer) error {
 				fmt.Fprintln(w, "  Certificat", c[2], "non installé :", err)
 			}
 		}
+	}
+	return nil
+}
+
+// installXNA : le serveur Terraria pour Windows exige Microsoft XNA 4.0.
+func installXNA(w io.Writer) error {
+	if m, _ := filepath.Glob(filepath.Join(os.Getenv("SystemRoot"), "Microsoft.NET", "assembly", "GAC_32", "Microsoft.Xna.Framework.Game")); len(m) > 0 {
+		return nil
+	}
+	tmp, err := os.MkdirTemp("", "luncher-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	fmt.Fprintln(w, "  Microsoft XNA 4.0...")
+	p := filepath.Join(tmp, "xnafx40_redist.msi")
+	if err := download(context.Background(), "https://download.microsoft.com/download/a/c/2/ac2c903b-e6e8-42c2-9fd7-bebac362a930/xnafx40_redist.msi", p, nil, ""); err != nil {
+		return err
+	}
+	if err := run("msiexec", "/i", p, "/quiet", "/norestart"); err != nil {
+		return fmt.Errorf("XNA 4.0 : %w", err)
 	}
 	return nil
 }

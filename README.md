@@ -22,11 +22,22 @@ Vous choisissez un numéro, tout le reste est automatique : composants, ports, t
 | 15 | Euro Truck Simulator 2 | 2 / 4 Go | 2 / 2 | 5 / 10 Go | 27055, 27056 UDP et TCP |
 | 16 | Nightingale | 8 / 16 Go | 4 / 6 | 20 / 40 Go | 7797 UDP |
 | 17 | Windrose | 8 / 16 Go | 2 / 4 | 35 / 50 Go | 7807 UDP et TCP |
+| 18 | Project Zomboid | 4 / 8 Go | 2 / 4 | 10 / 20 Go | 16261, 16262 UDP |
+| 19 | V Rising | 8 / 16 Go | 4 / 6 | 10 / 20 Go | 9876, 9877 UDP |
+| 20 | Soulmask | 16 / 24 Go | 4 / 6 | 30 / 50 Go | 8777, 27065 UDP |
+| 21 | Satisfactory | 8 / 16 Go | 4 / 6 | 20 / 40 Go | 7817 UDP et TCP, 8888 TCP |
+| 22 | Don't Starve Together | 2 / 4 Go | 2 / 2 | 5 / 10 Go | 10999, 27019, 8769 UDP |
+| 23 | ARK: Survival Evolved | 8 / 16 Go | 4 / 6 | 60 / 120 Go | 7779, 7780, 27017 UDP |
+| 24 | Abiotic Factor | 8 / 16 Go | 4 / 6 | 10 / 20 Go | 7837, 27075 UDP |
+| 25 | Core Keeper | 4 / 8 Go | 2 / 4 | 5 / 10 Go | 27085 UDP |
+| 26 | Unturned | 4 / 8 Go | 2 / 4 | 10 / 20 Go | 27095, 27096 UDP |
+| 27 | Terraria | 2 / 4 Go | 1 / 2 | 2 / 5 Go | 7777 TCP |
+| 28 | Vintage Story | 4 / 8 Go | 2 / 4 | 5 / 15 Go | 42420 TCP et UDP |
 
 Ces chiffres sont des repères de départ : ils varient selon le nombre de joueurs et la taille du monde.
 Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 
-ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et Windrose n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces jeux, Windows Server reste le choix le plus sûr.
+ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus, Windrose, V Rising et Abiotic Factor n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces jeux, Windows Server reste le choix le plus sûr.
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
 
@@ -161,6 +172,17 @@ Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 15. [Euro Truck Simulator 2](#15-euro-truck-simulator-2)
 16. [Nightingale](#16-nightingale)
 17. [Windrose](#17-windrose)
+18. [Project Zomboid](#18-project-zomboid)
+19. [V Rising](#19-v-rising)
+20. [Soulmask](#20-soulmask)
+21. [Satisfactory](#21-satisfactory)
+22. [Don't Starve Together](#22-dont-starve-together)
+23. [ARK: Survival Evolved](#23-ark-survival-evolved)
+24. [Abiotic Factor](#24-abiotic-factor)
+25. [Core Keeper](#25-core-keeper)
+26. [Unturned](#26-unturned)
+27. [Terraria](#27-terraria)
+28. [Vintage Story](#28-vintage-story)
 
 ### 1. ARK: Survival Ascended
 
@@ -564,6 +586,227 @@ Windows Server :
 
 Pour les jeux 9 à 17, les dossiers cités se trouvent dans `/opt/luncher/servers/NOM/` (Linux) ou `C:\LuncherServeur\servers\NOM\` (Windows), où `NOM` est le nom court du jeu : `conan`, `sonsforest`, `forest`, `icarus`, `7days`, `fivem`, `ets2`, `nightingale` ou `windrose`. Arrêtez le serveur avant de modifier un fichier.
 
+### 18. Project Zomboid
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 10 Go de disque. **Ports** : 16261, 16262 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 18
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 18
+```
+
+- En jeu : **Rejoindre**, avec l'adresse `IP_DU_SERVEUR` et le port `16261`.
+- Administrateur : compte `admin`, mot de passe affiché par `sudo luncher infos zomboid`.
+- Le premier démarrage crée la carte : patientez quelques minutes.
+
+### 19. V Rising
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 10 Go de disque. **Ports** : 9876, 9877 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 19
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 19
+```
+
+- En jeu : **Play Online**, puis **Direct Connect** vers `IP_DU_SERVEUR:9876`.
+- Pas de version Linux officielle : sous Linux, le serveur tourne avec Proton.
+- Règles du jeu : `donnees/Settings/ServerGameSettings.json` (à copier depuis `VRisingServer_Data/StreamingAssets/Settings`).
+
+### 20. Soulmask
+
+**Il faut** : 16 Go de RAM minimum (24 conseillés), 30 Go de disque. **Ports** : 8777, 27065 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 20
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 20
+```
+
+- En jeu : cherchez le nom du serveur, ou connectez-vous à `IP_DU_SERVEUR:8777`.
+- Administrateur : mot de passe affiché par `sudo luncher infos soulmask`.
+- La console d'administration (18888 TCP) reste fermée depuis Internet.
+
+### 21. Satisfactory
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 7817 UDP et TCP, 8888 TCP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 21
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 21
+```
+
+- En jeu : **Gestionnaire de serveurs**, **Ajouter un serveur**, adresse `IP_DU_SERVEUR`, port `7817`.
+- **Réclamez le serveur tout de suite** (nom et mot de passe administrateur) : tant que ce n'est pas fait, la première personne qui le trouve peut le prendre.
+- La partie et le mot de passe des joueurs se règlent dans le jeu.
+
+### 22. Don't Starve Together
+
+**Il faut** : 2 Go de RAM, 5 Go de disque, et un **jeton Klei** gratuit. **Ports** : 10999, 27019, 8769 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 22
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 22
+```
+
+- Jeton : connectez-vous sur [accounts.klei.com](https://accounts.klei.com), **Jeux**, **Don't Starve Together**, **Serveurs**, puis copiez le jeton demandé à l'installation.
+- En jeu : **Parcourir les parties**, cherchez le nom du serveur.
+- Monde de surface seulement (pas les grottes).
+
+### 23. ARK: Survival Evolved
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 60 Go de disque. **Ports** : 7779, 7780, 27017 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 23
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 23
+```
+
+- En jeu : liste des serveurs non officiels, ou favoris Steam avec `IP_DU_SERVEUR:27017`.
+- Carte : dans **Modifier les réglages** (TheIsland, TheCenter, Ragnarok, Valguero_P...).
+- C'est l'ancien ARK. Pour le nouveau, prenez le numéro 1.
+
+### 24. Abiotic Factor
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 10 Go de disque. **Ports** : 7837, 27075 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 24
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 24
+```
+
+- En jeu : cherchez le nom du serveur, ou connectez-vous à `IP_DU_SERVEUR:7837`.
+- 6 joueurs par défaut.
+- Pas de version Linux officielle : sous Linux, le serveur tourne avec Proton.
+
+### 25. Core Keeper
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 5 Go de disque. **Ports** : 27085 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 25
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 25
+```
+
+- En jeu : **Rejoindre une partie** avec le **code de partie** affiché par `sudo luncher infos corekeeper`.
+- Pas de mot de passe : ne donnez le code qu'à vos amis.
+
+### 26. Unturned
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 10 Go de disque. **Ports** : 27095, 27096 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 26
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 26
+```
+
+- En jeu : **Play**, **Connect**, adresse `IP_DU_SERVEUR`, port `27095`.
+- Liste publique : il faut un jeton Steam ([steamcommunity.com/dev/managegameservers](https://steamcommunity.com/dev/managegameservers), jeu `304930`). Sans jeton, la connexion directe suffit.
+- Carte : dans **Modifier les réglages** (PEI, Washington, Yukon, Russia, Germany).
+
+### 27. Terraria
+
+**Il faut** : 2 Go de RAM, 2 Go de disque. **Ports** : 7777 TCP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 27
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 27
+```
+
+- En jeu : **Multijoueur**, **Rejoindre via IP**, `IP_DU_SERVEUR`, port `7777`.
+- Le monde (taille moyenne) est créé au premier démarrage.
+- Sous Windows, le composant Microsoft XNA 4.0 est installé automatiquement.
+
+### 28. Vintage Story
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 5 Go de disque. **Ports** : 42420 TCP et UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 28
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 28
+```
+
+- En jeu : **Multijoueur**, **Ajouter un serveur**, `IP_DU_SERVEUR:42420`.
+- Chaque joueur doit posséder le jeu. Le serveur, lui, se télécharge gratuitement.
+- Le moteur .NET nécessaire est installé automatiquement.
+
+Pour les jeux 18 à 28, l'import automatique d'une partie n'existe pas encore : arrêtez le serveur, puis copiez vos fichiers avec WinSCP dans `/opt/luncher/servers/NOM/` (Linux) ou `C:\LuncherServeur\servers\NOM\` (Windows). La sauvegarde automatique fonctionne normalement. Seuls **Terraria** et **Vintage Story** ont pu être démarrés en essai (sous Linux) ; les neuf autres, pas encore : signalez tout problème.
+
 ### Plusieurs jeux sur la même machine
 
 Lancez la commande de chaque jeu, l'une après l'autre. Les ports par défaut sont tous différents : ils ne se gênent pas. Additionnez la RAM nécessaire.
@@ -727,6 +970,8 @@ Le fichier est déjà ailleurs sur le VPS ? Ajoutez son chemin : `sudo luncher i
 Sous Windows Server, le dossier est `C:\LuncherServeur\importer\<jeu>`. Copiez-y l'archive par le Bureau à distance.
 
 ### Quel fichier prendre pour chaque jeu
+
+L'import automatique couvre les jeux 1 à 17.
 
 Pour ouvrir un de ces dossiers sur votre PC : touches **Windows + R**, collez le chemin, Entrée.
 

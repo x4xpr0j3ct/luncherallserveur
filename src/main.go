@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-var version = "1.2.0"
+var version = "1.3.0"
 
 const copyright = "© 2026 by thekewaze"
 
@@ -72,7 +72,9 @@ const usage = `Luncher Serveur %s  ·  ` + copyright + `
   luncher erreurs [code]               codes d'erreur et solutions, ex. : luncher erreurs E30
 
   Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25,
-  9 conan, 10 sonsforest, 11 forest, 12 icarus, 13 7days, 14 fivem, 15 ets2, 16 nightingale, 17 windrose
+  9 conan, 10 sonsforest, 11 forest, 12 icarus, 13 7days, 14 fivem, 15 ets2, 16 nightingale, 17 windrose,
+  18 zomboid, 19 vrising, 20 soulmask, 21 satisfactory, 22 dst, 23 arkse, 24 abiotic,
+  25 corekeeper, 26 unturned, 27 terraria, 28 vintage
 `
 
 func main() {
@@ -507,7 +509,7 @@ func installSteps(g *Game, o installOpts) error {
 		}
 		return nil
 	}
-	if fresh := installedVersion(g) == "" && !serviceActive(g); fresh && (o.Save || (!o.NoSave && hasKeyboard())) {
+	if fresh := installedVersion(g) == "" && !serviceActive(g); fresh && !g.NoImport && (o.Save || (!o.NoSave && hasKeyboard())) {
 		if o.Save || confirm("Avez-vous déjà une partie à mettre sur ce serveur ? Entrée = non") {
 			if save, err = chooseSave(g, c, o, work); err != nil {
 				return err

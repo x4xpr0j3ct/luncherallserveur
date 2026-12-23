@@ -16,6 +16,9 @@ import (
 // toucher aux autres options que l'utilisateur aurait modifiées à la main.
 func writeGameFiles(g *Game, c *GameConfig) error {
 	d := g.dir()
+	if isSurvival(g) {
+		return writeSurvivalFiles(g, c)
+	}
 	switch g.ID {
 	case "ark":
 		if err := arkApplyPending(); err != nil {

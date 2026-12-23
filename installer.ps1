@@ -46,6 +46,6 @@
         return
     }
     $a = @($args)
-    if ($a.Count -gt 0 -and "$($a[0])" -match '^([1-9]|1[0-7]|ark|minecraft|palworld|rust|valheim|enshrouded|hytale|fs25|conan|sonsforest|forest|icarus|7days|fivem|ets2|nightingale|windrose)$') { $a = @('installer') + $a }
+    if ($a.Count -gt 0 -and "$($a[0])" -match '^([1-9]|1[0-9]|2[0-8]|zomboid|vrising|soulmask|satisfactory|dst|arkse|abiotic|corekeeper|unturned|terraria|vintage|ark|minecraft|palworld|rust|valheim|enshrouded|hytale|fs25|conan|sonsforest|forest|icarus|7days|fivem|ets2|nightingale|windrose)$') { $a = @('installer') + $a }
     & $exe @a
 } @args

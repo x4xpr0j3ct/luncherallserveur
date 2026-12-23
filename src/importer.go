@@ -402,6 +402,9 @@ func importWork(g *Game) string { return filepath.Join(baseDir, "tmp", "import-"
 
 // importSave remplace la partie d'un serveur déjà installé.
 func importSave(g *Game, o installOpts) error {
+	if g.NoImport {
+		return fmt.Errorf("pas d'import automatique pour %s : copiez vos fichiers avec WinSCP, serveur arrêté, dans %s", g.Name, g.dir())
+	}
 	if err := needInstalled(g); err != nil {
 		return err
 	}

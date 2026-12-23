@@ -115,6 +115,7 @@ var (
 	reWorld = regexp.MustCompile(`^[\p{L}\p{N} '_-]{1,64}$`)
 	reTime  = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
 	reToken = regexp.MustCompile(`^[A-Za-z0-9_-]{0,200}$`)
+	reKlei  = regexp.MustCompile(`^[A-Za-z0-9_^=+/-]{1,300}$`) // jetons de Don't Starve Together
 	reVer   = regexp.MustCompile(`^[A-Za-z0-9._-]{1,40}$`)
 )
 
@@ -128,7 +129,13 @@ func (c *GameConfig) validate(g *Game) error {
 	if c.Name == "" || len(c.Name) > 80 {
 		return errors.New("nom : 1 à 80 caractères")
 	}
-	if g.ID == "ark" && strings.Contains(c.Password+c.AdminPassword, "?") {
+	if g.ID == "zomboid" && strings.ContainsAny(c.Name+c.Password+c.AdminPassword, "&|<>^%") {
+		return errors.New("Project Zomboid n'accepte pas & | < > ^ % dans le nom et les mots de passe")
+	}
+	if g.ID == "arkse" && strings.Contains(c.Name, "?") {
+		return errors.New("ARK n'accepte pas « ? » dans le nom")
+	}
+	if (g.ID == "ark" || g.ID == "arkse") && strings.Contains(c.Password+c.AdminPassword, "?") {
 		return errors.New("ARK n'accepte pas « ? » dans les mots de passe")
 	}
 	if g.ID == "rust" && !regexp.MustCompile(`^[A-Za-z0-9_-]+$`).MatchString(c.AdminPassword) {
@@ -170,7 +177,7 @@ func (c *GameConfig) validate(g *Game) error {
 	if (g.ID == "ets2" || g.ID == "icarus") && len([]rune(c.Name)) > 60 {
 		return errors.New("nom de 60 caractères maximum pour ce jeu")
 	}
-	if !reToken.MatchString(c.Token) {
+	if !reToken.MatchString(c.Token) && !(g.ID == "dst" && reKlei.MatchString(c.Token)) {
 		return errors.New("clé ou jeton invalide")
 	}
 	if g.TokenNeeded && c.Token == "" {

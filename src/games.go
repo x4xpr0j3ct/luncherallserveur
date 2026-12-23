@@ -43,6 +43,9 @@ type Game struct {
 	OwnConsole  bool           // sous Windows, Ctrl+C doit viser la console du jeu
 	Token       string         // libellé de la clé ou du jeton demandé
 	TokenNeeded bool
+
+	WinApp   string // identifiant SteamCMD du serveur Windows, s'il diffère
+	NoImport bool   // pas d'import automatique de partie
 }
 
 var games = []*Game{
@@ -314,6 +317,11 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 	if g.Num > 8 {
 		g.launchMore(c, &s)
 	}
+	if isSurvival(g) {
+		if err := g.launchSurvival(c, &s); err != nil {
+			return s, err
+		}
+	}
 	if g.ID == "fs25" {
 		s.Dir, s.Path = d, filepath.Join(d, fsServer)
 		if !fsLicensed() {
@@ -332,8 +340,12 @@ func (g *Game) launch(c *GameConfig) (startSpec, error) {
 		}
 		return s, err
 	}
-	if !win && !g.usesJava() {
+	if !win && !g.usesJava() && g.ID != "vintage" {
 		_ = os.Chmod(s.Path, 0o755)
+	}
+	if !win && g.Display && !g.WindowsBin { // serveur Linux qui exige quand même un écran
+		s.Args = append([]string{"-a", "-s", "-screen 0 1280x800x24", s.Path}, s.Args...)
+		s.Path = "/usr/bin/xvfb-run"
 	}
 	return s, nil
 }

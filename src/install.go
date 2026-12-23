@@ -130,6 +130,12 @@ func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (
 			}
 		}
 		return "", errors.New("SteamCMD n'a pas renvoyé le numéro de version")
+	case g.ID == "terraria":
+		v, _, err := terrariaRelease(ctx)
+		return v, err
+	case g.ID == "vintage":
+		v, _, err := vintageRelease(ctx)
+		return v, err
 	case g.ID == "fs25":
 		return "", errors.New("GIANTS ne publie pas le numéro de version ; " + fsNoUpdate)
 	case g.ID == "fivem":
@@ -189,6 +195,10 @@ func installGame(ctx context.Context, g *Game, c *GameConfig, log io.Writer) err
 		return errors.New("jeu à installer avec votre clé : lancez « luncher installer 8 »")
 	case g.ID == "fivem":
 		return installFiveM(ctx, g, log)
+	case g.ID == "terraria":
+		return installTerraria(ctx, g, log)
+	case g.ID == "vintage":
+		return installVintage(ctx, g, log)
 	case g.ID == "minecraft":
 		return installMinecraft(ctx, g, c, log)
 	default:
@@ -203,6 +213,9 @@ func ensureRuntime(ctx context.Context, g *Game, log io.Writer) error {
 	}
 	if g.usesJava() {
 		return ensureJava(ctx, readVersion(g).Java, log)
+	}
+	if major := dotnetMajor(filepath.Join(g.dir(), "serveur")); g.ID == "vintage" && major != "" {
+		return ensureDotnet(ctx, major, log)
 	}
 	return nil
 }
