@@ -30,6 +30,81 @@ ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
 
+## Télécharger et installer
+
+Deux adresses au choix : le site **git.lesloupssauvages.com** ou **GitHub**. Le bouton de copie est à droite de chaque commande. Sans numéro, le menu s'ouvre ; ajoutez le numéro du jeu à la fin pour l'installer directement.
+
+### Installer en une commande
+
+**Linux** (Debian / Ubuntu), avec le site :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash
+```
+
+**Linux**, avec GitHub :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo env LUNCHER_SOURCE=github bash
+```
+
+**Windows Server** (PowerShell administrateur), avec le site :
+
+```powershell
+irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1 | iex
+```
+
+**Windows Server**, avec GitHub :
+
+```powershell
+$env:LUNCHER_SOURCE='github'; irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1 | iex
+```
+
+### Télécharger tous les fichiers en .zip
+
+- ⬇️ [ZIP depuis le site](https://git.lesloupssauvages.com/luncherallserveur/archive/main.zip)
+- ⬇️ [ZIP depuis GitHub](https://github.com/x4xpr0j3ct/luncherallserveur/archive/refs/heads/main.zip)
+
+### Copier le ZIP sur le serveur
+
+**Linux**, avec le site :
+
+```bash
+sudo apt-get update && sudo apt-get install -y curl unzip
+curl -fL -o luncher.zip https://git.lesloupssauvages.com/luncherallserveur/archive/main.zip
+unzip -o luncher.zip
+sudo bash luncherallserveur-main/install.sh
+```
+
+**Linux**, avec GitHub :
+
+```bash
+sudo apt-get update && sudo apt-get install -y curl unzip
+curl -fL -o luncher.zip https://github.com/x4xpr0j3ct/luncherallserveur/archive/refs/heads/main.zip
+unzip -o luncher.zip
+sudo bash luncherallserveur-main/install.sh
+```
+
+**Windows Server**, avec le site :
+
+```powershell
+$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol='Tls12'
+Invoke-WebRequest -UseBasicParsing https://git.lesloupssauvages.com/luncherallserveur/archive/main.zip -OutFile "$HOME\luncher.zip"
+Expand-Archive -Force "$HOME\luncher.zip" "$HOME"
+& "$HOME\luncherallserveur-main\installer-windows.bat"
+```
+
+**Windows Server**, avec GitHub :
+
+```powershell
+$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol='Tls12'
+Invoke-WebRequest -UseBasicParsing https://github.com/x4xpr0j3ct/luncherallserveur/archive/refs/heads/main.zip -OutFile "$HOME\luncher.zip"
+Expand-Archive -Force "$HOME\luncher.zip" "$HOME"
+& "$HOME\luncherallserveur-main\installer-windows.bat"
+```
+
+Vous préférez WinSCP ? Téléchargez le ZIP sur votre PC, glissez-le sur le serveur, puis tapez les deux dernières lignes.
+
 ## Quelle version de Linux choisir ?
 
 Quand vous commandez ou réinstallez le VPS, votre hébergeur vous demande un système et une version. Toutes celles-ci fonctionnent, avec la même commande :

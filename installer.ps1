@@ -15,10 +15,11 @@
     $url = "https://git.lesloupssauvages.com/luncherallserveur/raw/$branch/dist"
     $headers = @{}
     # LUNCHER_TOKEN : jeton GitHub, pour un depot prive. Il n'est envoye qu'a GitHub.
-    if ($env:LUNCHER_TOKEN) {
+    # LUNCHER_SOURCE=github : tout vient de GitHub, sans passer par le site.
+    if ($env:LUNCHER_TOKEN -or $env:LUNCHER_SOURCE -eq 'github') {
         $url = "https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/$branch/dist"
-        $headers['Authorization'] = "Bearer $env:LUNCHER_TOKEN"
     }
+    if ($env:LUNCHER_TOKEN) { $headers['Authorization'] = "Bearer $env:LUNCHER_TOKEN" }
 
     $dir = Join-Path $env:TEMP ('luncher-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null

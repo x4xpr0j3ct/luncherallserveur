@@ -16,7 +16,7 @@ for %%G in (1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 ark minecraft palworld rus
 goto fin
 
 :telecharger
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=@{}; $u='https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1'; if($env:LUNCHER_TOKEN){$h.Authorization='Bearer '+$env:LUNCHER_TOKEN; $u='https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1'}; [Net.ServicePointManager]::SecurityProtocol='Tls12'; try { $s=Invoke-RestMethod -Headers $h $u } catch { Write-Host '[E31] Telechargement impossible : placez LuncherServeur.exe a cote de ce fichier.' -ForegroundColor Red; exit 1 }; & ([scriptblock]::Create($s)) %*"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=@{}; $u='https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1'; if($env:LUNCHER_TOKEN -or $env:LUNCHER_SOURCE -eq 'github'){$u='https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1'}; if($env:LUNCHER_TOKEN){$h.Authorization='Bearer '+$env:LUNCHER_TOKEN}; [Net.ServicePointManager]::SecurityProtocol='Tls12'; try { $s=Invoke-RestMethod -Headers $h $u } catch { Write-Host '[E31] Telechargement impossible : placez LuncherServeur.exe a cote de ce fichier.' -ForegroundColor Red; exit 1 }; & ([scriptblock]::Create($s)) %*"
 
 :fin
 if errorlevel 1 pause

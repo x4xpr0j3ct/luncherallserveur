@@ -30,10 +30,11 @@ main() {
 	esac
 	[ -d /run/systemd/system ] || die E05 "systemd est absent : utilisez un vrai VPS, pas un conteneur."
 	# LUNCHER_TOKEN : jeton GitHub, pour un dépôt privé. Il n'est envoyé qu'à GitHub.
-	if [ -n "${LUNCHER_TOKEN:-}" ]; then
+	# LUNCHER_SOURCE=github : tout vient de GitHub, sans passer par le site.
+	if [ -n "${LUNCHER_TOKEN:-}" ] || [ "${LUNCHER_SOURCE:-}" = github ]; then
 		url="https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/${LUNCHER_BRANCHE:-main}/dist"
-		auth=(-H "Authorization: Bearer $LUNCHER_TOKEN")
 	fi
+	[ -z "${LUNCHER_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $LUNCHER_TOKEN")
 
 	mkdir -p "$dest" || die E20 "Dossier $dest impossible à créer : disque plein ou en lecture seule ?"
 	tmp=$(mktemp -d "$dest/.telechargement-XXXXXX") || die E20 "Dossier $dest impossible à écrire : disque plein ou en lecture seule ?"
