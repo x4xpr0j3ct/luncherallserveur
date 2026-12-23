@@ -30,6 +30,10 @@ ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus et
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
 
+## Le menu
+
+Un grand logo animé, les flèches **↑ ↓** pour vous déplacer, **Entrée** pour choisir. Vous pouvez aussi taper le numéro du jeu puis Entrée, ou la lettre (D, B, C, Q). `Échap` ou `Q` revient en arrière. Pour un menu en texte simple : `sudo LUNCHER_SIMPLE=1 luncher`.
+
 ## Télécharger et installer
 
 Deux adresses au choix : le site **git.lesloupssauvages.com** ou **GitHub**. Le bouton de copie est à droite de chaque commande. Sans numéro, le menu s'ouvre ; ajoutez le numéro du jeu à la fin pour l'installer directement.

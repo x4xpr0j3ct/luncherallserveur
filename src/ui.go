@@ -106,12 +106,20 @@ func pause() { ask("\n  Entrée pour continuer") }
 
 func header(sub string) {
 	clear()
-	line := strings.Repeat("═", 72)
-	fmt.Println(col(cTitle, "  ╔"+line+"╗"))
-	fmt.Println(col(cTitle, "  ║"+pad("   LUNCHER SERVEUR  ·  "+sub, 72)+"║"))
-	fmt.Println(col(cTitle, "  ╚"+strings.Repeat("═", 69-len([]rune(copyright)))+" "+copyright+" ═╝"))
-	fmt.Println(col(cDim, fmt.Sprintf("  %s · %d cœurs · %d Go de RAM · %d Go libres", osName(), runtime.NumCPU(), (totalRAMMB()+512)/1024, freeDiskGB(baseDir))))
 	fmt.Println()
+	if useColor {
+		fmt.Println("  " + gradient("▌ L U N C H E R   S E R V E U R", 0) + "   " + platformBadge())
+	} else {
+		fmt.Println("  LUNCHER SERVEUR")
+	}
+	fmt.Println(col(cDim, "  "+strings.Repeat("─", 72)))
+	fmt.Println("  " + col(cTitle, sub) + col(cDim, "   "+copyright))
+	fmt.Println(col(cDim, "  "+machineLine()))
+	fmt.Println()
+}
+
+func machineLine() string {
+	return fmt.Sprintf("%s · %d cœurs · %d Go de RAM · %d Go libres", osName(), runtime.NumCPU(), (totalRAMMB()+512)/1024, freeDiskGB(baseDir))
 }
 
 var phaseLabels = map[string][2]string{
@@ -134,20 +142,40 @@ func statusLabel(g *Game) string {
 }
 
 func mainMenu() {
+	st := &menuState{}
 	for {
-		header("Serveurs de jeux")
-		for _, g := range games {
-			fmt.Printf("  %s  %s %s\n", col(cNum, fmt.Sprintf("%4s", "["+itoa(g.Num)+"]")), pad(g.Name, 28), statusLabel(g))
-		}
 		hook := "non configuré"
 		if loadGlobal().Discord != "" {
 			hook = "actif"
 		}
-		fmt.Printf("\n   %s  Messages Discord (%s)\n", col(cNum, "[D]"), hook)
-		fmt.Printf("   %s  Bot Discord : /start, /stop, /install... (%s)\n", col(cNum, "[B]"), botState())
-		fmt.Printf("   %s  Configurations et ports conseillés\n", col(cNum, "[C]"))
-		fmt.Printf("   %s  Quitter %s\n\n", col(cNum, "[Q]"), col(cDim, "(les serveurs continuent de tourner)"))
-		switch c := strings.ToLower(ask("Votre choix :")); c {
+		extra := []menuItem{
+			{key: "D", label: "Messages Discord (" + hook + ")"},
+			{key: "B", label: "Bot Discord : /start, /stop, /install... (" + botState() + ")"},
+			{key: "C", label: "Configurations et ports conseillés"},
+			{key: "Q", label: "Quitter (les serveurs continuent de tourner)"},
+		}
+		m := &menuSpec{title: "SERVEURS", hint: "Sélectionnez un jeu", back: "Q", quit: "Quitter",
+			info: []string{col(cDim, "  "+machineLine())},
+			items: func() (l []menuItem) {
+				for _, g := range games {
+					l = append(l, menuItem{itoa(g.Num), g.Name, statusLabel(g)})
+				}
+				return append(l, extra...)
+			}}
+		c, fancy := pickMenu(m, st)
+		if !fancy {
+			header("Serveurs de jeux")
+			for _, g := range games {
+				fmt.Printf("  %s  %s %s\n", col(cNum, fmt.Sprintf("%4s", "["+itoa(g.Num)+"]")), pad(g.Name, 28), statusLabel(g))
+			}
+			fmt.Println()
+			for _, it := range extra {
+				fmt.Printf("   %s  %s\n", col(cNum, "["+it.key+"]"), it.label)
+			}
+			fmt.Println()
+			c = ask("Votre choix :")
+		}
+		switch c = strings.ToLower(c); c {
 		case "q":
 			return
 		case "d":
@@ -234,10 +262,19 @@ func checkSpecs(g *Game) bool {
 }
 
 func gameMenu(g *Game) {
+	cursor := &menuState{}
 	for {
-		header(g.Name)
 		installed := serviceInstalled(g)
-		fmt.Println("   État : " + statusLabel(g))
+		info := []string{"  État : " + statusLabel(g)}
+		cols, _, sized := termSize()
+		if !sized {
+			cols = 80
+		}
+		add := func(style, text string) {
+			for _, l := range wrap(text, cols-4) {
+				info = append(info, "  "+col(style, l))
+			}
+		}
 		if st := loadState(g); installed && st.Installed != "" {
 			v := "à jour"
 			if g.ID == "fs25" {
@@ -246,18 +283,17 @@ func gameMenu(g *Game) {
 			if st.Latest != "" && st.Latest != st.Installed {
 				v = "mise à jour disponible : " + st.Latest
 			}
-			fmt.Printf("   Version : %s (%s)\n", st.Installed, v)
+			add(cBase, fmt.Sprintf("Version : %s (%s)", st.Installed, v))
 			if st.Error != "" {
-				fmt.Println("   Dernier incident : " + col(cErr, st.Error))
+				add(cErr, "Dernier incident : "+st.Error)
 				if t := fixText(errors.New(st.Error)); t != "" {
-					fmt.Println("   " + col(cWarn, t))
+					add(cWarn, t)
 				}
 			}
 		}
 		if g.Notes != "" {
-			fmt.Println(col(cDim, "   "+g.Notes))
+			add(cDim, g.Notes)
 		}
-		fmt.Println()
 		type item struct {
 			label string
 			f     func() error
@@ -293,11 +329,24 @@ func gameMenu(g *Game) {
 				items = append(items, item{modsLabel(g), func() error { return modsMenu(g) }})
 			}
 		}
-		for i, it := range items {
-			fmt.Printf("   %s %s\n", col(cNum, pad("["+itoa(i+1)+"]", 5)), it.label)
+		spec := &menuSpec{title: strings.ToUpper(g.Name), hint: "Choisissez une action", info: info, back: "0", quit: "Retour",
+			items: func() (l []menuItem) {
+				for i, it := range items {
+					l = append(l, menuItem{key: itoa(i + 1), label: it.label})
+				}
+				return append(l, menuItem{key: "0", label: "Retour"})
+			}}
+		choice, fancy := pickMenu(spec, cursor)
+		if !fancy {
+			header(g.Name)
+			fmt.Println(strings.Join(info, "\n") + "\n")
+			for i, it := range items {
+				fmt.Printf("   %s %s\n", col(cNum, pad("["+itoa(i+1)+"]", 5)), it.label)
+			}
+			fmt.Printf("   %s Retour\n\n", col(cNum, "[0]  "))
+			choice = ask("Votre choix :")
 		}
-		fmt.Printf("   %s Retour\n\n", col(cNum, "[0]  "))
-		n, err := strconv.Atoi(ask("Votre choix :"))
+		n, err := strconv.Atoi(choice)
 		if err != nil || n > len(items) || n < 0 {
 			continue
 		}
