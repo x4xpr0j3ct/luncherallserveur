@@ -46,6 +46,8 @@ type Game struct {
 
 	WinApp   string // identifiant SteamCMD du serveur Windows, s'il diffère
 	NoImport bool   // pas d'import automatique de partie
+
+	SteamLogin bool // téléchargement réservé aux comptes qui possèdent le jeu
 }
 
 var games = []*Game{

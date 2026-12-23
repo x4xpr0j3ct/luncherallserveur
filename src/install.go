@@ -130,6 +130,8 @@ func latestVersion(ctx context.Context, g *Game, c *GameConfig, log io.Writer) (
 			}
 		}
 		return "", errors.New("SteamCMD n'a pas renvoyé le numéro de version")
+	case g.ID == "factorio":
+		return factorioRelease(ctx)
 	case g.ID == "terraria":
 		v, _, err := terrariaRelease(ctx)
 		return v, err
@@ -184,7 +186,14 @@ func installGame(ctx context.Context, g *Game, c *GameConfig, log io.Writer) err
 		if g.ID == "rust" {
 			return installRust(ctx, g, c, log)
 		}
-		if err := steamInstall(ctx, g, log); err != nil {
+		login := "anonymous"
+		if g.SteamLogin {
+			if c == nil || c.SteamUser == "" {
+				return errors.New(g.Name + " : compte Steam non connecté, lancez « luncher installer " + g.ID + " »")
+			}
+			login = c.SteamUser
+		}
+		if err := steamInstall(ctx, g, log, login); err != nil {
 			return err
 		}
 		if g.WindowsBin && runtime.GOOS == "linux" {
@@ -195,6 +204,8 @@ func installGame(ctx context.Context, g *Game, c *GameConfig, log io.Writer) err
 		return errors.New("jeu à installer avec votre clé : lancez « luncher installer 8 »")
 	case g.ID == "fivem":
 		return installFiveM(ctx, g, log)
+	case g.ID == "factorio":
+		return installFactorio(ctx, g, log)
 	case g.ID == "terraria":
 		return installTerraria(ctx, g, log)
 	case g.ID == "vintage":
@@ -262,12 +273,25 @@ func steamCMD(ctx context.Context, args ...string) *exec.Cmd {
 	return cmd
 }
 
-func steamInstall(ctx context.Context, g *Game, log io.Writer) error {
+func steamInstall(ctx context.Context, g *Game, log io.Writer, login ...string) error {
+	user := "anonymous"
+	if len(login) > 0 {
+		user = login[0]
+	}
 	args := []string{}
 	if g.WindowsBin && runtime.GOOS != "windows" {
 		args = append(args, "+@sSteamCmdForcePlatformType", "windows")
 	}
-	args = append(args, "+force_install_dir", g.dir(), "+login", "anonymous", "+app_update", g.SteamApp, "validate", "+quit")
+	if user != "anonymous" {
+		args = append(args, "+@NoPromptForPassword", "1") // sans terminal : échouer plutôt qu'attendre
+	}
+	args = append(args, "+force_install_dir", g.dir(), "+login", user)
+	if g.ID == "l4d2" && runtime.GOOS == "linux" {
+		// Steam refuse le téléchargement Linux direct : on passe d'abord par la version Windows.
+		args = append([]string{"+@sSteamCmdForcePlatformType", "windows"}, args...)
+		args = append(args, "+app_update", g.SteamApp, "+@sSteamCmdForcePlatformType", "linux")
+	}
+	args = append(args, "+app_update", g.SteamApp, "validate", "+quit")
 	return withLock(ctx, "steamcmd", func() error {
 		var err error
 		for try := 1; try <= 4; try++ { // SteamCMD échoue souvent une fois après sa propre mise à jour

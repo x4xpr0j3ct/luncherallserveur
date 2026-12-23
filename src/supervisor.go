@@ -533,7 +533,7 @@ func (s *Supervisor) askStop() bool {
 			s.logf("arrêt de la partie : %v", err)
 		}
 		return false // puis Ctrl+C ferme le panneau web
-	case "zomboid", "dst", "unturned", "terraria", "vintage":
+	case "zomboid", "dst", "unturned", "terraria", "vintage", "factorio":
 		_, err = fmt.Fprintln(s.stdin, survivalStop[s.g.ID])
 	default:
 		return false // Valheim, Enshrouded et les autres s'arrêtent proprement sur Ctrl+C
@@ -560,7 +560,7 @@ func (s *Supervisor) broadcast(msg string) {
 // command transmet une ligne à la console du jeu.
 func (s *Supervisor) command(line string) error {
 	switch s.g.ID {
-	case "minecraft", "hytale", "fivem", "zomboid", "dst", "unturned", "terraria", "vintage":
+	case "minecraft", "hytale", "fivem", "zomboid", "dst", "unturned", "terraria", "vintage", "factorio":
 		_, err := fmt.Fprintln(s.stdin, line)
 		return err
 	case "ark", "arkse", "rust", "conan", "7days":

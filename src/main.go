@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-var version = "1.3.0"
+var version = "1.4.0"
 
 const copyright = "© 2026 by thekewaze"
 
@@ -74,7 +74,8 @@ const usage = `Luncher Serveur %s  ·  ` + copyright + `
   Jeux : 1 ark, 2 minecraft, 3 palworld, 4 rust, 5 valheim, 6 enshrouded, 7 hytale, 8 fs25,
   9 conan, 10 sonsforest, 11 forest, 12 icarus, 13 7days, 14 fivem, 15 ets2, 16 nightingale, 17 windrose,
   18 zomboid, 19 vrising, 20 soulmask, 21 satisfactory, 22 dst, 23 arkse, 24 abiotic,
-  25 corekeeper, 26 unturned, 27 terraria, 28 vintage
+  25 corekeeper, 26 unturned, 27 terraria, 28 vintage,
+  29 gmod, 30 cs2, 31 l4d2, 32 factorio, 33 reforger, 34 dayz, 35 scum
 `
 
 func main() {
@@ -127,6 +128,9 @@ func dispatch(args []string) error {
 	case "configurations":
 		specsTable()
 		return nil
+	}
+	if cmd == "steam-connexion" && len(args) == 1 && (runtime.GOOS == "windows" || !isAdmin()) { // lancé par steamConnect
+		return steamLogin(args[0])
 	}
 	if cmd == "fs25-preparer" && len(args) == 1 && (runtime.GOOS == "windows" || !isAdmin()) { // lancé par fsSetup
 		return fsPrepare(args[0])
@@ -399,6 +403,9 @@ func installSteps(g *Game, o installOpts) error {
 	if !checkSpecs(g) && !o.Force && installedVersion(g) == "" {
 		return errors.New("espace disque insuffisant (option --force pour continuer quand même)")
 	}
+	if g.ID == "factorio" && runtime.GOOS == "windows" {
+		return errors.New("Factorio : le serveur gratuit n'existe que pour Linux (Debian ou Ubuntu)")
+	}
 	if g.ID == "fs25" {
 		if err := fsAskKey(&o); err != nil {
 			return orCode(err, "E61")
@@ -483,6 +490,14 @@ func installSteps(g *Game, o installOpts) error {
 		return orCode(err, "E20")
 	}
 	ok("%s", baseDir)
+	if g.SteamLogin && installedVersion(g) == "" {
+		if err := steamConnect(g, c); err != nil {
+			return err
+		}
+		if err := saveConfig(g, c); err != nil {
+			return orCode(err, "E20")
+		}
+	}
 	if o.Discord != "" {
 		if err := setDiscord(o.Discord); err != nil {
 			warn("%v", err)

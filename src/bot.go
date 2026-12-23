@@ -187,6 +187,8 @@ func installArgs(g *Game, o botOpts) ([]string, error) {
 		return nil, errors.New("ce jeu est déjà installé : envoyez votre partie avec /import")
 	case g.ID == "fs25":
 		return nil, errors.New("Farming Simulator demande votre clé GIANTS : installez-le une fois depuis le VPS (sudo luncher), les autres commandes marcheront ensuite ici")
+	case g.SteamLogin && fresh:
+		return nil, errors.New(g.Name + " demande votre compte Steam : installez-le une fois depuis le VPS (sudo luncher)")
 	case g.ID == "minecraft" && fresh && o["contrat"] != "true":
 		return nil, errors.New("mettez « contrat » sur True pour accepter le contrat de Mojang : https://aka.ms/MinecraftEULA")
 	case g.TokenNeeded && fresh && o["cle"] == "":

@@ -28,11 +28,12 @@ func (g *Game) hasPassword() bool {
 }
 func (g *Game) hasAdmin() bool {
 	return !slices.Contains([]string{"minecraft", "hytale", "sonsforest", "7days", "fivem", "ets2", "windrose",
-		"vrising", "satisfactory", "dst", "abiotic", "corekeeper", "unturned", "terraria", "vintage"}, g.ID)
+		"vrising", "satisfactory", "dst", "abiotic", "corekeeper", "unturned", "terraria", "vintage",
+		"gmod", "cs2", "l4d2", "factorio", "scum"}, g.ID)
 }
 func (g *Game) hasConsole() bool {
 	return slices.Contains([]string{"ark", "minecraft", "palworld", "rust", "hytale", "conan", "7days", "fivem",
-		"arkse", "zomboid", "dst", "unturned", "terraria", "vintage"}, g.ID)
+		"arkse", "zomboid", "dst", "unturned", "terraria", "vintage", "factorio"}, g.ID)
 }
 
 func (g *Game) data(parts ...string) string {

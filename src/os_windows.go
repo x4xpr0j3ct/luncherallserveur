@@ -169,7 +169,7 @@ func installDeps(g *Game, w io.Writer) error {
 			return fmt.Errorf("Visual C++ : %w", err)
 		}
 	}
-	if g.ID == "ark" || g.ID == "palworld" {
+	if g.ID == "ark" || g.ID == "palworld" || g.ID == "scum" || g.ID == "dayz" {
 		if !fileExists(filepath.Join(os.Getenv("SystemRoot"), "System32", "XAudio2_7.dll")) {
 			fmt.Fprintln(w, "  DirectX...")
 			if err := installDirectX(ctx, tmp); err != nil {

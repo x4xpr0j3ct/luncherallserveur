@@ -33,11 +33,18 @@ Vous choisissez un numéro, tout le reste est automatique : composants, ports, t
 | 26 | Unturned | 4 / 8 Go | 2 / 4 | 10 / 20 Go | 27095, 27096 UDP |
 | 27 | Terraria | 2 / 4 Go | 1 / 2 | 2 / 5 Go | 7777 TCP |
 | 28 | Vintage Story | 4 / 8 Go | 2 / 4 | 5 / 15 Go | 42420 TCP et UDP |
+| 29 | Garry's Mod | 4 / 8 Go | 2 / 4 | 10 / 30 Go | 27215 UDP |
+| 30 | Counter-Strike 2 | 4 / 8 Go | 4 / 4 | 60 / 80 Go | 27115 UDP |
+| 31 | Left 4 Dead 2 | 2 / 4 Go | 2 / 2 | 15 / 20 Go | 27315 UDP |
+| 32 | Factorio | 2 / 4 Go | 2 / 4 | 2 / 5 Go | 34197 UDP |
+| 33 | Arma Reforger | 8 / 16 Go | 4 / 8 | 20 / 40 Go | 2001, 17787 UDP |
+| 34 | DayZ | 8 / 16 Go | 4 / 6 | 20 / 40 Go | 2302 à 2305, 27416 UDP |
+| 35 | SCUM | 12 / 24 Go | 4 / 8 | 30 / 60 Go | 7042 à 7044 UDP |
 
 Ces chiffres sont des repères de départ : ils varient selon le nombre de joueurs et la taille du monde.
 Si vous installez plusieurs jeux sur la même machine, additionnez la RAM.
 
-ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus, Windrose, V Rising et Abiotic Factor n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces jeux, Windows Server reste le choix le plus sûr.
+ARK, Enshrouded, Farming Simulator 25, Sons of the Forest, The Forest, Icarus, Windrose, V Rising, Abiotic Factor et SCUM n'ont pas de serveur Linux officiel. Sous Linux, ils tournent avec Proton, installé automatiquement. Pour ces jeux, Windows Server reste le choix le plus sûr.
 
 <img src="docs/captures/menu.png" alt="Menu principal : un numéro par jeu, puis Discord, configurations et quitter" width="700">
 
@@ -183,6 +190,13 @@ Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 26. [Unturned](#26-unturned)
 27. [Terraria](#27-terraria)
 28. [Vintage Story](#28-vintage-story)
+29. [Garry's Mod](#29-garrys-mod)
+30. [Counter-Strike 2](#30-counter-strike-2)
+31. [Left 4 Dead 2](#31-left-4-dead-2)
+32. [Factorio](#32-factorio)
+33. [Arma Reforger](#33-arma-reforger)
+34. [DayZ](#34-dayz)
+35. [SCUM](#35-scum)
 
 ### 1. ARK: Survival Ascended
 
@@ -805,7 +819,143 @@ Windows Server :
 - Chaque joueur doit posséder le jeu. Le serveur, lui, se télécharge gratuitement.
 - Le moteur .NET nécessaire est installé automatiquement.
 
-Pour les jeux 18 à 28, l'import automatique d'une partie n'existe pas encore : arrêtez le serveur, puis copiez vos fichiers avec WinSCP dans `/opt/luncher/servers/NOM/` (Linux) ou `C:\LuncherServeur\servers\NOM\` (Windows). La sauvegarde automatique fonctionne normalement. Seuls **Terraria** et **Vintage Story** ont pu être démarrés en essai (sous Linux) ; les neuf autres, pas encore : signalez tout problème.
+### 29. Garry's Mod
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 10 Go de disque. **Ports** : 27215 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 29
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 29
+```
+
+- En jeu : ouvrez la console et tapez `connect IP_DU_SERVEUR:27215`.
+- Liste publique : jeton Steam ([steamcommunity.com/dev/managegameservers](https://steamcommunity.com/dev/managegameservers), jeu `4000`).
+- Addons : dossier `garrysmod/addons`. Mode de départ : bac à sable.
+
+### 30. Counter-Strike 2
+
+**Il faut** : 4 Go de RAM minimum (8 conseillés), 60 Go de disque. **Ports** : 27115 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 30
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 30
+```
+
+- **Jeton Steam à créer** (jeu `730`) sur [steamcommunity.com/dev/managegameservers](https://steamcommunity.com/dev/managegameservers) : sans lui, les joueurs d'Internet peuvent être refusés.
+- En jeu : ouvrez la console et tapez `connect IP_DU_SERVEUR:27115`.
+- Carte : dans **Modifier les réglages** (de_dust2, de_mirage, de_inferno...).
+
+### 31. Left 4 Dead 2
+
+**Il faut** : 2 Go de RAM minimum (4 conseillés), 15 Go de disque. **Ports** : 27315 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 31
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 31
+```
+
+- En jeu : ouvrez la console et tapez `connect IP_DU_SERVEUR:27315`.
+- Carte de départ : `c1m1_hotel` (première campagne).
+- Addons : dossier `left4dead2/addons`.
+
+### 32. Factorio
+
+**Il faut** : 2 Go de RAM, 2 Go de disque. **Linux seulement**. **Ports** : 34197 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 32
+```
+
+- En jeu : **Multijoueur**, **Se connecter à une adresse**, `IP_DU_SERVEUR:34197`.
+- La carte est créée au premier démarrage.
+- Chaque joueur doit posséder le jeu. Sous Windows Server, ce jeu n'est pas proposé : le serveur gratuit n'existe que pour Linux.
+
+### 33. Arma Reforger
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque. **Ports** : 2001, 17787 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 33
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 33
+```
+
+- En jeu : cherchez le nom du serveur, ou **Connexion directe** vers `IP_DU_SERVEUR:2001`.
+- Scénario et mods : fichier `donnees/config.json` (`scenarioId`, `mods`).
+- RCON (19999 UDP) reste fermé depuis Internet.
+
+### 34. DayZ
+
+**Il faut** : 8 Go de RAM minimum (16 conseillés), 20 Go de disque, et un **compte Steam qui possède DayZ**. **Ports** : 2302 à 2305, 27416 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 34
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 34
+```
+
+- L'installation demande le **nom de compte Steam**, puis SteamCMD demande le mot de passe et le code Steam Guard. Luncher ne les lit pas et ne les garde pas : seul le nom est enregistré.
+- Conseil : utilisez un compte réservé au serveur (avec DayZ dessus), pas votre compte de jeu.
+- Installation depuis le VPS seulement (pas depuis Discord).
+- Si Steam redemande la connexion (mise à jour en échec) : `sudo luncher desinstaller dayz` puis réinstallez.
+- En jeu : connexion à `IP_DU_SERVEUR`, port `2302`.
+
+### 35. SCUM
+
+**Il faut** : 12 Go de RAM minimum (24 conseillés), 30 Go de disque. **Ports** : 7042 à 7044 UDP.
+
+Linux :
+
+```bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 35
+```
+
+Windows Server :
+
+```powershell
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 35
+```
+
+- En jeu : connectez-vous à `IP_DU_SERVEUR:7044` (le port de jeu **plus 2**).
+- Réglages avancés : `SCUM/Saved/Config/WindowsServer/ServerSettings.ini`.
+- Pas de version Linux officielle : sous Linux, le serveur tourne avec Proton.
+
+Pour les jeux 18 à 35, l'import automatique d'une partie n'existe pas encore : arrêtez le serveur, puis copiez vos fichiers avec WinSCP dans `/opt/luncher/servers/NOM/` (Linux) ou `C:\LuncherServeur\servers\NOM\` (Windows). La sauvegarde automatique fonctionne normalement. Seuls **Terraria**, **Vintage Story** et **Factorio** ont pu être démarrés en essai (sous Linux) ; les autres, pas encore : signalez tout problème.
 
 ### Plusieurs jeux sur la même machine
 

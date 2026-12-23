@@ -45,6 +45,7 @@ type GameConfig struct {
 	Oxide         bool           `json:"oxide,omitempty"`        // Rust : charge les plugins
 	BepInEx       bool           `json:"bepinex,omitempty"`      // Valheim : charge les mods
 	ThunderMods   []string       `json:"mods_valheim,omitempty"` // Auteur-Nom
+	SteamUser     string         `json:"compte_steam,omitempty"` // DayZ : nom seul, jamais le mot de passe
 	Token         string         `json:"jeton,omitempty"`        // clé FiveM, jeton Steam
 	EULA          bool           `json:"eula_acceptee,omitempty"`
 	AutoUpdate    bool           `json:"mise_a_jour_auto"`
@@ -131,6 +132,9 @@ func (c *GameConfig) validate(g *Game) error {
 	}
 	if g.ID == "zomboid" && strings.ContainsAny(c.Name+c.Password+c.AdminPassword, "&|<>^%") {
 		return errors.New("Project Zomboid n'accepte pas & | < > ^ % dans le nom et les mots de passe")
+	}
+	if g.ID == "reforger" && strings.ContainsRune(c.AdminPassword, ' ') {
+		return errors.New("Arma Reforger : pas d'espace dans le mot de passe admin")
 	}
 	if g.ID == "arkse" && strings.Contains(c.Name, "?") {
 		return errors.New("ARK n'accepte pas « ? » dans le nom")

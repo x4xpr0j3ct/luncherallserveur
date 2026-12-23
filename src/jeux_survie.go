@@ -111,7 +111,7 @@ var survivalGames = []*Game{
 }
 
 func init() {
-	games = append(games, survivalGames...)
+	games = append(append(games, survivalGames...), actionGames...)
 	if runtime.GOOS == "windows" {
 		for _, g := range games {
 			if g.WinApp != "" {
@@ -123,7 +123,7 @@ func init() {
 
 // Pas d'import automatique pour ces jeux : on indique où copier les fichiers.
 func init() {
-	for _, g := range survivalGames {
+	for _, g := range append(survivalGames, actionGames...) {
 		saveHelp[g.ID] = []string{"copiez vos fichiers avec WinSCP, serveur arrêté, dans le dossier servers/" + g.ID}
 	}
 }
@@ -212,6 +212,8 @@ func (g *Game) launchSurvival(c *GameConfig, s *startSpec) error {
 		s.Dir = filepath.Join(d, "serveur")
 		s.Args = []string{filepath.Join(s.Dir, "VintagestoryServer.dll"), "--dataPath", g.data(), "--port", port("game"), "--maxclients", itoa(c.MaxPlayers)}
 		s.Env = append(s.Env, "DOTNET_ROOT="+filepath.Dir(s.Path), "DOTNET_CLI_TELEMETRY_OPTOUT=1")
+	default:
+		return g.launchAction(c, s)
 	}
 	return nil
 }
@@ -256,8 +258,10 @@ func keySet(s string, kv ...string) string {
 func writeSurvivalFiles(g *Game, c *GameConfig) error {
 	d := g.dir()
 	port := func(k string) string { return itoa(c.Ports[k]) }
-	if err := os.MkdirAll(g.data(), 0o750); err != nil {
-		return err
+	if g.Num <= survivalGames[len(survivalGames)-1].Num {
+		if err := os.MkdirAll(g.data(), 0o750); err != nil {
+			return err
+		}
 	}
 	switch g.ID {
 	case "zomboid":
@@ -308,13 +312,13 @@ func writeSurvivalFiles(g *Game, c *GameConfig) error {
 			return jsonSet(s, map[string]any{"ServerName": c.Name, "Password": c.Password, "Port": c.Ports["game"], "MaxClients": c.MaxPlayers, "Upnp": false})
 		})
 	}
-	return nil
+	return writeActionFiles(g, c)
 }
 
 // survivalStop : commande d'arrêt tapée dans la console (le monde est sauvegardé).
-var survivalStop = map[string]string{"zomboid": "quit", "dst": "c_shutdown(true)", "unturned": "shutdown", "terraria": "exit", "vintage": "/stop"}
+var survivalStop = map[string]string{"zomboid": "quit", "dst": "c_shutdown(true)", "unturned": "shutdown", "terraria": "exit", "vintage": "/stop", "factorio": "/quit"}
 
-var survivalSay = map[string]string{"zomboid": `servermsg "%s"`, "dst": `c_announce("%s")`, "unturned": "say %s", "terraria": "say %s", "vintage": "/announce %s"}
+var survivalSay = map[string]string{"zomboid": `servermsg "%s"`, "dst": `c_announce("%s")`, "unturned": "say %s", "terraria": "say %s", "vintage": "/announce %s", "factorio": "%s"}
 
 // --- Terraria -----------------------------------------------------------------
 

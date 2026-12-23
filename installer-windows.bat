@@ -10,7 +10,7 @@ if not exist "%EXE%" goto telecharger
 
 set "CMDJEU="
 if "%~1"=="" goto lancer
-for %%G in (1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 zomboid vrising soulmask satisfactory dst arkse abiotic corekeeper unturned terraria vintage ark minecraft palworld rust valheim enshrouded hytale fs25 conan sonsforest forest icarus 7days fivem ets2 nightingale windrose) do if /i "%~1"=="%%G" set "CMDJEU=installer"
+for %%G in (1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 gmod cs2 l4d2 factorio reforger dayz scum zomboid vrising soulmask satisfactory dst arkse abiotic corekeeper unturned terraria vintage ark minecraft palworld rust valheim enshrouded hytale fs25 conan sonsforest forest icarus 7days fivem ets2 nightingale windrose) do if /i "%~1"=="%%G" set "CMDJEU=installer"
 :lancer
 "%EXE%" %CMDJEU% %*
 goto fin
