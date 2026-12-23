@@ -38,6 +38,7 @@ const usage = `Luncher Serveur %s  ·  ` + copyright + `
       --nom, --mdp, --joueurs, --port, --ram (Mo), --carte
       --version, --fabric (Minecraft ; --fabric permet les mods), --oxide (Rust), --redemarrage HH:MM
       --jeton CLE                      clé FiveM (obligatoire), jeton Steam (The Forest, Euro Truck)
+      --cle CLE                        clé GIANTS : télécharge Farming Simulator 25
       --installeur LIEN                télécharge l'installeur de Farming Simulator 25
       --sauvegarde                     importe votre partie, déposée avec WinSCP (.rar, .zip ou dossier)
       --fichier CHEMIN                 importe la partie qui se trouve à cet endroit
@@ -305,7 +306,7 @@ type installOpts struct {
 	File                                       string // sauvegarde à importer
 	Partie                                     int    // laquelle, si File en contient plusieurs
 	Name, Password, Discord, World, Ver, Daily string
-	Installer, Token                           string
+	Installer, Token, Key                      string
 	Players, Port, RAM                         int
 	hasPassword                                bool
 }
@@ -363,6 +364,8 @@ func parseInstall(args []string) (o installOpts, err error) {
 			o.File, o.Save = v, true
 		case "--partie":
 			num(&o.Partie)
+		case "--cle":
+			o.Key = v
 		case "--installeur":
 			o.Installer = v
 		case "--redemarrage":
@@ -393,6 +396,11 @@ func installSteps(g *Game, o installOpts) error {
 	step("1/6 Vérification de la machine pour %s", g.Name)
 	if !checkSpecs(g) && !o.Force && installedVersion(g) == "" {
 		return errors.New("espace disque insuffisant (option --force pour continuer quand même)")
+	}
+	if g.ID == "fs25" {
+		if err := fsAskKey(&o); err != nil {
+			return orCode(err, "E61")
+		}
 	}
 	c, err := loadConfig(g)
 	if os.IsNotExist(err) {

@@ -228,16 +228,7 @@ Windows Server :
 
 ⚠️ Ce jeu n'a pas de serveur gratuit : il faut **acheter la version PC chez GIANTS**, avec une clé. Pour jouer et héberger en même temps, il faut **deux licences**. La version Steam n'est pas prise en charge.
 
-**1. Téléchargez le jeu** avec votre clé sur https://eshop.giants-software.com/downloads.php
-
-**2. Déposez le fichier** (`.exe`, `.zip` ou `.img`) sur le serveur, dans :
-
-- Linux : `/opt/luncher/installeurs/fs25/` (avec WinSCP ou FileZilla, par exemple)
-- Windows : `C:\LuncherServeur\installeurs\fs25\`
-
-Créez le dossier s'il n'existe pas. Vos extensions (DLC en `.exe`) vont dans le sous-dossier `dlc`.
-
-**3. Lancez l'installation.** Linux :
+**1. Lancez l'installation.** Linux :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 8
@@ -249,9 +240,28 @@ Windows Server :
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 8
 ```
 
-Si vous avez un lien direct vers le fichier, sautez l'étape 2 et ajoutez `--installeur "LIEN"` à la fin.
+**2. Collez votre clé GIANTS** quand le programme la demande (dans PuTTY : clic droit). Il télécharge le jeu sur le site officiel, directement sur le serveur, puis l'installe.
 
-**4. Saisissez votre clé** dans la fenêtre du jeu, fermez le jeu, puis appuyez sur Entrée dans le programme.
+- Il faut une clé **GIANTS**. Une clé Steam est refusée.
+- GIANTS limite le nombre de téléchargements par clé : le programme n'en demande qu'un, et reprend au même endroit après une coupure.
+- La clé n'est ni enregistrée par le programme, ni envoyée ailleurs que chez GIANTS.
+- Sans question : ajoutez `--cle VOTRE_CLE` à la fin de la commande (la clé reste alors dans l'historique du terminal).
+
+<details><summary><b>Le téléchargement automatique ne marche pas ? Déposez le fichier vous-même</b></summary>
+
+1. Téléchargez le jeu avec votre clé sur https://eshop.giants-software.com/downloads.php
+2. Déposez le fichier (`.exe`, `.zip` ou `.img`) sur le serveur, dans :
+   - Linux : `/opt/luncher/installeurs/fs25/` (avec WinSCP, par exemple)
+   - Windows : `C:\LuncherServeur\installeurs\fs25\`
+3. Relancez la commande d'installation.
+
+Créez le dossier s'il n'existe pas. Vous avez un lien direct vers le fichier ? Ajoutez plutôt `--installeur "LIEN"` à la fin de la commande.
+
+</details>
+
+**Extensions (DLC)** : déposez leurs fichiers `.exe` dans le sous-dossier `dlc` de ce même dossier.
+
+**3. Saisissez votre clé** dans la fenêtre du jeu, fermez le jeu, puis appuyez sur Entrée dans le programme.
 
 - Windows : la fenêtre s'ouvre sur le Bureau.
 - Linux : le programme affiche une commande `ssh -L ...` et un mot de passe. Tapez la commande sur votre PC, puis ouvrez un logiciel VNC (RealVNC Viewer, TigerVNC) sur l'adresse indiquée.

@@ -30,7 +30,7 @@ var errCodes = []errCode{
 	{"E12", "Réponse au clavier nécessaire", "Lancez la commande dans PuTTY ou PowerShell, ou ajoutez l'option manquante (luncher aide).", `attendue au clavier`},
 	{"E13", "Contrat Minecraft non accepté", "Répondez « o » à la question, ou ajoutez --eula.", `Mojang n'autorise pas|contrat Minecraft non accepté`},
 	{"E60", "Compte Hytale à valider", "Tapez luncher hytale-code, ouvrez le lien et validez le code.", `compte Hytale en attente|outil Hytale`},
-	{"E61", "Farming Simulator 25 pas prêt", "Il faut l'installeur et la clé GIANTS : suivez les étapes affichées, puis relancez.", `Farming Simulator 25 (introuvable|n'est pas)|clé non enregistrée|installer 8|panneau web|installation non terminée|--installeur`},
+	{"E61", "Farming Simulator 25 pas prêt", "Il faut l'installeur et la clé GIANTS : suivez les étapes affichées, puis relancez.", `Farming Simulator 25 (introuvable|n'est pas)|clé GIANTS|de GIANTS|clé non enregistrée|installer 8|panneau web|installation non terminée|--installeur`},
 	{"E62", "Fichiers Euro Truck manquants", "Exportez server_packages.sii et .dat depuis le jeu et déposez-les dans le dossier indiqué.", `server_packages`},
 	{"E40", "Sauvegarde refusée", "Vérifiez le fichier à prendre dans le tableau « Quel fichier prendre » du README.", `sauvegarde de |ce n'est pas le bon dossier|monde Bedrock|déposez |a été renommé|partie n'existe pas|précisez laquelle|aucun fichier dans`},
 	{"E41", "Archive illisible", "Refaites l'archive en .rar ou .zip, sans mot de passe, et envoyez tous les morceaux.", `archive (protégée|incomplète|\.zip en plusieurs)|il manque le premier morceau|format non pris en charge|n'est pas terminé|rardecode:|zip: not a valid`},

@@ -299,7 +299,8 @@ func fsStop(c *GameConfig) error {
 func fsInstallHelp() error {
 	return fmt.Errorf(`installeur de Farming Simulator 25 introuvable.
     1. Achetez la version PC « GIANTS » (pas Steam). Pour jouer et héberger, il faut deux licences.
-    2. Téléchargez le jeu avec votre clé : %s
+    2. Relancez avec votre clé : luncher installer 8 --cle VOTRE_CLE
+       ou téléchargez le jeu vous-même : %s
     3. Mettez le fichier .exe, .zip ou .img dans : %s
        ou donnez son lien : luncher installer 8 --installeur "LIEN"
        (extensions DLC en .exe : sous-dossier « dlc »)
@@ -342,7 +343,7 @@ func fsDownload(ctx context.Context, link string) error {
 // fsPrepare installe le jeu puis ouvre la fenêtre où l'acheteur saisit sa clé.
 // Sous Linux, elle s'exécute avec le compte de service (voir fsSetup).
 func fsPrepare(link string) error {
-	g, ctx := findGame("fs25"), context.Background()
+	g, ctx, key := findGame("fs25"), context.Background(), takeFSKey()
 	installed := fsVersion(g) != ""
 	if !installed {
 		if link != "" {
@@ -351,7 +352,16 @@ func fsPrepare(link string) error {
 			}
 		}
 		if exe, archive := fsFindInstaller(fsInstallers()); exe == "" && archive == "" {
-			return fsInstallHelp()
+			if key == "" {
+				return fsInstallHelp()
+			}
+			fmt.Println("  Connexion au portail de GIANTS avec votre clé...")
+			if err := fsPortalDownload(ctx, fsPortal, key, fsInstallers(), os.Stdout); err != nil {
+				bad(err)
+				fmt.Println("\n  Vous pouvez aussi déposer le fichier vous-même :")
+				return fsInstallHelp()
+			}
+			ok("Jeu téléchargé")
 		}
 	}
 	run, closeScreen, err := fsScreen(ctx, g)
@@ -397,6 +407,9 @@ func fsPrepare(link string) error {
 	}
 	fmt.Println(col(cTitle, "\n  ┌─ CLÉ FARMING SIMULATOR 25"))
 	fmt.Println(col(cTitle, "  │ ") + "1. Le jeu s'ouvre : saisissez votre clé GIANTS dans sa fenêtre.")
+	if key != "" {
+		fmt.Println(col(cTitle, "  │ ") + "   Rappel de votre clé : " + col(cNum, key))
+	}
 	fmt.Println(col(cTitle, "  │ ") + "2. S'il propose une mise à jour, acceptez et attendez la fin.")
 	fmt.Println(col(cTitle, "  │ ") + "3. S'il parle de la carte graphique, répondez Non : sans importance ici.")
 	fmt.Println(col(cTitle, "  └─ ") + "4. Fermez le jeu, puis revenez ici.\n")
