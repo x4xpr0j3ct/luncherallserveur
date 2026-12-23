@@ -1,7 +1,7 @@
 # Luncher Serveur - installation en une commande (Windows Server 2022 / 2025)
 # Copyright 2026 by thekewaze
-#   irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1 | iex
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 3
+#   irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1 | iex
+#   & ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 3
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
@@ -12,9 +12,13 @@
         return
     }
     $branch = if ($env:LUNCHER_BRANCHE) { $env:LUNCHER_BRANCHE } else { 'main' }
-    $url = "https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/$branch/dist"
+    $url = "https://git.lesloupssauvages.com/luncherallserveur/raw/$branch/dist"
     $headers = @{}
-    if ($env:LUNCHER_TOKEN) { $headers['Authorization'] = "Bearer $env:LUNCHER_TOKEN" }
+    # LUNCHER_TOKEN : jeton GitHub, pour un depot prive. Il n'est envoye qu'a GitHub.
+    if ($env:LUNCHER_TOKEN) {
+        $url = "https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/$branch/dist"
+        $headers['Authorization'] = "Bearer $env:LUNCHER_TOKEN"
+    }
 
     $dir = Join-Path $env:TEMP ('luncher-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $dir | Out-Null
@@ -27,7 +31,7 @@
         Invoke-WebRequest -UseBasicParsing -Headers $headers -Uri "$url/SHA256SUMS" -OutFile $sums
     } catch {
         if ($_.Exception.Response) {
-            Write-Host '  [E06] Fichier introuvable sur GitHub. Si le depot est prive, voir le README (LUNCHER_TOKEN).' -ForegroundColor Red
+            Write-Host '  [E06] Programme introuvable. Verifiez la commande, puis reessayez dans quelques minutes.' -ForegroundColor Red
         } elseif ($_.Exception -is [IO.IOException]) {
             Write-Host '  [E10] Ecriture impossible : disque plein ?' -ForegroundColor Red
         } else {

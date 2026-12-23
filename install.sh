@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Luncher Serveur - installation en une commande (Debian / Ubuntu)
 # © 2026 by thekewaze
-#   curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash
+#   curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash
 #   ... | sudo bash -s -- 3        installe directement le jeu n°3 (Palworld)
 set -euo pipefail
 
 main() {
-	local url="https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/${LUNCHER_BRANCHE:-main}/dist"
+	local url="https://git.lesloupssauvages.com/luncherallserveur/raw/${LUNCHER_BRANCHE:-main}/dist"
 	local file=luncher-linux-amd64 dest=/opt/luncher/bin here tmp rc os
 	local -a auth=()
 	# Codes d'erreur : voir « Codes d'erreur » dans le README. E30 = code de sortie 30.
@@ -29,8 +29,11 @@ main() {
 		*) printf '\e[33m  ! Système non testé : %s. Conseillés : Ubuntu 26.04 LTS ou Debian 13. On essaie quand même.\e[0m\n' "${os:-inconnu}" ;;
 	esac
 	[ -d /run/systemd/system ] || die E05 "systemd est absent : utilisez un vrai VPS, pas un conteneur."
-	# Dépôt privé : LUNCHER_TOKEN contient un jeton GitHub en lecture seule.
-	[ -z "${LUNCHER_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $LUNCHER_TOKEN")
+	# LUNCHER_TOKEN : jeton GitHub, pour un dépôt privé. Il n'est envoyé qu'à GitHub.
+	if [ -n "${LUNCHER_TOKEN:-}" ]; then
+		url="https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/${LUNCHER_BRANCHE:-main}/dist"
+		auth=(-H "Authorization: Bearer $LUNCHER_TOKEN")
+	fi
 
 	mkdir -p "$dest" || die E20 "Dossier $dest impossible à créer : disque plein ou en lecture seule ?"
 	tmp=$(mktemp -d "$dest/.telechargement-XXXXXX") || die E20 "Dossier $dest impossible à écrire : disque plein ou en lecture seule ?"
@@ -50,7 +53,7 @@ main() {
 			curl -fsSL --retry 3 ${auth[@]+"${auth[@]}"} -o "$tmp/$f" "$url/$f" || rc=$?
 			case $rc in
 				0) ;;
-				22) die E06 "Fichier introuvable sur GitHub. Si le dépôt est privé, voir le README (LUNCHER_TOKEN)." ;;
+				22) die E06 "Programme introuvable. Vérifiez la commande, puis réessayez dans quelques minutes." ;;
 				23) die E10 "Disque plein. Libérez de la place : df -h" ;;
 				*) die E31 "Téléchargement impossible (curl $rc). Vérifiez la connexion Internet du VPS, puis relancez." ;;
 			esac

@@ -84,13 +84,13 @@ Choisissez votre jeu, copiez la commande, collez-la et appuyez sur Entrée.
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 1
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 1
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 1
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 1
 ```
 
 - Pour choisir la carte, ajoutez par exemple `--carte ScorchedEarth_WP` à la fin de la commande.
@@ -106,13 +106,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 2 --eula
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 2 --eula
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 2 --eula
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 2 --eula
 ```
 
 - `--eula` signifie que vous acceptez le [contrat de Mojang](https://aka.ms/MinecraftEULA). Sans lui, l'installation vous pose la question.
@@ -128,13 +128,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 3
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 3
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 3
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 3
 ```
 
 - En jeu : **Rejoindre une partie multijoueur**, puis entrez `IP_DU_VPS:8211` en bas de l'écran et le mot de passe.
@@ -147,13 +147,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 4
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 4
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 4
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 4
 ```
 
 - Le premier démarrage crée la carte : comptez plusieurs minutes de plus.
@@ -167,13 +167,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 5
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 5
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 5
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 5
 ```
 
 - Le mot de passe doit faire au moins 5 caractères et ne pas figurer dans le nom du serveur.
@@ -188,13 +188,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 6
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 6
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 6
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 6
 ```
 
 - Il y a deux mots de passe : celui des joueurs et celui de l'administrateur. Pour les voir : `sudo luncher infos enshrouded`.
@@ -208,13 +208,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 7
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 7
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 7
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 7
 ```
 
 - Pendant l'installation, un lien et un code s'affichent. Ouvrez le lien, connectez-vous avec le compte Hytale qui possède le jeu et validez.
@@ -231,13 +231,13 @@ Windows Server :
 **1. Lancez l'installation.** Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 8
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 8
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 8
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 8
 ```
 
 **2. Collez votre clé GIANTS** quand le programme la demande (dans PuTTY : clic droit). Il télécharge le jeu sur le site officiel, directement sur le serveur, puis l'installe.
@@ -281,13 +281,13 @@ Ensuite, tout est automatique : la partie démarre seule, et repart après un pl
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 9
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 9
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 9
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 9
 ```
 
 - En jeu : **Rejoindre une partie en ligne**, puis cherchez le nom du serveur.
@@ -301,13 +301,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 10
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 10
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 10
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 10
 ```
 
 - En jeu : **Multijoueur > Rejoindre > Serveurs dédiés**, puis cherchez le nom du serveur. 8 joueurs maximum.
@@ -324,13 +324,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 11
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 11
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 11
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 11
 ```
 
 - En jeu : **Multijoueur > Rejoindre**, choisissez **Dédié**, puis cherchez le nom du serveur.
@@ -345,13 +345,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 12
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 12
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 12
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 12
 ```
 
 - En jeu : ouvrez la liste des serveurs dédiés et cherchez le nom. Les espaces du nom sont remplacés par `_`. 8 joueurs maximum.
@@ -365,13 +365,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 13
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 13
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 13
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 13
 ```
 
 - En jeu : **Rejoindre une partie**, puis cherchez le nom ou entrez l'adresse IP et le port 26900.
@@ -388,13 +388,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 14 --jeton "VOTRE_CLE"
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 14 --jeton "VOTRE_CLE"
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 14 --jeton "VOTRE_CLE"
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 14 --jeton "VOTRE_CLE"
 ```
 
 - En jeu : ouvrez FiveM, appuyez sur `F8` et tapez `connect IP_DU_SERVEUR:30120`.
@@ -424,13 +424,13 @@ Créez le dossier s'il n'existe pas.
 **3. Lancez l'installation.** Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 15
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 15
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 15
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 15
 ```
 
 - En jeu : **Convoi**, puis cherchez le nom du serveur, ou collez le numéro « Session search id » affiché par `sudo luncher journal ets2`. 8 joueurs maximum.
@@ -444,13 +444,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 16
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 16
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 16
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 16
 ```
 
 - En jeu : rejoignez avec l'adresse `IP_DU_SERVEUR:7797`. 6 joueurs maximum.
@@ -464,13 +464,13 @@ Windows Server :
 Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 17
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 17
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 17
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 17
 ```
 
 - En jeu : rejoignez avec le code d'invitation affiché par `sudo luncher infos windrose`, ou avec l'adresse `IP_DU_SERVEUR:7807`.
@@ -504,7 +504,7 @@ Ajoutez ces options à la fin de la commande :
 Exemple complet :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 3 --nom "Mon serveur" --mdp "MotDePasse" --joueurs 10 --redemarrage 05:00
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 3 --nom "Mon serveur" --mdp "MotDePasse" --joueurs 10 --redemarrage 05:00
 ```
 
 ## Pas à pas : première fois sous Linux
@@ -725,7 +725,7 @@ Le bot ajoute des commandes `/` à votre serveur Discord. Vous pouvez installer 
 Si le VPS est neuf, ouvrez d'abord le menu sans rien installer :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash
 ```
 
 | Commande | Effet |
@@ -1022,13 +1022,13 @@ Le serveur officiel ne charge aucun mod. Il faut **Fabric**, que le programme in
 **Nouveau serveur avec mods.** Linux :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/install.sh | sudo bash -s -- 2 --eula --fabric --version 26.3
+curl -fsSL https://git.lesloupssauvages.com/luncherallserveur/raw/main/install.sh | sudo bash -s -- 2 --eula --fabric --version 26.3
 ```
 
 Windows Server :
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/x4xpr0j3ct/luncherallserveur/main/installer.ps1))) 2 --eula --fabric --version 26.3
+& ([scriptblock]::Create((irm https://git.lesloupssauvages.com/luncherallserveur/raw/main/installer.ps1))) 2 --eula --fabric --version 26.3
 ```
 
 **Serveur déjà installé** : menu, `2`, **Mods CurseForge**, puis acceptez d'activer Fabric. Ou en commande : `sudo luncher mods minecraft activer`. Votre monde est gardé.
@@ -1853,7 +1853,7 @@ Pour revoir un code : `sudo luncher erreurs E10`. Pour toute la liste : `sudo lu
 | **E03** | Droits administrateur manquants | Linux : ajoutez sudo devant la commande. Windows : ouvrez PowerShell en administrateur. |
 | **E04** | Système non pris en charge | Réinstallez le VPS avec Debian, Ubuntu ou Windows Server 2022 / 2025. |
 | **E05** | systemd absent | Utilisez un vrai VPS, pas un conteneur Docker. |
-| **E06** | Programme introuvable sur GitHub | Vérifiez la commande copiée, puis réessayez dans quelques minutes. |
+| **E06** | Programme introuvable | Vérifiez la commande copiée, puis réessayez dans quelques minutes. |
 | **E07** | Fichier téléchargé abîmé | Relancez la même commande. |
 | **E10** | Disque plein ou trop petit | Libérez de la place (df -h) ou prenez un disque plus grand. |
 | **E11** | Commande, jeu ou option inconnus | Tapez luncher aide pour voir la liste. |
